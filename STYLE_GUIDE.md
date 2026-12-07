@@ -1,6 +1,6 @@
 <!-- i18n-source: STYLE_GUIDE.md -->
-<!-- i18n-source-sha: b968f42 -->
-<!-- i18n-date: 2026-10-31 -->
+<!-- i18n-source-sha: 26dfa56 -->
+<!-- i18n-date: 2026-12-08 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/logos/claude-howto-logo-dark.svg">
@@ -369,7 +369,6 @@ ls .claude/commands/
 [Anthropic's official documentation](https://code.claude.com/docs/en/overview)
 ```
 
-- 앵커 텍스트로 "click here" 또는 "this link"를 사용하지 않습니다.
 - 문맥 없이도 의미가 전달되는 설명적인 텍스트를 사용합니다.
 
 ### 섹션 앵커
@@ -436,7 +435,7 @@ graph TB
 - 노드 레이블에는 `["Label text"]` 형식을 사용합니다(특수 문자 사용 가능).
 - 레이블 내 줄바꿈에는 `<br/>`를 사용합니다.
 - 레이블은 일반 텍스트로 유지하고, 번호가 있는 레이블은 그대로 씁니다(`["1. Load file"]`, 마침표 앞에 백슬래시 없음).
-- `%%{init}%%` 지시문이나 Mermaid 테마에 의존하지 않습니다. 웹사이트가 자체 라이트/다크 팔레트를 적용합니다.
+- Mermaid 테마에 의존하지 않습니다. 웹사이트가 자체 라이트/다크 팔레트를 적용합니다.
 - 다이어그램은 단순하게 유지합니다(최대 10~12개 노드).
 - 접근성을 위해 다이어그램 아래에 간단한 설명을 추가합니다.
 - 계층 구조에는 위에서 아래 방향(`TB`), 워크플로에는 왼쪽에서 오른쪽 방향(`LR`)을 사용합니다.
@@ -639,8 +638,6 @@ docs(skills): Add comprehensive code review skill
 - [ ] 제목 계층 구조가 올바른가(단계 생략 없음)
 - [ ] 모든 코드 블록에 언어 태그가 있는가
 - [ ] 코드 예제가 바로 복사하여 사용할 수 있는 상태인가
-- [ ] 내부 링크가 상대 경로를 사용하는가
-- [ ] 외부 링크에 설명적인 앵커 텍스트가 있는가
 - [ ] 표 형식이 올바른가
 - [ ] 이모지가 표준 규칙을 따르는가(사용한 경우)
 - [ ] Mermaid 다이어그램이 표준 색상 팔레트를 사용하는가
@@ -649,8 +646,6 @@ docs(skills): Add comprehensive code review skill
 - [ ] 이미지에 alt 텍스트가 있는가
 - [ ] 문단이 짧고 핵심에 집중되어 있는가
 - [ ] 관련 가이드 섹션이 적절한 강의를 링크하는가
-- [ ] 커밋 메시지가 Conventional Commits 형식을 따르는가
-
 
 ---
 

@@ -1,6 +1,6 @@
 <!-- i18n-source: CONTRIBUTING.md -->
-<!-- i18n-source-sha: 7af3b2f -->
-<!-- i18n-date: 2026-11-14 -->
+<!-- i18n-source-sha: 26dfa56 -->
+<!-- i18n-date: 2026-12-08 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/logos/claude-howto-logo-dark.svg">
@@ -76,7 +76,7 @@ git checkout -b docs/improvement-area
 
 ### 3. 개발 환경 설정
 
-Pre-commit 훅은 모든 커밋 전에 CI와 동일한 검사를 로컬에서 실행합니다. PR이 승인되려면 다섯 가지 검사를 모두 통과해야 합니다.
+Pre-commit 훅은 모든 커밋 전에 CI와 동일한 검사를 로컬에서 실행합니다. PR이 승인되려면 모든 훅을 통과해야 합니다.
 
 **필수 의존성:**
 
@@ -99,12 +99,6 @@ uv pip install pre-commit
 pre-commit install
 ```
 
-**설정 확인:**
-
-```bash
-pre-commit run --all-files
-```
-
 첫 실행 시 Mermaid 훅용 Node.js 22(pre-commit이 직접 준비하므로 시스템에 Node.js가 없어도 동작합니다)와 버전이 고정된 Pele 번들을 `scripts/.vendor-cache/pele/`에 내려받으며, 이후 실행은 오프라인에서도 동작합니다. Mermaid 훅은 strict 모드로 실행되며 Pele를 실행할 수 없으면 실패합니다. 첫 다운로드 전에 오프라인으로 커밋해야 한다면 `SKIP=mermaid,vietnamese-mermaid,japanese-mermaid,korean-mermaid,persian-mermaid`로 이 훅들을 건너뛰세요.
 
 모든 커밋에서 실행되는 훅은 다음과 같습니다.
@@ -115,7 +109,20 @@ pre-commit run --all-files
 | `cross-references` | 상대 링크, 앵커, 코드 펜스 검사 |
 | `mermaid-syntax` | 모든 ` ```mermaid ` 블록의 문법 검사 |
 | `link-check` | 외부 URL 접근 가능 여부 확인 |
-| `build-epub` | `.md` 변경 시 EPUB 생성 오류 확인 |
+| `markdown-rendering` | 튜토리얼 `README.md` 파일이 올바르게 렌더링되는지 확인(인라인 코드, 표 파이프, 남은 `$ARGUMENTS`, 펜스) |
+| `no-absolute-self-links` | 이 저장소의 자체 파일 링크가 `github.com/luongnv89/claude-howto/(blob\|tree)/` URL이 아닌 상대 경로를 사용하는지 확인 |
+| `no-mermaid-init` | Mermaid `init` 지시문이 없는지 확인(웹사이트가 자체 팔레트를 적용합니다. `STYLE_GUIDE.md` 파일은 제외) |
+
+다음 훅은 커밋 메시지를 검사합니다.
+
+| 훅 | 검사 내용 |
+|------|----------|
+| `conventional-commit` | 첫 줄이 `type(scope): subject` 형식인지 확인. 병합, 되돌리기, `fixup!`, `squash!`는 통과 |
+| `no-claude-coauthor` | `Co-Authored-By: Claude` 트레일러가 없는지 확인 |
+
+`pre-commit install`이 두 종류의 훅을 모두 설정합니다. 커밋 메시지 훅이 추가되기 전에 훅을 설치했다면 `pre-commit install`을 다시 실행하세요.
+
+EPUB 빌드는 커밋 훅이 아닙니다. CI가 실행하며(`.github/workflows/test.yml`의 `build-epub` 잡), 로컬에서 실행하려면 `uv run scripts/build_epub.py`를 사용하세요.
 
 ## 디렉터리 구조
 
