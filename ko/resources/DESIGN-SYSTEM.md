@@ -1,6 +1,6 @@
 <!-- i18n-source: resources/DESIGN-SYSTEM.md -->
-<!-- i18n-source-sha: b968f42 -->
-<!-- i18n-date: 2026-10-31 -->
+<!-- i18n-source-sha: 26dfa56 -->
+<!-- i18n-date: 2026-12-08 -->
 
 # Claude How To - 디자인 시스템
 
@@ -59,12 +59,6 @@ W ───>─── E     나침반 = 안내/방향
 ---
 
 ## 타이포그래피
-
-### 로고 글꼴
-- **글꼴 패밀리**: Inter, SF Pro Display, -apple-system, Segoe UI, sans-serif
-- **"Claude"**: 42px, 굵기 700(bold), 검정
-- **"How-To"**: 32px, 굵기 500(medium), 회색(#6B7280)
-- **부제**: 10px, 굵기 500, 회색, 자간 1.5px, 대문자
 
 ### 인터페이스 글꼴
 - **글꼴 패밀리**: Inter, SF Pro, 시스템 글꼴(sans-serif)
