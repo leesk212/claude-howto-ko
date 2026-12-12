@@ -158,7 +158,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 |---------|------|
 | **Інтерактивний OAuth** | Використовуйте `/mcp` для запуску OAuth-потоку через браузер |
 | **Попередньо налаштовані OAuth-клієнти** | Вбудовані OAuth-клієнти для популярних сервісів: Notion, Stripe та інших (v2.1.30+) |
-| **Попередньо налаштовані облікові дані** | Прапорці `--client-id`, `--client-secret`, `--callback-port` для автоматизованого встановлення |
+| **Попередньо налаштовані облікові дані** | Прапорці `--client-id`, `--client-secret`, `--callback-port` для автоматизованого встановлення. Без `--callback-port` Claude Code вибирає випадковий вільний порт для зворотного виклику OAuth; задайте його, коли сервер потребує попередньо зареєстрованого URI перенаправлення `http://localhost:PORT/callback`. v2.1.341 змінила те, як вхід у MCP вибирає свій локальний порт, тож задайте його також, якщо ваш провайдер приймає лише один порт (changelog) |
 | **Зберігання токенів** | Токени зберігаються безпечно у системному keychain |
 | **Step-up auth** | Підтримка step-up автентифікації для привілейованих операцій |
 | **Кешування виявлення** | Метадані OAuth discovery кешуються для швидших перепідключень |
@@ -189,6 +189,12 @@ URL повинен використовувати `https://`. Ця опція п
 MCP-сервери, налаштовані у вашому обліковому записі Claude.ai, автоматично доступні в Claude Code. Будь-які MCP-підключення, налаштовані через веб-інтерфейс Claude.ai, будуть доступні без додаткової конфігурації.
 
 MCP-конектори Claude.ai також доступні в режимі `--print` (v2.1.83+), що дозволяє неінтерактивне та скриптове використання.
+
+Щоб додати віддалений MCP-сервер до свого облікового запису claude.ai як конектор просто з термінала, виконайте `claude mcp add --web` з назвою на ваш вибір і `https://`-адресою сервера. Для цього потрібен вхід через claude.ai на платному плані та отримання feature flags, тож на сторонньому провайдері ця команда недоступна. Конектор зберігається у вашому обліковому записі claude.ai, тому ваша конфігурація Claude Code не змінюється; щоб завершити, Claude Code зазвичай відкриває claude.ai у вашому браузері, а через SSH ви переходите за посиланням, яке він виводить. Щоб натомість додати сервер до своєї конфігурації Claude Code, використовуйте `claude mcp add --transport http`.
+
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
 
 Для вимкнення MCP-серверів Claude.ai у Claude Code встановіть змінну оточення `ENABLE_CLAUDEAI_MCP_SERVERS` у `false`:
 
@@ -347,6 +353,9 @@ claude mcp add-from-claude-desktop
 
 # Додати сервер із JSON-блоку (зручно для скриптового налаштування)
 claude mcp add-json events-server '{"type":"stdio","command":"npx","args":["@modelcontextprotocol/server-events"]}'
+
+# Або передайте JSON через pipe, щоб токени не потрапляли в командний рядок (v2.1.327+; запускайте поза сесією Claude Code)
+cat server.json | claude mcp add-json events-server -
 ```
 
 > **Примітка**: у JSON-конфігураціях — `.mcp.json`, `~/.claude.json` або `claude mcp add-json` — поле `type` приймає `streamable-http` як аліас для `http`. Специфікація MCP називає цей транспорт `streamable-http`, тому конфігурації, скопійовані з документації самого сервера, працюють без змін.
@@ -738,6 +747,8 @@ claude mcp add --transport stdio claude-agent -- claude mcp serve
 
 > **Примітка:** Коли і `allowedMcpServers`, і `deniedMcpServers` збігаються з сервером, правило заборони має пріоритет.
 
+> **Примітка:** У `deniedMcpServers` запис `serverName` може заблокувати конектор claude.ai за його відображуваною назвою, наприклад `{ "serverName": "claude.ai Slack" }`. Назва — це лише мітка, а не засіб безпеки, тож віддавайте перевагу запису `serverUrl`, коли заборона має витримати перейменування або збіг назв. З v2.1.330 запис за назвою приховує лише названий конектор, а не інші конектори з тією самою URL-адресою (changelog).
+
 ## MCP-сервери плагінів
 
 Плагіни можуть включати власні MCP-сервери, які автоматично доступні при встановленні плагіна. MCP-сервери плагінів визначаються двома способами:
@@ -788,7 +799,7 @@ Claude Code встановлює ліміти на вивід інструмен
 |-------|-------|----------|
 | **Попередження** | 10 000 токенів | Відображається попередження про великий вивід |
 | **Максимум за замовч.** | 25 000 токенів | Більший вивід зберігається у файл, а в розмову потрапляє шлях до файлу |
-| **Збереження на диск** | 50 000 символів | Результати інструментів, що перевищують 50K символів, зберігаються на диск |
+| **Збереження на диск** | 50 000 символів | Результати інструментів, що перевищують 50K символів, зберігаються на диск; з v2.1.346 це стосується й результатів фонових інструментів MCP (changelog). Сервер може підняти поріг для окремого інструмента, до 500 000 символів, через `_meta["anthropic/maxResultSizeChars"]` ([документація](https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool)) |
 
 Максимальний ліміт виводу налаштовується через змінну оточення `MAX_MCP_OUTPUT_TOKENS`:
 
@@ -1194,4 +1205,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/changelog#2-1-304
 - https://code.claude.com/docs/en/changelog#2-1-305
 - https://code.claude.com/docs/en/mcp#tool-search-through-an-llm-gateway
+- https://code.claude.com/docs/en/mcp#use-a-fixed-oauth-callback-port
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Сумісні моделі**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

@@ -65,7 +65,7 @@ The older JavaScript bundle is still produced for Windows and for environments t
 | `claude plugin prune` | Remove orphaned auto-installed plugin dependencies (parent plugin gone). `plugin uninstall --prune` does the same cascade after uninstalling a target (v2.1.121+) | `claude plugin prune` |
 | `claude ultrareview [target]` | Run `/ultrareview` non-interactively. Prints findings to stdout, exits 0 on success / 1 on failure / 130 if interrupted with Ctrl-C. Use `--json` for raw payload, `--timeout <minutes>` to override the 45-minute default (since v2.1.260), and `--post` / `--no-post` to control whether findings are posted back to the PR. In a folder you haven't trusted it asks on a terminal and otherwise exits 1; in scripts and CI, append `--trust-workspace` after the target (v2.1.309+). **Requires Claude Code v2.1.227 or later** | `claude ultrareview 1234 --json --no-post` |
 | `claude self-hosted-runner [setup\|doctor\|orchestrator]` | Start a runner that hosts Claude Code cloud sessions on your own machine or container. `setup` is a guided operator walkthrough, `doctor` diagnoses a deployed runner, `orchestrator` spawns on-demand runners (its `--shutdown-drain-sec`, v2.1.299, lets the in-flight poll and spawn hooks finish on SIGTERM). **Team and Enterprise plans; requires Claude Code v2.1.224 or later.** On Windows, startup requires an explicit `--base-dir` (v2.1.229). Since v2.1.307 checkout hooks are stopped after 30 minutes by default, which fails the session's setup; raise `--checkout-hook-timeout-min` or set it to `0`. Since v2.1.311, `--hold-idle-file <path>` and `--max-hold-min <n>` (default `1440`, `0` turns it off) keep an idle session while your host reports processes it left running | `claude self-hosted-runner setup` |
-| `claude auth login` | Log in (supports `--email`, `--sso`). Since v2.1.126, accepts the OAuth code pasted into the terminal as a fallback when the browser callback can't reach localhost (WSL2, SSH, containers) | `claude auth login --email user@example.com` |
+| `claude auth login` | Log in (supports `--email`, `--sso`). Since v2.1.126, accepts the OAuth code pasted into the terminal as a fallback when the browser callback can't reach localhost (WSL2, SSH, containers). If an Owner turned on sign-in from Claude Code for an organization managed in the Enterprise Admin Console, run it and select the organization in the browser; Claude Code then applies the organization's settings and uses its cloud provider or gateway, and the terminal shows `Signed in to the organization` (v2.1.330) | `claude auth login --email user@example.com` |
 | `claude auth logout` | Log out of current account | `claude auth logout` |
 | `claude auth status` | Check auth status (exit 0 if logged in, 1 if not); since v2.1.318 its output includes `loginExpiresAt`, the date a stored claude.ai sign-in ends | `claude auth status` |
 
@@ -115,7 +115,7 @@ The older JavaScript bundle is still produced for Windows and for environments t
 claude --restricted -p "summarize the architecture of this repo"
 
 # Same lockdown, but deliberately re-enable one tool
-claude --restricted --tools WebFetch -p "check the linked RFC"
+claude --restricted -p "check the linked RFC" --tools WebFetch
 ```
 
 > **Note**: `--restricted` is a coarser lock than `--permission-mode`. It removes tools outright rather than prompting for them, so a restricted session cannot be widened from inside the session.
@@ -167,7 +167,7 @@ claude -p "list todos" | grep "URGENT"
 # Use Opus 5.5 for complex tasks
 claude --model opus "design a caching strategy"
 
-# Use Haiku for quick tasks (Haiku 5.5 on the Anthropic API since v2.1.293; Haiku 4.5 on Bedrock, Vertex, and Foundry)
+# Use Haiku for quick tasks (Haiku 5.5 on the Anthropic API since v2.1.293; Haiku 4.5 on Bedrock, Vertex, Foundry, Claude Platform on AWS, and Claude Models on Google Cloud)
 claude --model haiku -p "format this JSON"
 
 # Full model name
@@ -185,6 +185,12 @@ claude --model opusplan "design and implement the caching layer"
 > **1M context behind a custom base URL (v2.1.285)**: Sessions whose `ANTHROPIC_BASE_URL` points at a custom endpoint now use the 1M context window of models that have one (Opus 4.7+, Sonnet 5+, Fable). If your gateway stops at 200K, run `/autocompact 200k`.
 
 > **1M context by default on third-party providers (v2.1.287)**: Opus 4.7+ and Fable now use the 1M context window by default on Amazon Bedrock, Google Vertex AI, Microsoft Foundry, and the Claude apps gateway, with no `[1m]` suffix. Set `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` to keep them at 200K.
+
+> **Auto-compact near 400K on 1M models (v2.1.334, rolling out)**: `auto`, the auto-compact window Anthropic tunes per model, is now near 400K on most current models with a native 1M window, in `-p` and SDK runs too. The change is rolling out; it is on now with third-party providers or with telemetry off (changelog; the model configuration docs now state it without these qualifiers: "On current models with a native 1M context window, `auto` is 400K"). A session on it compacts near 400K tokens instead of near the 1M limit. To use the full 1M on the current model, run `/autocompact 1M`; `/autocompact auto` goes back to the tuned window. v2.1.334 also adds an **Auto-compact window** row to `/config` to see and change the size `/autocompact` sets.
+
+> **The one-time 400K prompt**: if you see a prompt titled **Autocompact now defaults to 400k tokens**, choose which of your native 1M models use `auto` at 400K. **Apply (all models)** moves them to `auto` and drops the sizes you saved for them; **Apply** for the current model only moves that model, and the others keep their saved size or get 1M saved if they were on `auto`; **Keep** keeps your saved sizes and saves 1M for models in your `/model` picker that were on `auto`. Closing the prompt changes no setting; run `/autocompact 1M` or `/autocompact auto` later to change your answer (model configuration docs). If you're signed in with a claude.ai subscription, your **Apply** or **Keep** answer can carry over to your cloud sessions. v2.1.336 stopped the prompt coming back at each launch when `~/.claude.json` is read-only or reset between runs, and needing an answer in every terminal when several start together (changelog).
+
+> **Auto-compact size for cloud sessions (v2.1.345)**: if you're signed in with a claude.ai subscription, `/autocompact` with a size in a terminal, VS Code, Desktop app or claude.ai/code session also saves the size to your account for the current model. Most cloud sessions you start, such as from claude.ai/code, then use it unless something overrides it, such as the repository's `.claude/settings.json` or the cloud environment's `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; project threads, cloud scheduled tasks and self-hosted sessions don't use it. In a terminal or VS Code, this needs v2.1.340 or later with feature-flag fetching on. Run the command outside a project thread, with `CLAUDE_CODE_AUTO_COMPACT_WINDOW` unset; `/autocompact auto` clears the current model's saved size ([Save an auto-compact window for cloud sessions](https://code.claude.com/docs/en/model-config#save-an-auto-compact-window-for-cloud-sessions)).
 
 > **Org default model (v2.1.196)**: When an org admin sets a default model, `/model` labels it as "Org default" (or "Role default").
 
@@ -225,13 +231,15 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 
 | Flag | Description | Example |
 |------|-------------|---------|
-| `--tools` | Restrict available built-in tools | `claude -p --tools "Bash,Edit,Read" "query"` |
-| `--allowedTools` | Tools that execute without prompting | `"Bash(git log:*)" "Read"` |
+| `--tools` | Restrict available built-in tools | `claude -p "query" --tools "Bash,Edit,Read"` |
+| `--allowedTools` | Tools that execute without prompting | `"Bash(git log:*)"` |
 | `--disallowedTools` | Tools removed from context | `"Bash(rm:*)" "Edit"` |
 | `--dangerously-skip-permissions` | Skip all permission prompts | `claude --dangerously-skip-permissions` |
 | `--permission-mode` | Begin in specified permission mode | `claude --permission-mode auto` |
 | `--permission-prompt-tool` | MCP tool that answers permission prompts in print mode; pass its full `mcp__<server>__<tool>` name, from a server the run loads | `claude -p --mcp-config ./mcp.json --permission-prompt-tool mcp__permissions__approve "query"` |
 | `--permission-prompts` | (v2.1.259) Who answers permission prompts in print mode. Default `host` sends them to the Agent SDK host or the `--permission-prompt-tool` tool; pass `none` when nobody can answer and Claude Code denies them instead | `claude -p --permission-prompts none "query"` |
+
+> **One value per list**: pass several tool names to `--allowedTools` or `--tools` as one comma-separated value, as the [headless docs](https://code.claude.com/docs/en/headless#auto-approve-tools) show with `--allowedTools "Read,Edit,Bash"` (changelog 2.1.333: some lists given as several values stop the launch; put the list in one value. The [CLI reference](https://code.claude.com/docs/en/cli-reference#cli-flags)'s own `--allowedTools` example still passes several values.) Put the prompt before these flags, as the headless docs do; changelog 2.1.326 fixed a prompt typed after a list option "being dropped without a message".
 
 > **v2.1.111 update**: `--enable-auto-mode` was removed; auto mode is now in the `Shift+Tab` cycle by default — use `--permission-mode auto` to start in it directly.
 
@@ -249,6 +257,8 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 
 > **Permission hardening (v2.1.325)**: read-only git commands now ask first in a repository that isn't the project's or one you trusted; to run them there without prompts, name that repository with `--add-dir`, not the `additionalDirectories` setting. Relative deny and ask rules such as `Read(./.env)` keep covering the project after a `cd`, and now also apply in added directories. Some compound Bash commands that could run without asking now ask, a Bash allow rule can no longer run a different program than the one it names, and some deny and ask rules that didn't apply to certain Bash commands now do. With `plansDirectory` set, an approved plan edit that the folder can't take is saved in the default plans folder, and a warning says where and why. These come from the changelog; the permissions docs don't list the git and added-directory changes yet.
 
+> **Permission hardening (v2.1.326–v2.1.330)**: some `cp` and `mv` commands now ask first, and some tool calls in `bypassPermissions` mode ask for approval, or are denied where no one can be asked (v2.1.326). What counts as inside a working directory changed, so some paths now ask, and path checks refuse some symbolic links (v2.1.327). More `rm` commands aimed at the root, home, a top-level folder or the working folder ask for approval, and are refused where nobody can answer (v2.1.330); the permission modes docs call these targets critical paths. These come from the changelog.
+
 ### Permission Examples
 
 ```bash
@@ -256,10 +266,10 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 claude --permission-mode plan "review this codebase"
 
 # Restrict to safe tools only
-claude --tools "Read,Grep,Glob" -p "find all TODO comments"
+claude -p "find all TODO comments" --tools "Read,Grep,Glob"
 
-# Allow specific git commands without prompts
-claude --allowedTools "Bash(git status:*)" "Bash(git log:*)"
+# Allow a specific git command without prompts (to allow several scoped rules, list them in permissions.allow in settings)
+claude --allowedTools "Bash(git log:*)"
 
 # Block dangerous operations
 claude --disallowedTools "Bash(rm -rf:*)" "Bash(git push --force:*)"
@@ -300,7 +310,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 | Flag | Description | Example |
 |------|-------------|---------|
-| `--add-dir` | Add additional working directories | `claude --add-dir ../apps ../lib` |
+| `--add-dir` | Add additional working directories. Since v2.1.326, in local terminal sessions it (and `/add-dir`) shows the trust prompt for a folder you haven't trusted yet, and `claude --bg` refuses such a folder (changelog) | `claude --add-dir ../apps ../lib` |
 | `--setting-sources` | Comma-separated setting sources | `claude --setting-sources user,project` |
 
 > **`/config` persistence (v2.1.119)**: Changes made interactively via the `/config` command are now written to `~/.claude/settings.json` and participate in the normal precedence chain (policy → local → project → user). Before v2.1.119, some `/config` changes were session-only. See [Memory & Settings](../02-memory/README.md) for the full precedence order.
@@ -311,7 +321,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 ```bash
 # Work across multiple project directories
-claude --add-dir ../frontend ../backend ../shared "find all API endpoints"
+claude "find all API endpoints" --add-dir ../frontend ../backend ../shared
 
 # Load custom settings
 claude --settings '{"model":"opus","verbose":true}' "complex task"
@@ -341,6 +351,7 @@ claude --strict-mcp-config --mcp-config ./production-mcp.json "deploy to staging
 |------|-------------|---------|
 | `--session-id` | Use specific session ID (UUID) | `claude --session-id "550e8400-..."` |
 | `--fork-session` | Create new session when resuming | `claude --resume abc123 --fork-session` |
+| `--allow-account-switch` | If `claude -p` with `--resume` or `--continue` stops with a `This session was started with` message, continue the session on your current claude.ai account (v2.1.341+). That stop, for another account's or API key's session, is rolling out; `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` also lets the run continue, and since v2.1.339 turns off the interactive "This session belongs to another account" dialog (changelog) | `claude -p --continue --allow-account-switch "query"` |
 
 ### Session Examples
 
@@ -739,17 +750,17 @@ Use permission controls for safe operation.
 ```bash
 # Read-only security audit
 claude --permission-mode plan \
-  --tools "Read,Grep,Glob" \
-  "audit this codebase for security vulnerabilities"
+  "audit this codebase for security vulnerabilities" \
+  --tools "Read,Grep,Glob"
 
 # Block dangerous commands
-claude --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)" \
-  "help me clean up this project"
+claude "help me clean up this project" \
+  --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)"
 
 # Restricted automation
-claude -p --max-turns 2 \
-  --allowedTools "Read" "Glob" \
-  "find all hardcoded credentials"
+claude -p "find all hardcoded credentials" \
+  --max-turns 2 \
+  --allowedTools "Read,Glob"
 ```
 
 ### 7. JSON API Integration
@@ -817,19 +828,19 @@ Claude Code supports multiple models with different capabilities:
 
 | Model | ID | Context Window | Notes |
 |-------|-----|----------------|-------|
-| Opus 5.5 | `claude-opus-5-5` | 1M tokens | Default model and default Opus model since v2.1.280 on Pro, Max, Ultra, Team, Enterprise, the Anthropic API, Claude Platform on AWS, Amazon Bedrock, and Google Cloud's Agent Platform (Pro and Team Standard previously defaulted to Sonnet 5); Microsoft Foundry still resolves `opus` to Opus 4.6 and `default` to Sonnet 4.5. Adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off. Requires v2.1.280+ |
-| Sonnet 5.5 | `claude-sonnet-5-5` | 1M tokens | Default Sonnet model on the Anthropic API since v2.1.284 (the `sonnet` alias resolves to it there); adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off; not available in fast mode. Requires v2.1.284+ |
-| Haiku 5.5 | `claude-haiku-5-5` | 1M tokens | Default Haiku model on the Anthropic API since v2.1.293 (the `haiku` alias resolves to it there; Bedrock, Vertex, Foundry, and Claude Platform on AWS still resolve `haiku` to Haiku 4.5); adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off. Requires v2.1.293+ |
+| Opus 5.5 | `claude-opus-5-5` | 1M tokens | Default model and default Opus model since v2.1.280 on Pro, Max, Ultra, Team, Enterprise, the Anthropic API, Claude Platform on AWS, Amazon Bedrock, and Google Cloud's Agent Platform (Pro and Team Standard previously defaulted to Sonnet 5); on Microsoft Foundry, `opus` resolves to Opus 5.5 and `default` to Sonnet 5.5 since v2.1.332 (before, Opus 4.6 and Sonnet 4.5). Adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off. Requires v2.1.280+ |
+| Sonnet 5.5 | `claude-sonnet-5-5` | 1M tokens | Default Sonnet model on the Anthropic API since v2.1.284 (the `sonnet` alias resolves to it there), and on Google Cloud's Agent Platform and Microsoft Foundry since v2.1.332, where it is also Foundry's default model; `sonnet` stays at Sonnet 4.5 on Amazon Bedrock and means Sonnet 5 on Mantle alone; adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off; not available in fast mode. Requires v2.1.284+ |
+| Haiku 5.5 | `claude-haiku-5-5` | 1M tokens | Default Haiku model on the Anthropic API since v2.1.293 (the `haiku` alias resolves to it there; Bedrock, Vertex, Foundry, Claude Platform on AWS, and Claude Models on Google Cloud still resolve `haiku` to Haiku 4.5, though since v2.1.339 `/model` lists Haiku 5.5 on Bedrock, Vertex and Foundry (changelog)); adaptive effort levels `low → max`, default effort `medium`; thinking can't be turned off. Requires v2.1.293+ |
 | Sonnet 5 | `claude-sonnet-5` | 1M tokens | Default on Pro / Team Standard seats from v2.1.197 until v2.1.280, when those plans moved to Opus 5.5; native 1M-token context window |
 | Opus 5 | `claude-opus-5` | 1M tokens | Default Opus model from v2.1.219 until v2.1.280 (now Opus 5.5); still selectable; adaptive effort levels `low → max`, default effort `high` |
 | Opus 4.8 | `claude-opus-4-8` | 1M tokens | Previous flagship Opus, still selectable; adaptive effort levels `low → max`; default effort `high` (v2.1.154) |
 | Sonnet 4.6 | `claude-sonnet-4-6` | 1M tokens | Balanced speed and capability; default effort for Pro/Max subscribers raised from `medium` to `high` in v2.1.117 |
-| Haiku 4.5 | `claude-haiku-4-5` | 200K tokens | Previous Haiku, still the `haiku` alias on Bedrock, Vertex, Foundry, and Claude Platform on AWS; no effort levels |
+| Haiku 4.5 | `claude-haiku-4-5` | 200K tokens | Previous Haiku, still the `haiku` alias on Bedrock, Vertex, Foundry, Claude Platform on AWS, and Claude Models on Google Cloud; no effort levels |
 | Fable 5.2 | `claude-fable-5-2` | 1M tokens | Current Fable model since v2.1.321; the `fable` alias resolves to it except in Claude apps gateway sessions (Fable 5 there); default effort `medium`; supports fast mode. Requires v2.1.321+ |
 | Fable 5.1 | `claude-fable-5-1` | — | Previous Fable model (the `fable` alias pointed to it from v2.1.257 until v2.1.321); select it with `/model claude-fable-5-1`. Requires v2.1.257+ |
 | Fable 5 | `claude-fable-5` | — | Mythos-class model, made safe for general use (v2.1.170) |
 
-> **Note**: Sonnet 4.5 retires on November 30, 2026 on the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed) and Microsoft Foundry; Amazon Bedrock and Google Cloud's Agent Platform set their own dates. On Foundry, where `default` and `sonnet` still resolve to Sonnet 4.5, set a newer model explicitly.
+> **Note**: Sonnet 4.5 retires on November 30, 2026 on the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed) and Microsoft Foundry; Amazon Bedrock and Google Cloud's Agent Platform set their own dates. Before v2.1.332, `sonnet` on Google Cloud's Agent Platform and Microsoft Foundry, and `default` on Foundry, resolved to Sonnet 4.5, so on an older version set a newer model explicitly there; on Amazon Bedrock, `sonnet` still resolves to Sonnet 4.5.
 
 ### Model Selection
 
@@ -917,10 +928,18 @@ The "ultrathink" keyword in prompts activates deep reasoning; since v2.1.311, ty
 | `DISABLE_UPDATES` | Blocks all update paths including manual `claude update`. Stricter than `DISABLE_AUTOUPDATER`, which only blocks the background autoupdater (v2.1.118+) |
 | `CLAUDE_CODE_HIDE_CWD` | When set to `1`, hides the current working directory in the startup logo (privacy / screen-share use) (v2.1.119+) |
 | `CLAUDE_CODE_FORK_SUBAGENT` | Set to `0` to turn fork subagents off. Since v2.1.302 they are on by default in the terminal, `claude -p`, the Agent SDK, the desktop app and VS Code; before v2.1.302, set `1` to turn them on in `claude -p` and the Agent SDK. |
+| `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` | Ceiling in milliseconds on idle waiting for background work, such as subagents and workflows, after the final turn of a `-p` run. Default `600000` (10 minutes); `0` waits indefinitely (v2.1.182+). Since v2.1.328, with `CLAUDE_CODE_FORK_SUBAGENT=0`, a background subagent and those it waits for count against one 10-minute wait; raise this for longer chains (changelog) |
+| `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` | Set to `1` to skip a tool call that a hook deferred when you resume or continue with `-p`; Claude can still repeat the call. Ignored in a settings `env` block (v2.1.328+) |
+| `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` | Choose the full system prompt or a shorter one with abbreviated tool descriptions. Unset: Haiku 4.5, Sonnet 5, Opus 4.7 and earlier models in those families use the full prompt, and newer models use the shorter one. `1` uses the shorter prompt on any model; `0` uses the full prompt on any model. Either prompt keeps the full tool set, hooks, MCP servers, and CLAUDE.md discovery. Since v2.1.330, unrecognized model names containing "sonnet" or "haiku" use the shorter prompt, like other unrecognized names (changelog) |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | Maximum output tokens for most requests; a value above a model's cap is lowered to the cap. For a model ID Claude Code can't resolve, the default is 32000 and the cap is 128000. The changelog's retry history: v2.1.326 added an automatic retry when `max_tokens` exceeds a model's limit, v2.1.329 removed it (behind a gateway whose model takes fewer output tokens, set this variable to that limit), and v2.1.330 restored it |
+| `CLAUDE_CODE_FULL_SIGN_IN_LINK` | Set to `1` to print the full claude.ai sign-in link instead of the short one, when the short link shows an error or a script reads values from it. Set it in your shell or user settings (v2.1.330+) |
+| `OTEL_RESOURCE_INCLUDE_HOST` | Set to `1` to add the machine's name and ID to OpenTelemetry resource attributes as `host.name` and `host.id` (off by default). Set it in your shell, user settings, or managed settings; project and local settings ignore it (v2.1.326+) |
+| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | Set to `1` to stop shell start-up files from running before a session's first Bash command is approved. Since v2.1.327 they may run early, even if the command is then refused, to speed it up. On Windows, it also turns off PowerShell's early start, which v2.1.346 extended to Bedrock, Vertex and Foundry and to sessions with telemetry off (changelog). Requires v2.1.327 or later (env-vars) |
 | `CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN` | Set to `1` to opt out of the fullscreen alternate-screen renderer; the session stays in normal terminal scrollback. Useful when piping transcripts to logs or pairing with `script(1)` (v2.1.132+). |
 | `CLAUDE_CODE_SESSION_ID` | Set in every Bash tool subprocess launched by Claude Code; equals the `session_id` in hook input JSON. Use to correlate bash logs with hook telemetry (v2.1.132+). |
 | `CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL` | Set to `1` to re-enable Anthropic's session-quality survey for organizations capturing OpenTelemetry data. Off by default in OTEL deployments (v2.1.136+). |
-| `OTEL_LOG_TOOL_DETAILS` | Set to `1` to unredact custom and MCP command names in OpenTelemetry events (v2.1.117+). Redaction remains the default. Also adds `classifier_category` to `tool_decision` events (v2.1.301). |
+| `OTEL_LOG_TOOL_DETAILS` | Set to `1` to unredact custom and MCP command names in OpenTelemetry events (v2.1.117+). Redaction remains the default. Also adds `classifier_category` to `tool_decision` events (v2.1.301). Since v2.1.346, it also puts the names of the tools offered to the model on OpenTelemetry trace spans (changelog). |
+| `OTEL_LOG_SYSTEM_PROMPTS` | (v2.1.346) Puts custom and appended system prompts on OpenTelemetry trace spans in terminal and SDK sessions; off by default (changelog-sourced; the env var docs don't list it yet) |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | Configures the truncation limit (default 60 KB) applied to OpenTelemetry content attributes (v2.1.214) |
 | `FORCE_HYPERLINK` | Set to `0` to opt out of clickable PR-badge hyperlinks in the footer, which now render even when terminal support can't be auto-detected (v2.1.217) |
 | `ANTHROPIC_BEDROCK_SERVICE_TIER` | Selects the Bedrock service tier: `default`, `flex`, or `priority` (v2.1.122+) |
@@ -943,6 +962,7 @@ The "ultrathink" keyword in prompts activates deep reasoning; since v2.1.311, ty
 | `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS` | Maximum time in milliseconds that each API request spends waiting out `429` and `529` errors when `CLAUDE_CODE_RETRY_WATCHDOG` is set; once it's spent, the next such error ends the request. Positive whole number in plain digits (e.g. `1800000` for 30 minutes); unset means no limit (v2.1.295) |
 | `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` | Longest usage-limit reset that unattended retry mode (`CLAUDE_CODE_RETRY_WATCHDOG`) waits for; a request at a limit that resets later ends instead of waiting (v2.1.301) |
 | `CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS` | Minimum interval between checks of whether a claude.ai usage limit was lifted early while `CLAUDE_CODE_RETRY_WATCHDOG` waits for its reset; plain digits from `60000` to `10800000`. Unset means no checks (v2.1.305) |
+| `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` | Lets unattended retry mode (`CLAUDE_CODE_RETRY_WATCHDOG`) end a subagent's wait at some usage limits instead of sleeping until they reset (v2.1.336; changelog-sourced, the env-vars docs don't list it yet) |
 | `CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` | Starting delay in milliseconds, in place of the default 500, of the exponential backoff between automatic retries of a request rejected with a `529` overloaded error. Whole milliseconds from 500 to 32000 in plain digits; no effect when `CLAUDE_CODE_RETRY_WATCHDOG=1` or in fast mode (v2.1.292) |
 | `CLAUDE_ENABLE_STREAM_WATCHDOG` | Streaming idle watchdog (aborts/retries after 5 min with no stream events) is on by default for all providers; set to `0` to disable (v2.1.196). |
 | `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` | Override the 5-minute idle abort for remote MCP tool calls that hang with no response (v2.1.187+). |
@@ -955,12 +975,14 @@ The "ultrathink" keyword in prompts activates deep reasoning; since v2.1.311, ty
 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` | Raises the Workflow tool's per-run concurrent agent limit. Accepts 1–256 (v2.1.269) |
 | `CLAUDE_CODE_AUTO_MODE_SERVER` | Set to `0` to use Claude Code's own auto-mode classifier requests instead of server-side review — on Bedrock, Vertex, Foundry, and gateways since v2.1.278, and on a direct Anthropic API connection since v2.1.281 (there the local classifier then counts toward usage, and `1` opts in) |
 | `CLAUDE_CODE_AUTO_MODE_MODEL` | Full model ID, such as `claude-sonnet-4-6`, for the client-side auto mode classifier, which otherwise uses Sonnet 5; does not change server-side auto mode's model. Ignored for Opus 5, Sonnet 5.5, Opus 5.5 or a model your organization's policy excludes (v2.1.302). Since v2.1.323 it also works in managed settings for Claude Desktop sessions on third-party providers, taking effect once Claude Desktop includes that version |
+| `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR` | Since v2.1.337, a `claude -p` or Agent SDK run that finishes after auto mode couldn't check an action ends with `is_error: true` and exit code 1 (changelog). Set to `1` to keep a `success` result's `is_error` false; with text or JSON output, `claude -p` can still exit with code 1 if auto mode's safety check doesn't run for the session. Read from the launch environment only (v2.1.337+) |
 | `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT` | Set to `1` in the launching environment to change the critical-path `rm` prompt: in `--dangerously-skip-permissions` (bypassPermissions) mode the terminal prompt has no time limit and the VS Code chat panel asks you; in auto mode the classifier decides instead, in the terminal, the VS Code panel, `-p` runs and Agent SDK sessions. Without it, the terminal prompt denies the command after 2 minutes with a rewrite hint so unattended sessions keep going (v2.1.281) |
 | `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT` | Set to `1` in the launching environment (ignored in a settings `env` block) to turn off the prompt for a recursive `rm` of a mounted drive path such as `/Volumes/USB` or WSL's `/mnt/c` (v2.1.304) |
 | `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK` | Set to `1` in the launching environment so `claude ultrareview` doesn't exit with `Error: Workspace not trusted` in a folder it can't ask about, such as in CI; use only where every run starts in a folder you trust (v2.1.309) |
 | `CLAUDE_CODE_DISABLE_FILE_MENTIONS` | Set to `1` to stop expanding `@` mentions of files and directories; Claude gets the mentioned paths with a note to read them with its file tools. Ignored in project and local settings (v2.1.299) |
 | `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` | Context size, in tokens, at which idle compaction applies (default `200000`; values below `100000` are raised to `100000`). Turn idle compaction off with `"idleCompaction": false`, or turn it off from the `Idle compaction` row in `/config` (v2.1.302). Added in v2.1.299; requires v2.1.290+ |
 | `CLAUDE_CODE_GZIP_REQUEST_BODIES` | Set to `0` to turn off gzip compression of large API, telemetry, and artifact-publish request bodies sent to `api.anthropic.com`. Compression is skipped automatically behind a proxy, with a client certificate, or with `NODE_EXTRA_CA_CERTS`; use `0` if a TLS-inspecting proxy Claude Code can't detect mishandles compressed requests. Since v2.1.300 compression applies even when telemetry is disabled (v2.1.300) |
+| `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | Set to `1` to request uncompressed model responses if your proxy leaves compressed ones unfinished. Not recommended for self-hosted runners or Remote Control; ignored in project and local settings (v2.1.331) |
 | `CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS` | Set to `0` to stop Claude from applying small changes to an artifact's file as part of publishing it; Claude then edits the file with its file tools and publishes as a separate step (v2.1.300) |
 | `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` | Set to `1` in the launching environment (ignored in a settings `env` block) to let critical-path `rm`/`rmdir` commands run with no prompt in `bypassPermissions` mode; no effect in plan mode, the VS Code panel, Desktop, or while a `PermissionRequest` hook or a Bash/Edit/Read ask or deny rule applies (v2.1.311) |
 | `CLAUDE_CODE_MODEL_CATALOG` | Set to `off` to stop Claude Code on Bedrock, Mantle, Vertex, and Foundry from loading model settings from a signed file on `downloads.claude.ai` (v2.1.311) |
@@ -973,7 +995,7 @@ The "ultrathink" keyword in prompts activates deep reasoning; since v2.1.311, ty
 | `CLAUDE_CODE_TOOL_MEMORY_LIMIT` | Linux only: opt in to a memory cgroup applied to Bash commands (v2.1.233) |
 | `ANTHROPIC_BEDROCK_REGION_PREFIX` | Prefer a specific Bedrock cross-region inference profile (v2.1.224) |
 | `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT` | Set to `1` to restore pre-v2.1.223 auto-compact behavior on unrecognized model IDs (v2.1.223) |
-| `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | Override the context window size, in tokens, that Claude Code assumes for the active model, such as `400000` for a gateway or custom model ID. For an ID it doesn't recognize and that has no `[1m]`, the value applies on its own; that includes IDs starting with `claude-`, such as a gateway's `claude-sonnet-latest`, since v2.1.324 per the model configuration docs (the changelog lists it in v2.1.325). For an unrecognized ID with `[1m]`, a value under 1M also needs `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`; for an ID it recognizes, the value applies only with `DISABLE_COMPACT`, which turns off all compaction |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | Override the context window size, in tokens, that Claude Code assumes for the active model, such as `400000` for a gateway or custom model ID. Since v2.1.323, Claude Code assumes a 1M window for a model ID it doesn't recognize (200K before), and the startup warning names the window it assumed. For an ID it doesn't recognize and that has no `[1m]`, the value applies on its own; that includes IDs starting with `claude-`, such as a gateway's `claude-sonnet-latest`, since v2.1.324 per the model configuration docs (the changelog lists it in v2.1.325). For an unrecognized ID with `[1m]`, a value under 1M also needs `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`; for an ID it recognizes, the value applies only with `DISABLE_COMPACT`, which turns off all compaction |
 | `CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS` | Set to `0` to disable prefix staggering on dynamic-workflow fan-out (v2.1.229) |
 | `CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS` | Overrides the `dialogExpiry` setting (v2.1.224) |
 | `CLAUDE_CODE_PROJECT_DIR_NAME` | Overrides the per-project transcript directory name Claude Code derives from the project path (v2.1.234) |
@@ -1014,12 +1036,14 @@ These keys live in a `settings.json` file (`~/.claude/settings.json` for user sc
 | `bashOutputMaxChars` | (v2.1.261) How many characters of a **successful** Bash or PowerShell command's output Claude receives inline, up to 128K. Past the limit Claude Code saves the output to a file and Claude gets a short preview plus the path. Setting it makes Claude Code ignore `BASH_MAX_OUTPUT_LENGTH`. |
 | `taskOutputMaxChars` | (v2.1.261) **Superseded in v2.1.278 and has no effect.** It used to cap how many characters of a **background task's** output Claude received inline when reading it with the `TaskOutput` tool. v2.1.278 removed the `TaskOutput` tool — Claude now reads a background task's output file with `Read` — so this key and `TASK_MAX_OUTPUT_LENGTH` are both inert. Claude Code still accepts the key, so a settings file that sets it stays valid. |
 | `maxEffortLevel` | (v2.1.267) Caps the effort level Claude Code may use, on every provider including Bedrock, Vertex, and Foundry. Set it top-level or per-model under `modelSettings`. Users can still pick a lower level. |
+| `lockedEffortLevel` | (v2.1.340) **Managed setting.** Locks the effort level for your organization (changelog-sourced; the settings reference doesn't list it yet). |
 | `bashEditDiffEnabled` | (v2.1.269) Bash tool results include a diff of the files the command changed. |
 | `syncClaudeAiSkills` / `syncClaudeAiPlugins` | (v2.1.275) Set either to `false` to opt out of syncing the skills or plugins you have enabled on your claude.ai account into terminal sessions. |
 | `attribution` | (v2.1.281) Set `"attribution": false` to hide all commit and PR attribution. Older CLI versions skip a settings file that holds it, so keep the object form in files shared across versions. |
 | `maxProseWidth` | (v2.1.282) Caps the width of Claude's prose in wide terminals; tables and code blocks keep the full width. |
 | `idleCompaction` | (v2.1.290) Compacts a long conversation you've stepped away from shortly before its prompt cache expires, so your next message sends a summary instead of the whole conversation. On by default in interactive terminal sessions on the one-hour cache TTL once context reaches 200K tokens (`CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`) and about an hour has passed. Since v2.1.314 it also runs in the VS Code chat panel and the Desktop app's Code tab (local or SSH sessions), for subscribers with telemetry off, and on Bedrock, Vertex, Foundry, and LLM gateways once the one-hour prompt cache is on. Set `false` to turn it off, or turn it off from the `Idle compaction` row in `/config` (v2.1.302); `DISABLE_AUTO_COMPACT` also turns it off. |
 | `permissions.denyInsteadOfPrompting` | (v2.1.319) `true` denies a tool call that would otherwise wait on a permission prompt, and the turn continues; calls an allow rule, your permission mode or auto mode approves still run. User or managed settings, or `--settings` — a repository can't set it |
+| `customHeadersHelper` | (v2.1.341) A command that prints a JSON object of string values, such as `{"X-Workspace-Token": "abc123"}`, for a gateway that needs a short-lived token in an extra header. Claude Code adds the headers to model requests, including ones that don't go to your gateway, but not to MCP, WebFetch, plugin marketplace, or telemetry requests, and requests that carry them don't follow redirects. User or managed settings; ignored in sessions that get their provider from Claude Desktop's configuration or the Enterprise Admin Console. The command reruns when the headers are older than five minutes (or `CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS`), when a JWT in them is about to expire, or after a `401`/`403` |
 
 ```json
 {
@@ -1134,8 +1158,8 @@ claude -p --output-format json "query"
 
 ---
 
-**Last Updated**: November 14, 2026
-**Claude Code Version**: 2.1.325
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.346
 **Sources**:
 - https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-messages
 - https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes
@@ -1233,4 +1257,24 @@ claude -p --output-format json "query"
 - https://code.claude.com/docs/en/permissions#wildcard-patterns
 - https://code.claude.com/docs/en/changelog#2-1-325
 - https://code.claude.com/docs/en/model-config#which-ids-claude_code_max_context_tokens-applies-to
+- https://code.claude.com/docs/en/changelog#2-1-326
+- https://code.claude.com/docs/en/changelog#2-1-327
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id
+- https://code.claude.com/docs/en/permission-modes#critical-paths
+- https://code.claude.com/docs/en/authentication
+- https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model
+- https://code.claude.com/docs/en/model-config#answer-the-one-time-400k-prompt
+- https://code.claude.com/docs/en/model-config#model-aliases
+- https://code.claude.com/docs/en/cli-reference#cli-flags
+- https://code.claude.com/docs/en/env-vars
+- https://code.claude.com/docs/en/settings-reference#customheadershelper
+- https://code.claude.com/docs/en/changelog#2-1-336
+- https://code.claude.com/docs/en/changelog#2-1-337
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-340
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/model-config#save-an-auto-compact-window-for-cloud-sessions
+- https://code.claude.com/docs/en/changelog#2-1-345
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

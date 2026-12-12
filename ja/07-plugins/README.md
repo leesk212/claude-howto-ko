@@ -741,6 +741,18 @@ claude plugin tag [path]                     # Create a {name}--v{version} relea
 
 例：`claude plugin tag ./my-plugin` は引数にバージョン文字列ではなく**パス**を取る。`plugin.json` から導出した `{name}--v{version}` の git タグを作成し、その際 `plugin.json` と（存在すれば）マーケットプレイスのエントリが一致しているか検証する。配布用にプラグインをリリースする際の推奨手順である。
 
+### git アドレスから直接インストールする（v2.1.337 以降）
+
+ターミナルセッションでは、`/plugin install` はリポジトリのアドレスも受け付ける：GitHub の `owner/repo`、ユーザー名を含まない `https://` のクローン URL、または `git@` アドレス。Claude Code は確認ステップなしでインストールするため、先にリポジトリをクローンしてプラグインのソースを読むこと。
+
+```text
+/plugin install your-org/deploy-helper
+```
+
+リポジトリにプラグインが 1 つだけの場合、Claude Code はそれをユーザースコープにインストールし、`/reload-plugins` を実行する。複数のプラグインがある場合はその名前が表示されるので、`/plugin install <plugin>@<marketplace>` で 1 つをインストールする。
+
+v2.1.339 以降、`/plugin install <plugin>@<marketplace>` と入力するか、コマンドの候補リストからプラグインを選んだ場合も、確認ステップなしでユーザースコープにインストールされる。
+
 ## インストール方法
 
 ### マーケットプレイスから
@@ -758,6 +770,8 @@ claude plugin install plugin-name@marketplace-name
 | `Run /reload-plugins to activate.` | インストールは済んだがまだ有効ではない。有効化するとプロンプトキャッシュが無効になるため、または有効化の試行が失敗したため。 |
 
 v2.1.221 より前は、`/reload-plugins` を実行するか再起動するまで、どのインストールも現在のセッションには反映されなかった。
+
+シェルからインストールしたプラグインについて、[プラグインのインストールのドキュメント](https://code.claude.com/docs/en/plugins/install#install-from-your-shell)では新しいセッションを開始するか、すでに開いているセッションで `/reload-plugins` を実行するよう案内している。一方 changelog v2.1.339 では、開いているセッションが `/reload-plugins` を求めたり待ったりせず、新たにインストールされたプラグインを自動で読み込むようになったとしている。
 
 ### 有効化 / 無効化（スコープは自動検出）
 ```bash
@@ -1152,4 +1166,5 @@ claude plugin update plugin-name
 - https://code.claude.com/docs/en/plugins/publish
 - https://code.claude.com/docs/en/plugins/overview
 - https://code.claude.com/docs/en/plugins/mods/admin#install-your-organizations-mods
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
 **対応モデル**: Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.8、Claude Haiku 5.5、Claude Haiku 4.5

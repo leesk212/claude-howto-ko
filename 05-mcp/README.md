@@ -183,7 +183,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 |---------|-------------|
 | **Interactive OAuth** | Use `/mcp` to trigger the browser-based OAuth flow |
 | **Pre-configured OAuth clients** | Built-in OAuth clients for common services like Notion, Stripe, and others (v2.1.30+) |
-| **Pre-configured credentials** | `--client-id`, `--client-secret`, `--callback-port` flags for automated setup |
+| **Pre-configured credentials** | `--client-id`, `--client-secret`, `--callback-port` flags for automated setup. Without `--callback-port`, Claude Code picks a random available port for the OAuth callback; set it when the server needs a pre-registered `http://localhost:PORT/callback` redirect URI. v2.1.341 changed how MCP sign-in picks its local port, so also set it if your provider accepts only one port (changelog) |
 | **Token storage** | Tokens are stored securely in your system keychain |
 | **Step-up auth** | Supports step-up authentication for privileged operations |
 | **Discovery caching** | OAuth discovery metadata is cached for faster reconnections |
@@ -223,6 +223,12 @@ MCP servers configured in your Claude.ai account are automatically available in 
 
 Claude.ai MCP connectors are also available in `--print` mode (v2.1.83+), enabling non-interactive and scripted usage.
 
+To add a remote MCP server to your claude.ai account as a connector from your terminal, run `claude mcp add --web` with a name you choose and the server's `https://` address. It needs a claude.ai login on a paid plan and feature-flag fetching, so it isn't available on a third-party provider. The connector lives on your claude.ai account, so your Claude Code configuration doesn't change; Claude Code usually opens claude.ai in your browser to finish, and over SSH you visit the link it prints. To add the server to your Claude Code configuration instead, use `claude mcp add --transport http`.
+
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
+
 > **Startup note (v2.1.117+):** Concurrent connect is the default when both local and claude.ai MCP servers are configured (previously serial), reducing startup latency when multiple servers are in use.
 
 To disable Claude.ai MCP servers in Claude Code, set the `ENABLE_CLAUDEAI_MCP_SERVERS` environment variable to `false`:
@@ -259,6 +265,7 @@ Type `/mcp` inside a session to list connected servers, trigger OAuth flows, and
 
 - Since **v2.1.121**, MCP retries the initial connection up to 3 times on transient errors.
 - Since **v2.1.128**, `/mcp` displays the **tool count** for each connected server and visually flags servers reporting **0 tools** so misconfigured servers stand out at a glance.
+- `/mcp reconnect`, `/mcp enable` and `/mcp disable` take a server name or `all` to change connection state without opening the panel. Since **v2.1.335**, `/mcp enable` or `/mcp disable` with no server name opens the MCP screen in the terminal; type `all` there to change every server (changelog; the commands reference doesn't describe the no-name form yet).
 
 ## MCP Tool Search
 
@@ -435,11 +442,14 @@ claude mcp add-from-claude-desktop
 
 # Add a server from a JSON blob (useful for scripted setup)
 claude mcp add-json events-server '{"type":"stdio","command":"npx","args":["@modelcontextprotocol/server-events"]}'
+
+# Pipe the JSON in instead, so tokens stay off the command line (v2.1.327+; run it outside a Claude Code session)
+cat server.json | claude mcp add-json events-server -
 ```
 
 > **Note**: In JSON configs — `.mcp.json`, `~/.claude.json`, or `claude mcp add-json` — the `type` field accepts `streamable-http` as an alias for `http`. The MCP specification uses the name `streamable-http` for this transport, so configurations copied from a server's own documentation work unmodified.
 
-Since v2.1.238, `claude mcp list` and `claude mcp get` show disabled servers as `⊘ Disabled` without connecting to them for a health check. A server one of your organization's policies refuses shows as `✘ Blocked by enterprise managed policy` in both commands; one filtered out by an allowlist, denylist, or other managed MCP restriction is hidden rather than listed.
+Since v2.1.238, `claude mcp list` and `claude mcp get` show disabled servers as `⊘ Disabled` without connecting to them for a health check. A server one of your organization's policies refuses shows as `✘ Blocked by enterprise managed policy` in both commands; one filtered out by an allowlist, denylist, or other managed MCP restriction is hidden rather than listed. Since v2.1.346, `claude mcp get` hides secret header and environment values, such as `Authorization` tokens; scripts that read them get `[REDACTED]` (changelog).
 
 `claude mcp login <name>` / `claude mcp logout <name>` are the non-interactive equivalent of the OAuth flow in the `/mcp` menu — authenticate or sign out without opening it. Add `--no-browser` to `login` to complete OAuth over SSH or in a headless session (it redirects the flow through stdin). `claude mcp remove` deletes the stored OAuth tokens but doesn't revoke them; to revoke them where the authorization server supports it, run `claude mcp logout <name>` before `claude mcp remove <name>`.
 
@@ -867,6 +877,8 @@ A third managed setting, `managedMcpServers` (v2.1.259+), lets an organization p
 
 > **Note:** When both `allowedMcpServers` and `deniedMcpServers` match a server, the deny rule takes precedence.
 
+> **Note:** In `deniedMcpServers`, a `serverName` entry can block a claude.ai connector by its display name, such as `{ "serverName": "claude.ai Slack" }`. The name is a label, not a security control, so prefer a `serverUrl` entry when the deny must survive a rename or a name collision. Since v2.1.330, a name entry hides only the named connector, not other connectors at the same URL (changelog).
+
 ## Plugin-Provided MCP Servers
 
 Plugins can bundle their own MCP servers, making them available automatically when the plugin is installed. Plugin-provided MCP servers can be defined in two ways:
@@ -917,7 +929,7 @@ Claude Code enforces limits on MCP tool output to prevent context overflow:
 |-------|-----------|----------|
 | **Warning** | 10,000 tokens | A warning is displayed that the output is large |
 | **Default max** | 25,000 tokens | Larger output is saved to a file, and the file path goes into the conversation instead |
-| **Disk persistence** | 50,000 characters | Tool results exceeding 50K characters are persisted to disk |
+| **Disk persistence** | 50,000 characters | Tool results exceeding 50K characters are persisted to disk; since v2.1.346 this also covers background MCP tools' results (changelog). A server can raise one tool's threshold, up to 500,000 characters, with `_meta["anthropic/maxResultSizeChars"]` ([docs](https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool)) |
 
 The maximum output limit is configurable via the `MAX_MCP_OUTPUT_TOKENS` environment variable:
 
@@ -939,7 +951,11 @@ Set it to `0` to turn automatic backgrounding off; `CLAUDE_CODE_DISABLE_BACKGROU
 
 ### MCP Tasks (public beta, v2.1.304+)
 
-A server that supports the MCP tasks extension can run a long job itself: Claude's tool call returns as soon as the server accepts the job, the footer shows a count such as `1 MCP task`, and Claude gets the result when the job ends. Stop one in `/tasks` with `x`. A task on a remote server keeps running after you exit; resume the same session to follow it again. Tasks need protocol revision 2026-07-28, feature-flag fetching (so not Bedrock, Vertex, Foundry or telemetry off) and a terminal CLI, Agent SDK or GitHub Actions session. A non-interactive run gets them only from the Agent SDK or `claude -p --input-format stream-json`, and either needs `CLAUDE_AUTO_BACKGROUND_TASKS=1` (a plain `claude -p "<prompt>"` doesn't get them). VS Code and the desktop app don't get them, and calls from subagents never become tasks. To make Claude wait for a task's result, set `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1` (or `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=0` to wait for every MCP call).
+A server that supports the MCP tasks extension can run a long job itself: Claude's tool call returns as soon as the server accepts the job, the footer shows a count such as `1 MCP task`, and Claude gets the result when the job ends. Stop one in `/tasks` with `x`. A task on a remote server keeps running after you exit; resume the same session to follow it again. Tasks need protocol revision 2026-07-28 and a terminal CLI, Agent SDK or GitHub Actions session (for VS Code and the desktop app, see below); with feature-flag fetching off (for example on Bedrock or with telemetry off), only an interactive terminal session gets them. A non-interactive run gets them only from the Agent SDK or `claude -p --input-format stream-json`, and either needs `CLAUDE_AUTO_BACKGROUND_TASKS=1` (a plain `claude -p "<prompt>"` doesn't get them). From v2.1.331, VS Code and local desktop app sessions that fetch feature flags can get them too, and so can calls from a non-fork subagent that the main conversation started in an interactive terminal session that fetches feature flags, unless the server is defined in the subagent's own file. In those VS Code and desktop app sessions, when a task asks a question, Claude Code asks the server to cancel the task if you decline or no form or prompt opens, unless an `Elicitation` hook accepts the request; VS Code can open a form on v2.1.346 or later, and the desktop app a prompt if the task asks while Claude is still replying (a claude.ai connector's task in the desktop app shows a card instead) ([MCP tasks in VS Code and the desktop app](https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-the-desktop-app)). To make Claude wait for a task's result, set `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1` (or `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=0` to wait for every MCP call).
+
+## Skills from MCP servers (public beta)
+
+An MCP server can provide [skills](../03-skills/README.md) alongside its tools, whether it is a claude.ai connector, a server you add, or a plugin's server. Type `/` (or run `/skills`) to find them. A skill's name is `<server>:<skill>`, so a `pdf` skill from a server named `docs` runs as `/docs:pdf report.pdf`; connector and plugin servers add a prefix, such as `claude_ai_Docs:pdf`. In auto mode the classifier decides whether Claude loads an MCP skill, without a prompt; in Manual or `acceptEdits` mode you see a prompt, where **Allow this version** skips it until the server changes the skill. In `deny` or `ask` rules, `Skill(mcp__docs__*)` covers all of the `docs` server's skills and `Skill(docs:pdf)` one skill.
 
 ## Solving Context Bloat with Code Execution
 
@@ -1365,8 +1381,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 
 ---
 
-**Last Updated**: November 1, 2026
-**Claude Code Version**: 2.1.316
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.346
 **Sources**:
 - https://code.claude.com/docs/en/mcp
 - https://code.claude.com/docs/en/managed-mcp
@@ -1399,4 +1415,15 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/errors#mcp-server-rejected-the-elicitation-capability
 - https://code.claude.com/docs/en/mcp#elicitation-modes-claude-code-declares
 - https://code.claude.com/docs/en/mcp#use-oauth-with-a-server-behind-an-authenticating-proxy
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/mcp#requirements-for-mcp-tasks
+- https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-desktop
+- https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal
+- https://code.claude.com/docs/en/commands
+- https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers
+- https://code.claude.com/docs/en/mcp#use-a-fixed-oauth-callback-port
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-the-desktop-app
+- https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

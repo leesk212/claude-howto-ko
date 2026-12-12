@@ -235,7 +235,7 @@
 - **Question**: What characters are allowed in the `name` field of a skill's frontmatter for a skill you plan to share via claude.ai or the Skills API (Agent Skills spec)?
 - **Options**: A) Any characters | B) Lowercase letters, numbers, and hyphens only (max 64 chars) | C) Letters and underscores | D) Alphanumeric only
 - **Correct**: B
-- **Explanation**: The name must be kebab-case (lowercase, hyphens), max 64 characters. `name` is itself optional — if omitted it defaults to the skill's directory name — but when supplied it must follow these rules. In Claude Code, the `anthropic-skills` name and namespace are reserved for skills synced from claude.ai, so a skill with that name doesn't load; the broader ban on "anthropic" or "claude" applies to claude.ai skill uploads and the Skills API. Claude Code itself (v2.1.299) refuses only names that contain hidden, direction-changing or blank-like characters, `<` or `>`, or that are over 256 characters.
+- **Explanation**: The name must be kebab-case (lowercase, hyphens), max 64 characters. `name` is itself optional — if omitted it defaults to the skill's directory name — but when supplied it must follow these rules. In Claude Code, the `anthropic-skills` name and namespace are reserved for skills synced from claude.ai, so a skill with that name doesn't load (`synced` is reserved too, and so is `computer-use` on Macs with computer use on, since v2.1.332); the broader ban on "anthropic" or "claude" applies to claude.ai skill uploads and the Skills API. Claude Code itself (v2.1.299) refuses only names that contain hidden, direction-changing or blank-like characters, `<` or `>`, or that are over 256 characters.
 - **Review**: SKILL.md format section
 
 ### Q9
@@ -439,7 +439,7 @@
 - **Question**: A hook script exits with code 2. What happens?
 - **Options**: A) Non-blocking warning shown | B) Blocking error — stderr is shown as an error to Claude, tool use is prevented | C) Hook is retried | D) Session ends
 - **Correct**: B
-- **Explanation**: Exit code 0 = success/continue, exit code 2 = blocking error (stderr shown as error), any other non-zero = non-blocking error (a `<hook name> hook error` notice with the first line of stderr appears in the transcript, and the action goes ahead). Since v2.1.295, setting `"onFailure": "block"` on a command or HTTP hook makes such failures block like exit 2.
+- **Explanation**: Exit code 0 = success/continue, exit code 2 = blocking error (stderr shown as error), any other non-zero = non-blocking error (a `<hook name> hook error` notice with the first line of stderr appears in the transcript, and the action goes ahead). Since v2.1.295, setting `"onFailure": "block"` on a command or HTTP hook (and, since v2.1.328, on an `mcp_tool` hook) makes such failures block like exit 2.
 - **Review**: Exit codes section
 
 ### Q3
@@ -493,9 +493,9 @@
 ### Q9
 - **Category**: conceptual
 - **Question**: How many hook events does Claude Code support in total?
-- **Options**: A) 16 | B) 25 | C) 33 | D) 40
+- **Options**: A) 16 | B) 25 | C) 35 | D) 40
 - **Correct**: C
-- **Explanation**: Claude Code supports 33 hook events. They fall into four groups: session lifecycle (`SessionStart`, `Setup`, `SessionEnd`), prompt and message handling (`UserPromptSubmit`, `UserPromptExpansion`, `MessageDisplay`), tool use and permissions (`PreToolUse`, `PostToolUse`, `PermissionRequest`, …), and agent, task, and environment coordination (`SubagentStart`, `TaskCreated`, `CwdChanged`, `WorktreeCreate`, `PreModelSwitch`, `PostModelSwitch`, …).
+- **Explanation**: Claude Code supports 35 hook events. They fall into four groups: session lifecycle (`SessionStart`, `Setup`, `SessionEnd`), prompt and message handling (`UserPromptSubmit`, `UserPromptExpansion`, `MessageDisplay`, `Interrupt`), tool use and permissions (`PreToolUse`, `PreSkillShellCommand`, `PostToolUse`, `PermissionRequest`, …), and agent, task, and environment coordination (`SubagentStart`, `TaskCreated`, `CwdChanged`, `WorktreeCreate`, `PreModelSwitch`, `PostModelSwitch`, …).
 - **Review**: Hook events table
 
 ### Q10
@@ -555,7 +555,7 @@
 - **Question**: How do you install a plugin from GitHub?
 - **Options**: A) `claude plugin add github:username/repo` | B) `/plugin marketplace add username/repo`, then `/plugin install plugin-name@marketplace-name` | C) `npm install @claude/username-repo` | D) `git clone` then `claude plugin register`
 - **Correct**: B
-- **Explanation**: Add the GitHub repo as a marketplace with `/plugin marketplace add username/repo`, then install with `/plugin install plugin-name@marketplace-name`. You can also do both in one step: `/plugin install plugin-name --marketplace username/repo` inside a session (v2.1.275+), or `claude plugin install plugin-name --marketplace username/repo` from your shell (v2.1.292+). There is no `github:` install form.
+- **Explanation**: Add the GitHub repo as a marketplace with `/plugin marketplace add username/repo`, then install with `/plugin install plugin-name@marketplace-name`. You can also do both in one step: `/plugin install plugin-name --marketplace username/repo` inside a session (v2.1.275+), or `claude plugin install plugin-name --marketplace username/repo` from your shell (v2.1.292+). Since v2.1.337, `/plugin install username/repo` in a terminal session also installs straight from the repository, without a confirmation step; when the repository holds several plugins, you pick one with `/plugin install plugin-name@marketplace-name`. There is no `github:` install form.
 - **Review**: Installation methods section
 
 ### Q7
@@ -805,7 +805,7 @@
 ### Q6
 - **Category**: practical
 - **Question**: How do you restrict Claude to only use read-only tools for a security audit?
-- **Options**: A) `claude --read-only "audit code"` | B) `claude --permission-mode plan --tools "Read,Grep,Glob" "audit code"` | C) `claude --safe-mode "audit code"` | D) `claude --no-write "audit code"`
+- **Options**: A) `claude --read-only "audit code"` | B) `claude --permission-mode plan "audit code" --tools "Read,Grep,Glob"` | C) `claude --safe-mode "audit code"` | D) `claude --no-write "audit code"`
 - **Correct**: B
 - **Explanation**: Combine `--permission-mode plan` (read-only analysis) with `--tools` (allowlist of specific tools) to restrict Claude to only read operations.
 - **Review**: Tool & Permission Management
@@ -844,8 +844,8 @@
 
 ---
 
-**Last Updated**: November 13, 2026
-**Claude Code Version**: 2.1.323
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.341
 **Sources**:
 - https://code.claude.com/docs/en/hooks
 - https://code.claude.com/docs/en/skills
@@ -881,3 +881,5 @@
 - https://code.claude.com/docs/en/checkpointing#rewind-and-summarize
 - https://code.claude.com/docs/en/mcp#variables-set-to-an-empty-string
 - https://code.claude.com/docs/en/changelog#2-1-323
+- https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address

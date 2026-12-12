@@ -62,7 +62,7 @@ graph TD
 | `claude plugin` | プラグインを管理（インストール・有効化・無効化） | `claude plugin install my-plugin` |
 | `claude plugin tag [path]` | `[path]` のプラグインに対し `{name}--v{version}` のリリース git タグを作成。`plugin.json` と（存在すれば）マーケットプレイスのエントリが一致しているか検証する（v2.1.118+） | `claude plugin tag ./my-plugin` |
 | `claude install [version]` | 指定したネイティブバイナリのバージョンをインストール。`stable`、`latest`、明示的なバージョン文字列を受け付ける | `claude install 2.1.119` |
-| `claude auth login` | ログイン（`--email`、`--sso` をサポート） | `claude auth login --email user@example.com` |
+| `claude auth login` | ログイン（`--email`、`--sso` をサポート）。Enterprise Admin Console で管理されている組織に対して Owner が Claude Code からのサインインを有効にしている場合は、このコマンドを実行してブラウザで組織を選択する。Claude Code はその組織の設定を適用して組織のクラウドプロバイダーまたはゲートウェイを使用し、ターミナルには `Signed in to the organization` と表示される（v2.1.330） | `claude auth login --email user@example.com` |
 | `claude auth logout` | 現在のアカウントからログアウト | `claude auth logout` |
 | `claude auth status` | 認証状態を確認（ログイン中なら exit 0、未ログインなら 1） | `claude auth status` |
 
@@ -140,7 +140,7 @@ claude -p "list todos" | grep "URGENT"
 # 複雑なタスクには Opus 5.5
 claude --model opus "design a caching strategy"
 
-# 速いタスクには Haiku（Anthropic API では v2.1.293 以降 Haiku 5.5、Bedrock・Vertex・Foundry では Haiku 4.5）
+# 速いタスクには Haiku（Anthropic API では v2.1.293 以降 Haiku 5.5、Bedrock・Vertex・Foundry・Claude Platform on AWS・Claude Models on Google Cloud では Haiku 4.5）
 claude --model haiku -p "format this JSON"
 
 # モデル名のフルネーム指定
@@ -188,12 +188,14 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 
 | フラグ | 説明 | 例 |
 |------|------|-----|
-| `--tools` | 利用可能な組み込みツールを制限 | `claude -p --tools "Bash,Edit,Read" "query"` |
-| `--allowedTools` | 確認なしで実行できるツール | `"Bash(git log:*)" "Read"` |
+| `--tools` | 利用可能な組み込みツールを制限 | `claude -p "query" --tools "Bash,Edit,Read"` |
+| `--allowedTools` | 確認なしで実行できるツール | `"Bash(git log:*)"` |
 | `--disallowedTools` | コンテキストから除外するツール | `"Bash(rm:*)" "Edit"` |
 | `--dangerously-skip-permissions` | 全ての権限プロンプトをスキップ | `claude --dangerously-skip-permissions` |
 | `--permission-mode` | 指定した権限モードで開始 | `claude --permission-mode auto` |
 | `--permission-prompt-tool` | 権限処理用の MCP ツール | `claude -p --mcp-config ./mcp.json --permission-prompt-tool mcp__permissions__approve "query"` |
+
+> **リストは 1 つの値で渡す**: `--allowedTools` や `--tools` に複数のツール名を渡すときは、[ヘッドレスのドキュメント](https://code.claude.com/docs/en/headless#auto-approve-tools)が `--allowedTools "Read,Edit,Bash"` で示しているように、カンマ区切りの 1 つの値として渡す（changelog 2.1.333: 複数の値として渡した一部のリストは起動を止めるため、リストは 1 つの値にまとめる。[CLI リファレンス](https://code.claude.com/docs/en/cli-reference#cli-flags)自身の `--allowedTools` の例ではまだ複数の値を渡している。）プロンプトはヘッドレスのドキュメントと同じく、これらのフラグより前に置く。リストオプションの後に入力したプロンプトは失われることがあった（2.1.326 で修正）。
 
 > **Glob / Grep 注記（v2.1.113+）**: ネイティブな macOS／Linux ビルドでは、`Glob` と `Grep` は独立したファーストクラスツールではなく、Bash ツール経由で呼び出される組み込みの `bfs` および `ugrep` バイナリとして提供される。Windows 版および npm バンドル（JS）版では引き続きスタンドアロンツールとして公開される。サブエージェントの `allowedTools` ／ `disallowedTools` リストでは、バックエンド側の置換は透過的なため、どのプラットフォームでも設定では引き続き `Glob` ／ `Grep` を参照すればよい。
 
@@ -206,10 +208,10 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 claude --permission-mode plan "review this codebase"
 
 # 安全なツールのみに制限
-claude --tools "Read,Grep,Glob" -p "find all TODO comments"
+claude -p "find all TODO comments" --tools "Read,Grep,Glob"
 
-# 特定の git コマンドを確認なしで許可
-claude --allowedTools "Bash(git status:*)" "Bash(git log:*)"
+# 特定の git コマンドを確認なしで許可（スコープ付きのルールを複数許可するには、設定の permissions.allow に列挙する）
+claude --allowedTools "Bash(git log:*)"
 
 # 危険な操作をブロック
 claude --disallowedTools "Bash(rm -rf:*)" "Bash(git push --force:*)"
@@ -247,7 +249,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 | フラグ | 説明 | 例 |
 |------|------|-----|
-| `--add-dir` | 追加の作業ディレクトリを指定 | `claude --add-dir ../apps ../lib` |
+| `--add-dir` | 追加の作業ディレクトリを指定。v2.1.326 以降、ローカルのターミナルセッションでは、このフラグ（および `/add-dir`）はまだ信頼していないフォルダに対して信頼プロンプトを表示し、`claude --bg` はそのようなフォルダを拒否する（changelog） | `claude --add-dir ../apps ../lib` |
 | `--setting-sources` | カンマ区切りの設定ソース | `claude --setting-sources user,project` |
 
 > **`/config` の永続化（v2.1.119）**: `/config` コマンドで対話的に行った変更は `~/.claude/settings.json` に書き込まれ、通常の優先順位チェーン（policy → local → project → user）に組み込まれるようになった。v2.1.119 以前は一部の `/config` 変更がセッション限定だった。完全な優先順位については [メモリと設定](../02-memory/README.md) を参照。
@@ -258,7 +260,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 ```bash
 # 複数のプロジェクトディレクトリを横断作業
-claude --add-dir ../frontend ../backend ../shared "find all API endpoints"
+claude "find all API endpoints" --add-dir ../frontend ../backend ../shared
 
 # カスタム設定の読み込み
 claude --settings '{"model":"opus","verbose":true}' "complex task"
@@ -288,6 +290,7 @@ claude --strict-mcp-config --mcp-config ./production-mcp.json "deploy to staging
 |------|------|-----|
 | `--session-id` | 特定セッション ID（UUID）を使用 | `claude --session-id "550e8400-..."` |
 | `--fork-session` | 再開時に新しいセッションを作成 | `claude --resume abc123 --fork-session` |
+| `--allow-account-switch` | `--resume` または `--continue` を付けた `claude -p` が `This session was started with` メッセージで停止した場合に、現在の claude.ai アカウントでセッションを続行する（v2.1.341+）。別のアカウントや API キーのセッションに対するこの停止は段階的にロールアウト中である。`CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` でも実行を続行でき、v2.1.339 以降は対話型の "This session belongs to another account" ダイアログもオフになる（changelog） | `claude -p --continue --allow-account-switch "query"` |
 
 ### セッションの例
 
@@ -617,17 +620,17 @@ done
 ```bash
 # 読み取り専用のセキュリティ監査
 claude --permission-mode plan \
-  --tools "Read,Grep,Glob" \
-  "audit this codebase for security vulnerabilities"
+  "audit this codebase for security vulnerabilities" \
+  --tools "Read,Grep,Glob"
 
 # 危険なコマンドをブロック
-claude --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)" \
-  "help me clean up this project"
+claude "help me clean up this project" \
+  --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)"
 
 # 制限付き自動化
-claude -p --max-turns 2 \
-  --allowedTools "Read" "Glob" \
-  "find all hardcoded credentials"
+claude -p "find all hardcoded credentials" \
+  --max-turns 2 \
+  --allowedTools "Read,Glob"
 ```
 
 ### 7. JSON API としての利用
@@ -768,7 +771,16 @@ export CLAUDE_CODE_EFFORT_LEVEL=xhigh   # low, medium, high, xhigh (default on O
 | `DISABLE_UPDATES` | 手動の `claude update` を含むすべての更新経路をブロックする。バックグラウンドの自動更新のみブロックする `DISABLE_AUTOUPDATER` より厳密（v2.1.118+） |
 | `CLAUDE_CODE_HIDE_CWD` | `1` に設定すると、起動時ロゴでカレント作業ディレクトリを隠す（プライバシー／画面共有用途）（v2.1.119+） |
 | `CLAUDE_CODE_FORK_SUBAGENT` | `0` を設定するとフォークサブエージェントを無効化する。v2.1.302 以降、ターミナル、`claude -p`、Agent SDK、デスクトップアプリ、VS Code でデフォルト有効。v2.1.302 より前は、`claude -p` と Agent SDK で有効にするには `1` を設定する。 |
-| `OTEL_LOG_TOOL_DETAILS` | `1` を設定すると OpenTelemetry イベント中のカスタムおよび MCP コマンド名のリダクションを解除する（v2.1.117+）。デフォルトはリダクション有効。 |
+| `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` | `-p` 実行の最終ターン後に、サブエージェントやワークフローなどのバックグラウンド処理を待つアイドル待機時間の上限（ミリ秒）。デフォルトは `600000`（10 分）、`0` で無期限に待つ（v2.1.182+）。v2.1.328 以降、`CLAUDE_CODE_FORK_SUBAGENT=0` のときは、バックグラウンドのサブエージェントとそれが待つサブエージェントが 1 回の 10 分の待機にまとめて数えられる。より長い連鎖ではこの値を引き上げる（changelog） |
+| `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` | `1` を設定すると、`-p` で再開（resume）または継続（continue）するときに、フックが保留（defer）したツール呼び出しをスキップする。Claude がその呼び出しを再度行うことはできる。設定の `env` ブロックでは無視される（v2.1.328+） |
+| `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` | 完全なシステムプロンプトか、ツール説明を省略した短いプロンプトかを選ぶ。未設定の場合、Haiku 4.5、Sonnet 5、Opus 4.7 と、それらのファミリーのそれ以前のモデルは完全なプロンプトを使い、より新しいモデルは短いプロンプトを使う。`1` はどのモデルでも短いプロンプトを、`0` はどのモデルでも完全なプロンプトを使う。どちらのプロンプトでも、ツール一式、フック、MCP サーバー、CLAUDE.md の検出は維持される。v2.1.330 以降、"sonnet" または "haiku" を含む認識されないモデル名も、他の認識されない名前と同様に短いプロンプトを使う（changelog） |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | ほとんどのリクエストの最大出力トークン数。モデルの上限を超える値はその上限まで引き下げられる。Claude Code が解決できないモデル ID では、デフォルトは 32000、上限は 128000。changelog によるリトライの経緯は次のとおり。v2.1.326 で `max_tokens` がモデルの上限を超えたときの自動リトライが追加され、v2.1.329 で削除され（出力トークン数の少ないモデルを使うゲートウェイの背後では、この変数をその上限に設定する）、v2.1.330 で復活した |
+| `CLAUDE_CODE_FULL_SIGN_IN_LINK` | `1` を設定すると、短いリンクの代わりに claude.ai の完全なサインインリンクを表示する。短いリンクでエラーが表示される場合や、スクリプトがリンクから値を読み取る場合に使う。シェルまたはユーザー設定で設定する（v2.1.330+） |
+| `OTEL_RESOURCE_INCLUDE_HOST` | `1` を設定すると、マシンの名前と ID を OpenTelemetry のリソース属性 `host.name` と `host.id` として追加する（デフォルトはオフ）。シェル、ユーザー設定、またはマネージド設定で設定する。プロジェクト設定とローカル設定では無視される（v2.1.326+） |
+| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | `1` を設定すると、セッションの最初の Bash コマンドが承認される前にシェルの起動ファイルが実行されるのを止める。v2.1.327 以降、高速化のため、コマンドがその後拒否された場合でも起動ファイルが先に実行されることがある。Windows では PowerShell の早期起動もオフにする。この早期起動は v2.1.346 で Bedrock、Vertex、Foundry と、テレメトリをオフにしたセッションにも拡大された（changelog）。v2.1.327 以降が必要（env-vars） |
+| `OTEL_LOG_TOOL_DETAILS` | `1` を設定すると OpenTelemetry イベント中のカスタムおよび MCP コマンド名のリダクションを解除する（v2.1.117+）。デフォルトはリダクション有効。v2.1.346 以降は、モデルに提示されたツールの名前も OpenTelemetry のトレーススパンに含める（changelog）。 |
+| `OTEL_LOG_SYSTEM_PROMPTS` | （v2.1.346）ターミナルと SDK のセッションで、カスタムシステムプロンプトと追記したシステムプロンプトを OpenTelemetry のトレーススパンに含める。デフォルトはオフ（changelog による情報で、環境変数のドキュメントにはまだ載っていない） |
+| `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | `1` を設定すると、プロキシが圧縮レスポンスを途中で終わらせる場合に、非圧縮のモデルレスポンスを要求する。セルフホストランナーや Remote Control では非推奨。プロジェクト設定とローカル設定では無視される（v2.1.331） |
 
 > **Agent Platform（Vertex AI）とゲートウェイでの `ENABLE_TOOL_SEARCH`**: v2.1.221 より前は、`ENABLE_TOOL_SEARCH=true` を設定しない限り Google Cloud の Agent Platform ではツール検索がオフだった。現在は同プラットフォームで Claude Opus 4.5、Sonnet 4.5、Haiku 4.5 以降のモデルに対して有効である（それ以前のモデルはすべての MCP ツールを事前に読み込み、`true` を設定しても変わらない）。ツール検索はデフォルトで有効で、v2.1.304 以降はカスタムの `ANTHROPIC_BASE_URL` ゲートウェイ経由でも有効になる（v2.1.305 以降、ツール検索を 400 または 422 で拒否するゲートウェイに対してはツール検索なしで再試行される）。すべてのツールを事前に読み込むには `ENABLE_TOOL_SEARCH=false` を設定する。
 
@@ -910,4 +922,7 @@ claude -p --output-format json "query"
 - https://code.claude.com/docs/en/scheduled-tasks
 - https://code.claude.com/docs/en/model-config#adjust-effort-level
 - https://code.claude.com/docs/en/changelog#2-1-323
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/changelog#2-1-346
 **対応モデル**: Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.8、Claude Haiku 5.5、Claude Haiku 4.5

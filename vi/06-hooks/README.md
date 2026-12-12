@@ -60,10 +60,10 @@ Hooks được cấu hình trong các file settings với cấu trúc cụ thể
 | `timeout` | Timeout tùy chọn tính bằng giây. Mặc định: 600 cho command/http/mcp_tool, 30 cho prompt, 60 cho agent. Với prompt hook và agent hook, giá trị dưới 1 được tính là 1 giây (v2.1.312+). | `30` |
 | `once` | Nếu `true`, hook bị gỡ bỏ sau lần chạy thành công đầu tiên (lần chạy thất bại/bị chặn/hết thời gian vẫn giữ hook). Chỉ dùng trong frontmatter của skill; bị bỏ qua trong settings và frontmatter của agent | `true` |
 | `async` | Nếu `true`, chạy nền mà không chặn | `true` |
-| `asyncRewake` | Nếu `true`, chạy nền và đánh thức Claude khi mã thoát là 2. Ngầm bật `async`. | `true` |
+| `asyncRewake` | Nếu `true`, chạy nền và đánh thức Claude khi mã thoát là 2. Ngầm bật `async`. Từ v2.1.333, việc đánh thức dừng lại sau 8 lần liên tiếp; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` thay đổi giới hạn này (changelog). | `true` |
 | `shell` | Chấp nhận `"bash"` hoặc `"powershell"`. Mặc định `"bash"`, hoặc `"powershell"` trên Windows khi chưa cài Git Bash. Mã thoát 2 của hook PowerShell chỉ chặn được từ v2.1.309; hãy nâng cấp trước khi dựa vào một hook PowerShell làm lớp bảo vệ. | `"bash"` |
 | `statusMessage` | Thông điệp spinner tùy chỉnh hiển thị khi hook đang chạy | `"Đang định dạng…"` |
-| `onFailure` | Điều gì xảy ra với hành động khi một command hook hoặc HTTP hook thất bại (không khởi động được, hết thời gian, thoát với mã không mong đợi): `"continue"` (mặc định) hoặc `"block"` (v2.1.295+) | `"block"` |
+| `onFailure` | Điều gì xảy ra với hành động khi một command hook, HTTP hook hoặc `mcp_tool` hook thất bại (không khởi động được, hết thời gian, thoát với mã không mong đợi): `"continue"` (mặc định) hoặc `"block"` (v2.1.295+; với `mcp_tool` hook là v2.1.328+) | `"block"` |
 
 > **Lưu ý**: Một số sự kiện hạ thấp timeout mặc định. `UserPromptSubmit` hạ mặc định của `command`, `http` và `mcp_tool` xuống 30 giây, còn `MessageDisplay` hạ xuống 10 giây. Các hook `SessionEnd` dùng chung ngân sách 1,5 giây; nếu cài đặt của bạn khai báo `timeout` dài hơn cho một hook, Claude Code nâng ngân sách đó cho khớp, tối đa 60 giây. Trong các phiên `claude -p` và Agent SDK, Claude Code gửi một heartbeat tiến độ mỗi 30 giây khi hook chạy lâu (v2.1.323), để một host như Claude Desktop không kết thúc lượt vì cho rằng đã bị treo, một khi host đó đã bao gồm phiên bản này.
 
@@ -167,7 +167,7 @@ Thay vì dạng shell `"command": "..."`, một command hook có thể khởi ch
 
 > Thêm vào v2.1.63.
 
-Các endpoints webhook từ xa nhận cùng đầu vào JSON như command hooks. HTTP hooks POST JSON đến URL và nhận phản hồi JSON. HTTP hooks được định tuyến qua sandbox khi sandboxing được bật. Nội suy biến môi trường vào giá trị header yêu cầu danh sách `allowedEnvVars` rõ ràng để bảo mật.
+Các endpoints webhook từ xa nhận cùng đầu vào JSON như command hooks. HTTP hooks POST JSON đến URL và nhận phản hồi JSON. HTTP hooks được định tuyến qua sandbox khi sandboxing được bật. Nếu sandbox Bash đang bật, hãy thêm host trong URL của từng hook vào `sandbox.network.allowedDomains`; v2.1.339 đã thay đổi cách gửi HTTP hooks phía sau proxy của công ty khi sandbox bật, và trong trường hợp đó chúng cũng cần mục này (changelog). Nội suy biến môi trường vào giá trị header yêu cầu danh sách `allowedEnvVars` rõ ràng để bảo mật.
 
 ```json
 {
@@ -201,7 +201,7 @@ Prompts được đánh giá bởi LLM nơi nội dung hook là một prompt mà
 }
 ```
 
-LLM đánh giá prompt và trả về một quyết định có cấu trúc (xem [Prompt-Based Hooks](#hooks-dựa-trên-prompt--prompt-based-hooks) để biết chi tiết).
+LLM đánh giá prompt và trả về một quyết định có cấu trúc (xem [Prompt-Based Hooks](#hooks-dựa-trên-prompt--prompt-based-hooks) để biết chi tiết). Trường `model` (tùy chọn) xác định model đánh giá prompt; nếu không có trường này, Claude Code dùng model mà nó dùng cho các chức năng chạy nền. Từ v2.1.330, trường này cũng chấp nhận bí danh như `haiku` hoặc `sonnet` (changelog).
 
 ### MCP Tool Hooks / Hooks Công Cụ MCP
 
@@ -253,7 +253,7 @@ Hooks xác thực dựa trên subagent mà spawn một agent chuyên dụng đ�
 
 ## Các Sự Kiện Hook / Hook Events
 
-Claude Code hỗ trợ **33 sự kiện hook**:
+Claude Code hỗ trợ **35 sự kiện hook**:
 
 | Sự Kiện | Khi Được Kích Hoạt | Matcher Input | Có Chặn | Sử Dụng Phổ Biến |
 |-------|---------------|---------------|-----------|------------|
@@ -262,6 +262,7 @@ Claude Code hỗ trợ **33 sự kiện hook**:
 | **InstructionsLoaded** | Sau khi CLAUDE.md hoặc file rules được tải | Lý do tải (`session_start`/`nested_traversal`/`path_glob_match`/`include`/`compact`) | Không | Ghi log kiểm tra/quan sát |
 | **UserPromptSubmit** | Người dùng gửi prompt | (none) | Có | Xác thực prompts |
 | **UserPromptExpansion** | Slash command do người dùng nhập hoặc MCP prompt được mở rộng thành prompt | Tên lệnh | Có | Biến đổi hoặc kiểm tra prompt đã mở rộng |
+| **PreSkillShellCommand** | Trước khi lệnh shell được tiêm của một skill hoặc lệnh tùy chỉnh chạy lúc nó được tải (v2.1.332) | Công cụ chạy lệnh đó (`Bash`/`PowerShell`) | Có (chỉ chặn) | Ghi log hoặc chặn các lệnh shell inline của skill |
 | **PreToolUse** | Trước khi thực thi công cụ | Tên công cụ | Có (allow/deny/ask/defer) | Xác thực, sửa đổi đầu vào |
 | **PermissionRequest** | Hộp thoại quyền được hiển thị | Tên công cụ | Có | Tự động phê duyệt/từ chối |
 | **PermissionDenied** | Auto mode từ chối một lệnh gọi công cụ | Tên công cụ | Không | Logging, phân tích, thực thi chính sách |
@@ -274,6 +275,7 @@ Claude Code hỗ trợ **33 sự kiện hook**:
 | **SubagentStop** | Subagent hoàn thành | Tên loại agent | Có | Xác thực subagent |
 | **Stop** | Claude hoàn thành phản hồi | (none) | Có | Kiểm tra hoàn thành tác vụ |
 | **StopFailure** | Lỗi API kết thúc turn | Loại lỗi (`rate_limit`, `overloaded`, `server_error`, …) | Không | Phục hồi lỗi, logging |
+| **Interrupt** | Một thao tác ngắt, chẳng hạn `Esc`, kết thúc turn của cuộc hội thoại chính (v2.1.335) | Nguồn ngắt (`user`/`session`/`system`) | Không | Ghi log hoặc dọn dẹp sau một turn bị ngắt |
 | **TeammateIdle** | Đồng nghiệp nhóm agent rảnh | (none) | Có | Phối hợp đồng nghiệp |
 | **TaskCompleted** | Nhiệm vụ được đánh dấu hoàn thành | (none) | Có | Hành động sau tác vụ |
 | **TaskCreated** | Nhiệm vụ được tạo qua TaskCreate | (none) | Có | Theo dõi nhiệm vụ, logging |
@@ -292,6 +294,8 @@ Claude Code hỗ trợ **33 sự kiện hook**:
 | **SessionEnd** | Phiên kết thúc | Lý do kết thúc (`clear`/`resume`/`logout`/`prompt_input_exit`/`other`) | Không | Dọn dẹp, logging cuối |
 
 `PreModelSwitch` và `PostModelSwitch` yêu cầu v2.1.251 trở lên. Cả hai nhận `from_model` và `to_model`; matcher được đánh giá dựa trên tên chuẩn suy ra từ `to_model` (ví dụ `claude-opus-5`, `.*opus.*`). Timeout mặc định cho `command`, `http` và `mcp_tool` của chúng được hạ xuống 30 giây.
+
+`PreSkillShellCommand` (v2.1.332+) chạy trước mỗi [lệnh shell được tiêm](https://code.claude.com/docs/en/skills#inject-dynamic-context) mà một skill hoặc lệnh tùy chỉnh chạy lúc được tải; `PreToolUse` không kích hoạt cho các lệnh đó. Hook này chỉ có thể chặn: mã thoát 2 hoặc `permissionDecision: "deny"` sẽ bỏ qua lệnh đó, và skill được tải mà không có đầu ra của lệnh. Các phiên bản trước đó chạy lệnh được tiêm mà không gọi hook này, và v2.1.331 trở về trước sẽ mở một hộp thoại cảnh báo khi khởi động nếu một file settings có nêu tên hook này. `Interrupt` (v2.1.335+) chạy khi một thao tác ngắt kết thúc turn của cuộc hội thoại chính; đầu vào của nó có `source` (`user`, `session` hoặc `system`, là giá trị mà matcher dùng để lọc) và `reason` (`stop`, `permission_denied`, `rewind` hoặc `other`). Claude Code bỏ qua đầu ra và mã thoát của nó, ngoại trừ `terminalSequence`, và hook này không chạy khi Claude Code đang thoát hoặc khi `Ctrl+Enter` gửi các tin nhắn đang xếp hàng.
 
 > **`TaskCreated` và `TaskCompleted` cần bật todo tools (v2.1.233).** Hai
 > sự kiện này phát ra từ các todo/task-tracking tools (`TaskCreate`/`Get`/`Update`/`List`,
@@ -329,7 +333,7 @@ Chạy sau khi Claude tạo tham số công cụ và trước khi xử lý. Sử
 
 **Điều khiển đầu ra:**
 - `permissionDecision`: `"allow"`, `"deny"`, `"ask"`, hoặc `"defer"`
-  - `"allow"` bỏ qua prompt quyền (trừ các công cụ yêu cầu tương tác người dùng, và các công cụ connector mà tổ chức của bạn đặt thành `ask`)
+  - `"allow"` bỏ qua prompt quyền (trừ các công cụ yêu cầu tương tác người dùng, và các công cụ connector mà tổ chức của bạn đặt thành `ask`). Từ v2.1.345, auto mode bỏ qua `"allow"` từ một hook `PreToolUse` hoặc `PermissionRequest` nằm trong một skill, command hoặc subagent; hook như vậy vẫn có thể từ chối một lệnh gọi, và `"allow"` kèm `updatedInput` vẫn hoạt động với `AskUserQuestion` và `ExitPlanMode`. Để gỡ giới hạn này cho một hook bạn tin cậy, hãy chuyển nó vào một file cài đặt ([Hook approvals in auto mode](https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode))
   - `"deny"` ngăn lệnh gọi công cụ
   - `"ask"` nhắc người dùng xác nhận; prompt nêu tên plugin hoặc skill mà hook đến từ đó (v2.1.301). Ở auto mode, lệnh gọi sẽ đi tới prompt thay vì classifier, ngoại trừ việc classifier vẫn có thể từ chối các lệnh gọi bị chính các bước kiểm tra của Claude Code gắn cờ (đường dẫn được bảo vệ, lần thử lại không sandbox), và các lệnh gọi `SubagentHandback` chạy mà không có prompt — hãy trả về `"deny"` để chặn một lệnh như vậy
   - `"defer"` kết thúc turn để công cụ có thể được tiếp tục sau, và chỉ hoạt động ở chế độ không tương tác với `-p` (phiên tương tác ghi một cảnh báo vào log và bỏ qua nó); kết quả mang `stop_reason: "tool_deferred"`. `permissionDecisionReason`, `updatedInput` và `additionalContext` đều bị bỏ qua với giá trị này
@@ -427,6 +431,8 @@ Chạy khi người dùng gửi prompt, trước khi Claude xử lý nó. Từ v
 Chạy khi Claude hoàn thành phản hồi (Stop) hoặc một subagent hoàn thành (SubagentStop). Hỗ trợ đánh giá dựa trên prompt để kiểm tra hoàn thành tác vụ thông minh.
 
 **Trường đầu vào thêm:** Cả hai hooks `Stop` và `SubagentStop` nhận một trường `last_assistant_message` trong đầu vào JSON của chúng, chứa thông báo cuối cùng từ Claude hoặc subagent trước khi dừng. Điều này hữu ích để đánh giá hoàn thành tác vụ.
+
+Cả hai cũng nhận các mảng `background_tasks` và `session_crons`, nhờ đó hook có thể phân biệt một phiên đã xong với một phiên đang chờ công việc nền hoặc một tác vụ theo lịch đánh thức nó. Mỗi mục trong `background_tasks` có nhãn `type` như `shell`, `subagent`, `monitor`, `workflow` hoặc `MCP task`; từ v2.1.329, script của một Monitor được liệt kê là `monitor`, không phải `shell` (changelog).
 
 **Cấu Hình:**
 ```json
@@ -744,6 +750,7 @@ Tất cả hooks nhận đầu vào JSON qua stdin:
 | `agent_type` | Tên agent (ví dụ `"Explore"` hoặc `"security-reviewer"`); chỉ có khi phiên dùng `--agent` hoặc hook chạy bên trong subagent |
 | `worktree` | Đường dẫn đến git worktree, nếu agent chạy trong một |
 | `effort.level` | (v2.1.133+) Thiết lập mức effort khi hook chạy, bao gồm mức của skill, của subagent, hoặc của `ultrathink`: `low`, `medium`, `high`, `xhigh`, hoặc `max`. Một mức bạn vừa thay đổi có thể hiện ở đây trước khi nó bắt đầu có hiệu lực |
+| `model`, `context_window.context_window_size` | (v2.1.345) Các hook công cụ, hook quyền và hook Stop cũng nhận hai trường này (lấy từ changelog; tài liệu hooks chỉ liệt kê `model` cho các hook `SessionStart`) |
 
 ### Exit Codes
 
@@ -772,7 +779,7 @@ Tất cả hooks nhận đầu vào JSON qua stdin:
 }
 ```
 
-> **Phạm vi (v2.1.121+):** `hookSpecificOutput.updatedToolOutput` giờ được áp dụng cho **mọi** công cụ, không chỉ công cụ MCP. Một hook `PostToolUse` trên `Bash`, `Edit`, `Read`, v.v. có thể viết lại đầu ra của công cụ trước khi Claude nhìn thấy — hữu ích để che giấu secrets, chuẩn hóa diffs, hoặc lọc đầu ra lệnh nhiều nhiễu. Giá trị phải khớp với cấu trúc đầu ra của công cụ — `Bash` trả về một đối tượng có `stdout`, `stderr`, `interrupted`, và `isImage`; với công cụ tích hợp sẵn, giá trị không khớp sẽ bị bỏ qua và đầu ra gốc được dùng. Ví dụ (loại bỏ mã màu ANSI khỏi đầu ra `Bash`):
+> **Phạm vi (v2.1.121+):** `hookSpecificOutput.updatedToolOutput` giờ được áp dụng cho **mọi** công cụ, không chỉ công cụ MCP. Một hook `PostToolUse` trên `Bash`, `Edit`, `Read`, v.v. có thể viết lại đầu ra của công cụ trước khi Claude nhìn thấy — hữu ích để che giấu secrets, chuẩn hóa diffs, hoặc lọc đầu ra lệnh nhiều nhiễu. Giá trị phải khớp với cấu trúc đầu ra của công cụ — `Bash` trả về một đối tượng có `stdout`, `stderr`, `interrupted`, và `isImage`. Khi giá trị cho một công cụ tích hợp sẵn không khớp, [tài liệu hooks](https://code.claude.com/docs/en/hooks#posttooluse-decision-control) ghi rằng Claude có thể nhận những gì công cụ trả về thay cho giá trị thay thế của bạn; changelog v2.1.334 ghi rằng với một hook `PostToolUse` được quản lý, Claude nhận một lỗi báo điều đó. Ví dụ (loại bỏ mã màu ANSI khỏi đầu ra `Bash`):
 >
 > ```json
 > {
@@ -788,9 +795,11 @@ Tất cả hooks nhận đầu vào JSON qua stdin:
 > }
 > ```
 
-> **`retry` (PermissionDenied)**: Dùng JSON `hookSpecificOutput.retry: true` để báo cho model biết nó có thể thử lại lệnh gọi công cụ đã bị từ chối.
+> **`retry` (PermissionDenied)**: Dùng JSON `hookSpecificOutput.retry: true` để báo cho model biết nó có thể thử lại lệnh gọi công cụ đã bị từ chối, như [tài liệu hooks](https://code.claude.com/docs/en/hooks#permissiondenied-decision-control) ghi; changelog v2.1.331 ghi rằng `retry: true` báo Claude thực hiện lại lệnh gọi bị từ chối chỉ khi bạn đã yêu cầu lệnh gọi đó.
 
 > **Dạng quyết định `PreToolUse` đã lỗi thời**: Với `PreToolUse`, các trường `decision` và `reason` ở cấp cao nhất đã **lỗi thời** — hãy dùng `hookSpecificOutput.permissionDecision` (`allow` / `deny` / `ask` / `defer`) và `permissionDecisionReason` thay thế. Thứ tự ưu tiên giữa các quyết định là `deny` > `defer` > `ask` > `allow`. Cũng lưu ý rằng `suppressOutput` được chấp nhận nhưng **không có tác dụng**.
+
+> **`"decision": "block"` có hiệu lực trong nhiều trường hợp hơn (v2.1.326)**: theo changelog, `"decision": "block"` của một hook giờ có hiệu lực trong nhiều trường hợp hơn, nên một hook luôn in ra nó có thể bắt đầu chặn các lệnh gọi. Chỉ in nó khi bạn thực sự muốn chặn. Tài liệu hooks chưa liệt kê thay đổi này.
 
 > **Giới hạn đầu ra**: các chuỗi `additionalContext`, `systemMessage` và `initialUserMessage` của một hook, cùng stdout thuần của nó, mỗi thứ bị giới hạn ở 10.000 ký tự. Đầu ra dài hơn được lưu vào một file trong thư mục phiên và được thay bằng đường dẫn của file cùng bản xem trước 2.000 ký tự đầu tiên; Claude không được yêu cầu đọc file đó. Từ v2.1.314, điều này cũng áp dụng cho các hook `PreCompact`, vốn có đầu ra rất lớn có thể khiến việc compaction thất bại hoặc lặp lại.
 
@@ -1685,4 +1694,11 @@ Chỉnh sửa `~/.claude/settings.json` hoặc `.claude/settings.json` với c�
 - https://code.claude.com/docs/en/hooks#json-output
 - https://code.claude.com/docs/en/env-vars#variables
 - https://code.claude.com/docs/en/model-config#extended-context
+- https://code.claude.com/docs/en/hooks#preskillshellcommand
+- https://code.claude.com/docs/en/hooks#interrupt
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/hooks#http-hook-fields
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode
+- https://code.claude.com/docs/en/changelog#2-1-345
 **Các Mô Hình Tương Thích**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

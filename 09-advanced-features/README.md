@@ -53,6 +53,7 @@ Advanced features in Claude Code extend the core capabilities with planning, rea
 - **Extended Thinking**: Deep reasoning for complex problems
 - **Auto Mode**: Background safety classifier reviews each action before execution
 - **Background Tasks**: Run long operations without blocking the conversation
+- **Code Mode** (experimental, off by default): Claude writes JavaScript that makes several tool calls in one step. Turn it on with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in your shell or user settings (project settings can't); it needs v2.1.323+, an interactive terminal session, a Claude subscription, a Console account or, from v2.1.331, a cloud provider such as Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry (not a gateway or Claude for Government), and Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2. With OpenTelemetry tracing on, it needs v2.1.333+, and some settings keep it from starting, such as an API key helper on a direct connection to Anthropic — see [Code Mode](https://code.claude.com/docs/en/code-mode). The [Code Mode docs](https://code.claude.com/docs/en/code-mode#code-mode-limitations) list Remote Control as unavailable and say you can't turn the session into a background session and `/fork` can't start a background copy; changelog v2.1.339 says it added Remote Control, `/background` and `/fork` to Code Mode
 - **Permission Modes**: Control what Claude can do (`manual` — formerly `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`)
 - **Print Mode**: Run Claude Code non-interactively for automation and CI/CD (`claude -p`)
 - **Session Management**: Manage multiple work sessions
@@ -375,7 +376,7 @@ Toggle during a session with `Alt+T` / `Option+T`, set effort with `/effort`, or
 
 ## Auto Mode
 
-Auto Mode is a permission mode that uses a background safety classifier to review each action before execution. It allows Claude to work autonomously while blocking dangerous operations. It's available on all plans, but requires an eligible model (Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model on the Anthropic API and Claude Platform on AWS; Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5, or a Fable model on Bedrock, Vertex, Foundry, and signed-in Claude apps gateway sessions). Behind a gateway at `ANTHROPIC_BASE_URL`, auto mode refuses a model whose gateway name contains "haiku", other than `claude-haiku-5-5`, as it refuses Haiku 4.5 (v2.1.323). On Team and Enterprise it is on by default — administrators can turn it off for the organization in managed settings.
+Auto Mode is a permission mode that uses a background safety classifier to review each action before execution. It allows Claude to work autonomously while blocking dangerous operations. It's available on all plans, but requires an eligible model (Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model on the Anthropic API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed); Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5, or a Fable model on Bedrock, Vertex, Foundry, and signed-in Claude apps gateway sessions, per the docs; changelog v2.1.328 adds Opus 4.6 and Sonnet 4.6 there, see [Requirements](#requirements)). Behind a gateway at `ANTHROPIC_BASE_URL`, auto mode refuses a model whose gateway name contains "haiku", other than `claude-haiku-5-5`, as it refuses Haiku 4.5 (v2.1.323). On Team and Enterprise it is on by default — administrators can turn it off for the organization in managed settings.
 
 ### Requirements
 
@@ -383,9 +384,11 @@ Auto mode is available only when your account meets all of these requirements:
 
 - **Plan**: all plans.
 - **Organization**: on Team and Enterprise, auto mode is available by default. Administrators can turn it off for the organization by setting `permissions.disableAutoMode` to `"disable"` in managed settings.
-- **Model**: on the Anthropic API and Claude Platform on AWS — Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model. On Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry, and signed-in Claude apps gateway sessions — only Claude Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5 (v2.1.293+), and the Fable models. Older models — Sonnet 4.5, Opus 4.5, Haiku 4.5, and claude-3 models — are not supported on any provider.
-- **Provider**: available by default on the Anthropic API, Claude Platform on AWS, Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry, and signed-in Claude apps gateway sessions. In v2.1.158 through v2.1.206, auto mode was off on all of these except the Anthropic API and Claude Platform on AWS until you set `CLAUDE_CODE_ENABLE_AUTO_MODE=1`; v2.1.207 removed the requirement. The variable is still accepted for compatibility and has no effect from v2.1.207 onward.
+- **Model**: on the Anthropic API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed) — Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model. On Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry, and signed-in Claude apps gateway sessions — only Claude Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5 (v2.1.293+), and the Fable models, as the [permission modes docs](https://code.claude.com/docs/en/permission-modes#auto-mode-on-bedrock-agent-platform-or-foundry) say; changelog v2.1.328 says it added auto mode for Claude Opus 4.6 and Sonnet 4.6 on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry and Claude apps gateway. Older models — Sonnet 4.5, Opus 4.5, Haiku 4.5, and claude-3 models — are not supported on any provider.
+- **Provider**: available by default on the Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry, and signed-in Claude apps gateway sessions. In v2.1.158 through v2.1.206, auto mode was off on all of these except the Anthropic API and Claude Platform on AWS until you set `CLAUDE_CODE_ENABLE_AUTO_MODE=1`; v2.1.207 removed the requirement. The variable is still accepted for compatibility and has no effect from v2.1.207 onward.
 - **Classifier**: adds extra token cost, except on Enterprise plans and Claude API accounts, where v2.1.278+ runs the check server-side at no charge
+
+> **Built-in check ending (v2.1.339, changelog)**: in sessions that connect to Anthropic directly or through a gateway and don't get the server-side check that replaces it, Claude Code now warns that auto mode's built-in safety check is ending; in sessions that connect to Anthropic directly or through a gateway, it also warns what will change for hooks that edit tool input once it ends. The permission modes docs still say Claude Code can fall back to its own classifier requests when the server doesn't review the session.
 
 ### Enabling Auto Mode
 
@@ -426,6 +429,8 @@ The background classifier evaluates each action using the following decision ord
 2. **Read-only/edits auto-approved** -- File reads and edits pass automatically
 3. **Classifier** -- The background classifier reviews the action
 4. **Fallback** -- Falls back to prompting after 3 consecutive or 20 total blocks
+
+> **Broad allow rules are set aside in auto mode**: on entering auto mode, Claude Code drops allow rules that grant arbitrary code execution, such as blanket `Bash(*)`, wildcarded interpreters like `Bash(python*)`, shell rules that start with a wildcard, some wildcarded paths like `Bash($HOME/bin/*)`, package-manager run commands, and `Agent` and `Monitor` allow rules. Narrow rules like `Bash(npm test)` stay in effect, and the dropped rules come back when you leave auto mode. The changelog widens the list: v2.1.326 also ignores some wildcard shell rules, such as ones that name no program, and v2.1.327 rules that run any package, like `Bash(pnpm dlx *)`, plus path or version forms of rules it already ignored (`/usr/bin/npm run:*`). The safety check decides those commands instead.
 
 ### Default Blocked Actions
 
@@ -737,7 +742,7 @@ For a one-off task you already understand, a single agent (or a direct edit) is 
 ### Launching and Viewing
 
 - **Launch**: ask Claude to create a workflow for the task (e.g. "run a workflow to review every file in `src/`"). Claude authors the orchestration script and runs it in the background.
-- **View**: the `/workflows` command shows running and completed workflow runs with live progress.
+- **View**: the `/workflows` command shows running and completed workflow runs with live progress. The [workflows docs](https://code.claude.com/docs/en/workflows#resume-after-a-pause) say you resume a paused run there by selecting it and pressing `p`, and relaunch a run you stopped by asking Claude; changelog v2.1.345 says `p` also resumes workflows that failed or that you stopped, and agents that had finished don't run again.
 - **`ultracode`**: turn it on with the Ultracode toggle in the `/effort` slider (Tab) or `/effort ultracode [on|off]` — Claude then orchestrates dynamic workflows by default, at whichever effort level the session runs at. Since v2.1.284 the toggle leaves the effort level unchanged (it used to force `xhigh`); `--effort ultracode` and the Agent SDK's `effortLevel: "ultracode"` still set `xhigh`. `/effort ultracode` lasts for the session; set the `ultracode` key in settings to start every session with it (`effortLevel` and `CLAUDE_CODE_EFFORT_LEVEL` don't accept `ultracode`). (As of v2.1.160 the trigger keyword is `ultracode`; the bare word "workflow" no longer triggers a run.)
 
 Workflows build on the subagent model — see [Subagents](../04-subagents/README.md) for how individual agents are defined and scoped.
@@ -748,7 +753,7 @@ Workflows build on the subagent model — see [Subagents](../04-subagents/README
 
 Scheduled Tasks let you run prompts automatically on a recurring schedule or as one-time reminders. Tasks are session-scoped — they fire only while Claude Code is running. When you resume with `--resume` or `--continue`, Claude Code restores tasks that haven't expired, except one-shot tasks whose time has passed and a self-paced `/loop` (run `/loop` again to restart it). Available since v2.1.72+.
 
-> **"Routines" are now "cloud scheduled tasks" (October 2026)**: Anthropic's docs renamed Routines, the cloud tasks you create with `/schedule` (alias `/routines`; see below), to **cloud scheduled tasks (formerly routines)**, and call the `/loop` and cron tasks on this page **session-scoped scheduled tasks**. The old name survives in the `claude.ai/code/routines` URL, the `/fire` API and the admin toggle **Scheduled tasks (Was Routines)**.
+> **"Routines" are now "cloud scheduled tasks" (October 2026)**: Anthropic's docs renamed Routines, the cloud tasks you create with `/schedule` (alias `/routines`; see below), to **cloud scheduled tasks (formerly routines)**, and call the `/loop` and cron tasks on this page **session-scoped scheduled tasks**. The old name survives in the `claude.ai/code/routines` URL, the `/fire` API and the admin toggle **Scheduled tasks (Was Routines)**. Claude Code's own wording followed in v2.1.332 (changelog): `/schedule`, permission prompts and `/loop`'s cloud offer say "cloud scheduled task" instead of "routine" or "cloud schedule", and `/routines` still works.
 
 ### The `/loop` command
 
@@ -782,7 +787,8 @@ in 45 minutes, run the integration tests
 **Limits and behavior**:
 - Up to **50 scheduled tasks** per session
 - Session-scoped — restored on `--resume`/`--continue` unless expired
-- Recurring tasks auto-expire **7 days** after creation (they fire one final time, then delete themselves)
+- Recurring tasks auto-expire **30 days** after creation (7 days before v2.1.330; recurring tasks created with `CronCreate` on those versions keep that limit). They fire one final time, then delete themselves
+- A self-paced `/loop` (no interval) can also stop when an iteration ends without Claude scheduling the next one; set `CLAUDE_CODE_LOOP_KEEPALIVE=1` to run one extra iteration, about 20 minutes later, when an interactive self-paced loop's second or later iteration ends with nothing scheduled
 - Tasks only fire while Claude Code is running — no catch-up for missed fires
 
 > **Skills that declare `allowed-tools` or hooks ask first (v2.1.325)**: the changelog adds that scheduled tasks and `/loop` now ask before running a skill that declares `allowed-tools` or hooks; add `Skill(name)` to `permissions.allow` to run it unattended. "Always allow" in Desktop, IDE and SDK hosts now offers a rule alone only when saving it would allow that command again, so a scheduled task that relied on one can now wait for you. The scheduled tasks docs don't list either change yet.
@@ -794,7 +800,7 @@ in 45 minutes, run the integration tests
 | **Recurring jitter** | Runs late by up to half the gap to the next run, at most 30 minutes; a `*/5 * * * *` task (what `/loop 5m` creates) isn't delayed and starts 15 seconds early |
 | **One-shot jitter** | Up to 90 seconds early when scheduled for `:00` or `:30` |
 | **Missed fires** | No catch-up — skipped if Claude Code was not running |
-| **Persistence** | Restored on `--resume`/`--continue`, except expired tasks, past-due one-shot tasks, and a self-paced `/loop`; missed runs aren't caught up |
+| **Persistence** | Restored on `--resume`/`--continue`, except expired tasks, past-due one-shot tasks, and a self-paced `/loop`; missed runs aren't caught up; choosing **Exit and stop tasks** when you exit between turns ends this session's tasks so they don't come back on resume (v2.1.329) |
 
 ### Cloud Scheduled Tasks
 
@@ -835,9 +841,9 @@ Permission modes control what actions Claude can take without explicit approval.
 | Mode | Behavior |
 |---|---|
 | `manual` | Read files only; prompts for all other actions. Renamed from `default` in v2.1.200 — `default` is still accepted as an alias |
-| `acceptEdits` | Read and edit files; prompts for commands |
+| `acceptEdits` | Read and edit files. The [permission modes docs](https://code.claude.com/docs/en/permission-modes#auto-approve-file-edits-with-acceptedits-mode) say it also auto-approves common filesystem commands (`mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`) and prompts for other commands; changelog v2.1.340 says it asks before every `mv`, and headless, background and scheduled runs in this mode need an allow rule such as `Bash(mv *)` |
 | `plan` | Read files only (research mode, no edits) |
-| `auto` | All actions with background safety classifier checks. Requires an eligible model (Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5, or a Fable model on every provider; Opus 4.6 and Sonnet 4.6 also qualify on the Anthropic API and Claude Platform on AWS) and provider — available on all plans, see [Auto Mode](#auto-mode) |
+| `auto` | All actions with background safety classifier checks. Requires an eligible model (Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5, or a Fable model on every provider; Opus 4.6 and Sonnet 4.6 also qualify on the Anthropic API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed), per the docs, and changelog v2.1.328 adds them on Bedrock, Agent Platform, Foundry and the Claude apps gateway) and provider — available on all plans, see [Auto Mode](#auto-mode) |
 | `bypassPermissions` | All actions without prompts, except the actions no mode auto-approves, such as critical-path `rm` removals (dangerous) |
 | `dontAsk` | Only pre-approved tools execute; all others denied |
 
@@ -1622,6 +1628,8 @@ The status line is a custom command whose output renders at the bottom of the se
 | Repo | `pr.number`, `pr.review_state`, `workspace.project_dir`, `workspace.added_dirs`, `workspace.git_worktree`, `workspace.repo.host` |
 | Worktree | `worktree.name`, `.branch`, `.path`, `.original_branch`, `.original_cwd` |
 
+> **`used_percentage` counts against the auto-compact window (v2.1.336)**: in a local session, `context_window.used_percentage` is `total_input_tokens` as a percentage of your auto-compact window, or of `context_window_size` when auto-compact is off, and `remaining_percentage` is `100` minus it. The changelog adds that this matches `/context`. To track the model's full context window, compute `total_input_tokens * 100 / context_window_size`. Before v2.1.336, `used_percentage` was a percentage of `context_window_size`.
+
 ### Example
 
 ```bash
@@ -1650,7 +1658,7 @@ Switch renderers with the `/tui` command, or set `CLAUDE_CODE_NO_FLICKER=1` befo
 
 ```bash
 /tui fullscreen               # switch to fullscreen from within a session
-/tui default                  # switch back to the classic renderer
+/tui classic                  # switch back to the classic renderer (v2.1.327+; /tui default also works)
 CLAUDE_CODE_NO_FLICKER=1 claude  # start directly in fullscreen
 ```
 
@@ -1848,6 +1856,8 @@ Three ways to connect from another device:
 2. **QR code** — Press `spacebar` after starting to display a scannable QR code
 3. **Find by name** — Browse your sessions at claude.ai/code or in the Claude mobile app (iOS/Android)
 
+At claude.ai/code (v2.1.345): in most new cloud and Remote Control sessions, a running subagent's panel has its own message box; Remote Control needs Claude Code v2.1.339 or later (changelog). In sessions where fast mode is available, the model menu has a **Fast mode** switch, which requires the session to run v2.1.340 or later. In server mode or the Desktop app, use that switch instead of `/fast on`, and check the cost first, since it applies right away ([Remote Control limitations](https://code.claude.com/docs/en/remote-control#limitations)).
+
 ### Security
 
 - **No inbound ports** opened on your machine
@@ -1896,7 +1906,9 @@ Admins on Team or Enterprise plans can block Remote Control entirely with the `d
 }
 ```
 
-The setting is honored at the **managed/policy** scope (e.g., `/Library/Application Support/ClaudeCode/managed-settings.json` on macOS) so it cannot be overridden by individual users. Useful when local-only execution must be enforced organization-wide.
+Put it in **managed/policy** settings (e.g., `/Library/Application Support/ClaudeCode/managed-settings.json` on macOS) for per-device enforcement. Since v2.1.339, a `true` from any settings scope applies even when a higher scope sets `false`, so to get Remote Control back where it's now off, remove `disableRemoteControl: true` from your settings files (settings reference; changelog). Useful when local-only execution must be enforced organization-wide.
+
+> **Auto-connect asks first (v2.1.339)**: when the auto-connect default that applies to you is on, Claude Code asks in a terminal session before it turns Remote Control on. An admin who sets `remoteControlAtStartup` to `true` in an MDM policy or a `managed-settings.json` file still turns it on, even for developers who chose off. Set only in server-managed settings, it leaves auto-connect off for developers who chose off and asks those who haven't chosen (Remote Control docs).
 
 > **When Remote Control is auto-disabled by API-key tiers (v2.1.139)**: Remote Control is **silently disabled** whenever any of these are set, even if you are simultaneously logged in with claude.ai:
 >
@@ -1937,7 +1949,7 @@ Or from within an interactive REPL:
 ```
 
 `/tp` is an alias for `/teleport`. Both require a claude.ai subscription. Cloud sessions
-show a `/teleport` hint explaining how to continue locally (v2.1.223). If the cloud session was compacted, only the summary comes over — the earlier messages it summarized aren't copied to your terminal (Claude Code warns about this since v2.1.311).
+show a `/teleport` hint explaining how to continue locally (v2.1.223). If the cloud session was compacted, only the summary comes over — the earlier messages it summarized aren't copied to your terminal (Claude Code warns about this since v2.1.311). If `claude --teleport` prints `was not checked out`, stop any commands Claude is still running in your checkout, then run the git commands it prints in your own terminal; since v2.1.330 it prints them instead of running them in some setups, and with `-p` it exits 1 until you switch (changelog).
 
 > **Changelog-sourced**: the v2.1.223 changelog shows an argument form,
 > `claude --teleport <session id>`, that jumps straight to a known session. The CLI
@@ -1954,13 +1966,14 @@ show a `/teleport` hint explaining how to continue locally (v2.1.223). If the cl
 
 ## Desktop App
 
-The Claude Code Desktop App provides a standalone application with visual diff review, parallel sessions, and integrated connectors. Available for macOS and Windows (Pro, Max, Ultra, Team, and Enterprise plans).
+The Claude Code Desktop App provides a standalone application with visual diff review, parallel sessions, and integrated connectors. Available for macOS and Windows, with a Linux beta (Pro, Max, Ultra, Team, and Enterprise plans).
 
 ### Installation
 
 Download from [claude.ai](https://claude.ai) for your platform:
 - **macOS**: Universal build (Apple Silicon and Intel)
 - **Windows**: x64 and ARM64 installers available
+- **Linux** (beta): install with apt; see [Claude Desktop on Linux](https://code.claude.com/docs/en/desktop-linux)
 
 See the [Desktop Quickstart](https://code.claude.com/docs/en/desktop-quickstart) for setup instructions.
 
@@ -1971,6 +1984,8 @@ Transfer your current CLI session to the Desktop App:
 ```
 /desktop
 ```
+
+`/desktop`, and `claude --desktop` from your shell, need a Claude subscription and work on macOS, Windows, and Linux outside WSL. Windows on Arm64 needs v2.1.334+, and Linux needs v2.1.335+ and a graphical desktop; on Linux they aren't available in Docker, over SSH, or in a background session. Neither works with API key authentication or on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.
 
 ### Core features
 
@@ -2196,15 +2211,17 @@ claude --settings '{"sandbox": {"enabled": true}}'
 
 > **Turning the sandbox on no longer skips prompts (since v2.1.324 per the settings reference; the changelog lists it in v2.1.325)**: `sandbox.autoAllowBashIfSandboxed` now defaults to `false`, so sandboxed Bash commands go through the regular permission flow, and your allow rules and permission mode decide. The `/sandbox` **Mode** tab calls this regular permissions mode; the settings-file and per-session examples above start in it. To run sandboxed commands without a permission prompt (auto-allow mode), also set `"autoAllowBashIfSandboxed": true` in the `sandbox` block, for example `claude --settings '{"sandbox": {"enabled": true, "autoAllowBashIfSandboxed": true}}'`. In managed settings, add it to the `sandbox` block of your highest-ranked managed source.
 >
-> Auto-allow still has limits: commands that can't run in the sandbox go through the regular permission flow; `deny` rules and content-scoped `ask` rules such as `Bash(git push *)` still apply, though a bare `Bash` ask rule is skipped for sandboxed commands, except in plan mode; `rm` or `rmdir` aimed at a critical path goes through the regular permission flow; Monitor tool commands aren't approved automatically; and `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off. Some sandboxed commands, such as `FOO=bar npm test`, `make CC=clang` or `eval "ls"`, also go through the regular permission flow, where your allow rules and permission mode decide. In plan mode, auto-allow doesn't widen approvals. [Auto-allow mode](https://code.claude.com/docs/en/sandboxing#auto-allow-mode) has the full list.
+> Auto-allow still has limits: commands that can't run in the sandbox go through the regular permission flow; `deny` rules and content-scoped `ask` rules such as `Bash(git push *)` still apply, though a bare `Bash` ask rule is skipped for sandboxed commands, except in plan mode and, since v2.1.345, auto mode; since v2.1.345, some commands that name a path under a `Read` or `Edit` deny rule can still ask or be blocked, even when the path is in the `allowRead` list; `rm` or `rmdir` aimed at a critical path goes through the regular permission flow; Monitor tool commands aren't approved automatically; and `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off. Some sandboxed commands, such as `FOO=bar npm test`, `make CC=clang` or `eval "ls"`, also go through the regular permission flow, where your allow rules and permission mode decide. In plan mode, auto-allow doesn't widen approvals. [Commands auto-allow can still ask about](https://code.claude.com/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about) has the full list.
+>
+> **Auto-allow and auto mode (v2.1.345)**: auto-allow is a sandbox mode, and auto mode is a permission mode. Since v2.1.345, auto-allow doesn't approve commands in auto mode: the classifier checks sandboxed Bash commands like any other, and a bare `Bash` ask rule applies to every Bash command. If every command prompts you in auto mode, remove that rule or narrow it to specific commands, such as `Bash(git push *)`. On earlier versions, commands that auto-allow approved could skip the classifier ([How permissions interact with sandboxing](https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing)).
 
 ### Configuration Settings
 
 | Setting | Description |
 |---------|-------------|
 | `sandbox.enabled` | Enable or disable sandboxing |
-| `sandbox.failIfUnavailable` | Fail if sandboxing cannot be activated. Claude Code on the web, cloud scheduled tasks and Cowork cloud sessions start despite it (v2.1.325): the hosted container has no command sandbox. The changelog adds this; the settings reference doesn't list it yet |
-| `sandbox.autoAllowBashIfSandboxed` | Run sandboxed Bash commands without a permission prompt (auto-allow mode). Default `false` since v2.1.324 per the settings reference (the changelog lists it in v2.1.325), so sandboxed commands go through your allow rules and permission mode; see the note above for what still prompts with `true` |
+| `sandbox.failIfUnavailable` | Refuse to start when the sandbox can't, instead of running unsandboxed — except in an Anthropic-hosted environment, where the session can start anyway (settings reference). Claude Code on the web, cloud scheduled tasks and Cowork cloud sessions start despite it (v2.1.325): the hosted container has no command sandbox. Without this key, the [settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable) says Claude Code runs commands unsandboxed; changelog v2.1.328 says the next sandboxed Bash command is refused and says that the sandbox is off for the session |
+| `sandbox.autoAllowBashIfSandboxed` | Run sandboxed Bash commands without a permission prompt (auto-allow mode). Default `false` since v2.1.324 per the settings reference (the changelog lists it in v2.1.325), so sandboxed commands go through your allow rules and permission mode; see the note above for what still prompts with `true`. Since v2.1.345 it doesn't approve commands in auto mode |
 | `sandbox.filesystem.allowWrite` | Paths allowed for write access |
 | `sandbox.filesystem.allowRead` | Paths allowed for read access |
 | `sandbox.filesystem.denyRead` | Paths denied for read access |
@@ -2212,15 +2229,17 @@ claude --settings '{"sandbox": {"enabled": true}}'
 | `sandbox.network.deniedDomains` | Domains to block even when `allowedDomains` wildcard would otherwise permit them (v2.1.113+) |
 | `sandbox.network.strictAllowlist` | (v2.1.219) Deny non-allowlisted hosts for sandboxed commands without prompting |
 | `sandbox.enableWeakerNetworkIsolation` | Enable weaker network isolation on macOS |
-| `sandbox.bwrapPath` | (v2.1.133+, Linux/WSL) Path to the `bubblewrap` binary. Default: `$PATH` lookup. |
-| `sandbox.socatPath` | (v2.1.133+, Linux/WSL) Path to the `socat` binary. Default: `$PATH` lookup. |
-| `sandbox.credentials` | (v2.1.187+) Block sandboxed commands from reading credential files and secret environment variables. |
+| `sandbox.bwrapPath` | (v2.1.133+, Linux/WSL) Path to the `bubblewrap` binary. Managed settings only; use an absolute path, since Claude Code drops a relative one. Default: unset, so Claude Code finds `bwrap` on `PATH` ([settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath)); changelog v2.1.346 says the sandbox on Linux now starts your system's `bwrap` even if others come first on `PATH`, and this managed setting picks another. |
+| `sandbox.socatPath` | (v2.1.133+, Linux/WSL) Path to the `socat` binary. Managed settings only; use an absolute path, since Claude Code drops a relative one. Default: unset, so Claude Code finds `socat` on `PATH` ([settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-socatpath)); changelog v2.1.346 says the sandbox on Linux now starts your system's `socat` even if others come first on `PATH`, and this managed setting picks another. |
+| `sandbox.credentials` | (v2.1.187+) Block sandboxed commands from reading credential files and secret environment variables. Since v2.1.341, Claude Code also hides common credential locations by default; the `preset` key controls that list (see [Credentials Hidden by Default](#credentials-hidden-by-default-v21341)). |
 | `sandbox.allowAppleEvents` | (v2.1.181+, macOS) Opt in to let sandboxed commands send Apple Events. |
 | `sandbox.filesystem.disabled` | (v2.1.216+) Skip filesystem isolation entirely while keeping network isolation enforced — useful when file sandboxing breaks tooling but network egress control must stay active. Only honored from user settings, managed settings, or `--settings`; project settings can't set it. |
 | `sandbox.excludedCommands` | Command patterns in `Bash(...)` rule syntax, such as `"docker compose *"`, that run outside the sandbox and go through the regular permission flow — but only when your entries cover every command in the Bash call (a `docker compose *` entry alone leaves `npm ci && docker compose build` sandboxed), and some shapes, such as `sudo`, `cd`, a redirection, or a heredoc, stay sandboxed even then (v2.1.314 corrected the setting's description). Since v2.1.309, while the sandbox is enabled but can't run, they ask before writing to the sandbox's write-list paths |
 | `sandbox.allowNestedUserNamespaces` | (v2.1.305+, Linux/WSL2) Let sandboxed commands create user namespaces (Chromium/Electron sandboxes, nested bubblewrap, `unshare`). This turns off a security boundary; honored only from user or managed settings or `--settings`. For rootless Podman, use `excludedCommands` instead |
+| `sandbox.allowManagedExcludedCommandsOnly` | (v2.1.345, managed settings) With it, only admins can exclude commands from the sandbox (changelog-sourced; the settings reference doesn't list it yet) |
+| `sandbox.allowNewRepositories` | (v2.1.346+, macOS; user or managed settings) Let sandboxed commands clone or create a Git repository in a new folder up to two levels inside your working directory, such as `lib` or `vendor/lib`; a path that starts with a dot, such as `.build/lib`, stays blocked. Turning it on weakens the sandbox. Default `false`, where a sandboxed `git clone` into a new folder in your working directory can fail with `Operation not permitted` |
 
-**Linux/WSL binary paths** (v2.1.133+) — point Claude Code at non-standard install locations:
+**Linux/WSL binary paths** (v2.1.133+) — in managed settings, point Claude Code at non-standard install locations:
 
 ```json
 {
@@ -2230,6 +2249,10 @@ claude --settings '{"sandbox": {"enabled": true}}'
   }
 }
 ```
+
+> **When the sandbox can't start (Linux and WSL, v2.1.341)**: Claude Code now says why (changelog). Type `/status` to see a **Sandbox not running** line with the reason (v2.1.327+). When a program the sandbox needs is missing, `/sandbox` shows only its **Dependencies** tab, which marks the missing programs and can also report Ubuntu's AppArmor restriction on bubblewrap; install them or fix the restriction, then restart Claude Code.
+
+> **Sandbox changes in v2.1.345 and v2.1.346 (changelog)**: on macOS and Linux, the sandbox keeps Claude Code's own program read-only, so if your project installs Claude Code or the Agent SDK, run `npm ci` or update that package outside the sandbox (v2.1.346). The sandbox also looks for `@anthropic-ai/sandbox-runtime` on your `PATH`; if Java tools lose the network, reinstall it with `--prefix ~/.npm-global` (v2.1.345).
 
 Example of `deniedDomains` overriding a broad wildcard (v2.1.113+):
 
@@ -2247,6 +2270,16 @@ Example of `deniedDomains` overriding a broad wildcard (v2.1.113+):
 The wildcard lets everything on `example.com` through, but `deniedDomains` still blocks the specifically-named host.
 
 > **Note** (v2.1.243): the sandboxed Bash tool's permission prompt **no longer lists the allowed network hosts**. Claude simply attempts the request, and you approve each new host as it comes up — so do not expect the prompt to show you the allowlist up front. The same release also stopped dropping network-violation details when the blocked command happens to exit `0`, so a silent-looking success now still reports what was blocked.
+
+### Credentials Hidden by Default (v2.1.341)
+
+On macOS, Linux, and WSL2, the sandbox now hides common credential locations from sandboxed commands by default: `~/.ssh` (except `known_hosts`, `allowed_signers`, and up to 100 `*.pub` files), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`, Terraform's `~/.terraform.d/credentials.tfrc.json` and `~/.terraformrc`, `~/.gnupg`, and Claude Code's own sign-in token files. Credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable, and environment variables aren't covered.
+
+- The list applies only to sandboxed commands. Claude's Read tool and unsandboxed retries can still read these locations; to block the Read tool, add a deny rule such as `Read(~/.aws/**)`.
+- The list doesn't apply if you disable filesystem isolation with `sandbox.filesystem.disabled`, or on Linux and WSL2 if you set `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`. A location is also readable if you start Claude Code inside it or grant write access to it, such as with `filesystem.allowWrite` or `--add-dir`. On Linux and WSL2, a command can read a location that's created or replaced after the command started.
+- On Linux, since v2.1.346, most writes a sandboxed command makes to a hidden `~/.ssh`, `~/.aws` or `~/.okta` fail with an error; before, they were silently lost (changelog).
+- To let sandboxed commands read one location again, add its exact path to `sandbox.filesystem.allowRead` in your user settings. To turn the whole list off, set `sandbox.credentials.preset` to `"none"` (the default is `"standard"`; user or managed settings only).
+- Some sessions in Claude Desktop's **Code** tab leave these locations readable, even with `"standard"`. For example, since v2.1.345, when only Claude Desktop's `allowedWorkspaceFolders` turns the sandbox on, sandboxed commands there can read saved SSH and cloud logins again (changelog). Which Desktop sessions hide them can change, so in `~/.claude/settings.json` add a `deny` entry to `sandbox.credentials.files` for each location you need hidden, and add each one you need readable to `sandbox.filesystem.allowRead` ([Hidden credentials in Claude Desktop](https://code.claude.com/docs/en/sandbox-reference#hidden-credentials-in-claude-desktop)).
 
 ### Credential Masking (v2.1.221, v2.1.224)
 
@@ -2353,7 +2386,10 @@ Since v2.1.83, administrators can deploy multiple managed settings files into a 
 | `workflowSizeGuideline` | (v2.1.219) Set the advisory [dynamic workflow size guideline](#dynamic-workflows). Readable from any settings file, not just managed settings; while one sets it, the **Dynamic workflow size** row is hidden from `/config` |
 | `wslInheritsWindowsSettings` | Windows/WSL only (v2.1.118+): when `true`, Claude Code running inside WSL inherits managed settings from the Windows host, so enterprise policies deployed via Registry/MDM apply uniformly across the Windows and WSL shells |
 | `parentSettingsBehavior` | (v2.1.133+, admin-tier) Controls how the SDK's `managedSettings` merges with parent-process settings. `"first-wins"` keeps existing precedence (earlier setting wins on conflict); `"merge"` deep-merges values. |
+| `permissions.webFetchAllowRulesSkipAsk` | (v2.1.345) Claude fetches the sites you allow without asking, even if a rule makes it ask about all others (changelog-sourced; the settings reference doesn't list it yet) |
 | Custom policies | Organization-specific permission and tool policies |
+
+> **Invalid values in a managed `sandbox` block (breaking since v2.1.283, announced in v2.1.345)**: Claude Code no longer ignores them, so they can restrict commands or stop startup; `claude doctor` lists most such values (changelog). It checks each field on its own: a quoted `"true"` or `"false"` counts as that Boolean, and `/status` asks you to remove the quotes; any other invalid Boolean that turns the sandbox or one of its restrictions on, such as `enabled`, counts as `true`, and one that loosens it, such as `allowUnsandboxedCommands`, counts as `false`; an invalid `failIfUnavailable` is dropped; in a list outside `credentials`, such as `excludedCommands`, an invalid entry is dropped and the rest of the list kept. While `network.deniedDomains` or any entry in it is invalid, the managed `network.allowedDomains` grants nothing, and while `filesystem.denyRead`, `filesystem.denyWrite`, or any entry in either is invalid, both `filesystem.allowRead` and `filesystem.allowWrite` are withheld until you fix the deny list ([Invalid values inside `sandbox`](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)).
 
 ### Example: macOS Plist
 
@@ -2376,6 +2412,8 @@ Since v2.1.83, administrators can deploy multiple managed settings files into a 
 </dict>
 </plist>
 ```
+
+> **Where keys go in the profile**: use the same top-level keys as `managed-settings.json` in the `com.anthropic.claudecode` domain ([docs](https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy)). Since v2.1.341, Claude Code also reads settings nested under a `Settings` key, but since v2.1.345 it ignores `cleanupPeriodDays` and `desktopSessionCleanupPeriodDays` there again, as before v2.1.341; set those two outside `Settings` (changelog).
 
 ---
 
@@ -2588,6 +2626,9 @@ export CLAUDE_CODE_WARN_DISK_FREE_GIB=10                    # (v2.1.304) Warn Cl
 export CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1            # (v2.1.304) Make Claude wait for an MCP task's result in an interactive session
 export CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS=600000  # (v2.1.305) With CLAUDE_CODE_RETRY_WATCHDOG, re-check a usage limit this often (60000-10800000 ms) so a lifted limit resumes early
 export CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK=1        # (v2.1.309) Let `claude ultrareview` run in an untrusted folder it can't ask about (CI); only where you trust the checkout
+
+# Newer variables (v2.1.333+)
+export CLAUDE_CODE_WEBFETCH_SILENCE_MS=30000                # (v2.1.333) Fail a WebFetch after this long with no data arriving; default 30000 since v2.1.336, 0 turns the limit off (with 0 or over 60000, a fetch can still time out after 60s with no data)
 ```
 
 > **v2.1.223 — `CLAUDE_CODE_DISABLE_1M_CONTEXT` widened**: the variable now holds **every**
@@ -2812,8 +2853,8 @@ For more information about Claude Code and related features:
 
 ---
 
-**Last Updated**: November 14, 2026
-**Claude Code Version**: 2.1.325
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.346
 **Sources**:
 - https://code.claude.com/docs/en/permission-modes#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode
 - https://github.com/anthropics/claude-code/releases/tag/v2.1.314
@@ -2903,7 +2944,7 @@ For more information about Claude Code and related features:
 - https://code.claude.com/docs/en/auto-mode-config#generate-environment-entries-with-auto-mode-setup
 - https://code.claude.com/docs/en/remote-control#requirements
 - https://code.claude.com/docs/en/cli-reference#cli-flags
-- https://code.claude.com/docs/en/scheduled-tasks#seven-day-expiry
+- https://code.claude.com/docs/en/scheduled-tasks#recurring-task-expiry
 - https://code.claude.com/docs/en/scheduled-tasks#jitter
 - https://code.claude.com/docs/en/scheduled-tasks#limitations
 - https://code.claude.com/docs/en/model-config#subagents-switch-or-fail-without-asking
@@ -2919,10 +2960,43 @@ For more information about Claude Code and related features:
 - https://code.claude.com/docs/en/tools-reference#addresses-and-hosts-denied-to-websocket-watches
 - https://code.claude.com/docs/en/changelog#2-1-323
 - https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed
-- https://code.claude.com/docs/en/sandboxing#auto-allow-mode
+- https://code.claude.com/docs/en/sandbox-setup#choose-a-sandbox-mode
 - https://code.claude.com/docs/en/changelog#2-1-325
 - https://code.claude.com/docs/en/interactive-mode#prompt-suggestions
 - https://code.claude.com/docs/en/vs-code#use-or-turn-off-suggested-prompts
 - https://code.claude.com/docs/en/settings-reference#promptsuggestionenabled
 - https://code.claude.com/docs/en/remote-control#what-connected-devices-see
+- https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable
+- https://code.claude.com/docs/en/code-mode
+- https://code.claude.com/docs/en/changelog#2-1-327
+- https://code.claude.com/docs/en/scheduled-tasks#stop-a-loop
+- https://code.claude.com/docs/en/changelog#2-1-329
+- https://code.claude.com/docs/en/claude-code-on-the-web
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/code-mode#requirements
+- https://code.claude.com/docs/en/desktop#coming-from-the-cli
+- https://code.claude.com/docs/en/desktop-linux
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/permission-modes#server-side-classifier-review
+- https://code.claude.com/docs/en/statusline#context-window-fields
+- https://code.claude.com/docs/en/settings-reference#disableremotecontrol
+- https://code.claude.com/docs/en/remote-control#enable-remote-control-for-all-sessions
+- https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default
+- https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset
+- https://code.claude.com/docs/en/sandbox-setup
+- https://code.claude.com/docs/en/sandbox-troubleshooting#commands-run-unsandboxed-with-bash-sandboxing-on
+- https://code.claude.com/docs/en/env-vars
+- https://code.claude.com/docs/en/sandbox-reference#hidden-credentials-in-claude-desktop
+- https://code.claude.com/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about
+- https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing
+- https://code.claude.com/docs/en/settings-reference#sandbox-allownewrepositories
+- https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath
+- https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
+- https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy
+- https://code.claude.com/docs/en/remote-control#limitations
+- https://code.claude.com/docs/en/fast-mode#use-fast-mode-in-cloud-sessions
+- https://code.claude.com/docs/en/changelog#2-1-345
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

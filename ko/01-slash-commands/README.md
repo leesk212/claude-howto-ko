@@ -1,6 +1,6 @@
 <!-- i18n-source: 01-slash-commands/README.md -->
-<!-- i18n-source-sha: 5609e68 -->
-<!-- i18n-date: 2026-11-15 -->
+<!-- i18n-source-sha: c537d31 -->
+<!-- i18n-date: 2026-12-13 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../resources/logos/claude-howto-logo-dark.svg">
@@ -28,6 +28,7 @@
 
 | Command | 목적 |
 |---------|---------|
+| `/access` | claude.ai 계정이 참여 중인 검증 프로그램(예: Cyber Verification Program)의 읽기 전용 목록을 엽니다. Claude 구독이 필요합니다 |
 | `/add-dir <path>` | 작업 디렉터리 추가 |
 | `/advisor [model\|off]` | 어드바이저를 구성합니다. 대화형 대화 상자로 열리며, 데스크톱 앱, 원격 제어, 헤드리스(`-p` / Agent SDK) 세션에서는 텍스트 형식을 사용합니다 — 인자 없는 `/advisor`, `/advisor <model>`, 또는 `/advisor off` (v2.1.260+) |
 | `/agents` | 더 이상 작동하는 명령어가 아닙니다: 대화형 마법사는 v2.1.198에서 제거되었고, v2.1.281부터 `/agents`는 `/` 메뉴나 `/help`에 나타나지 않습니다 — 입력하면 마법사가 어디로 갔는지만 설명합니다. Claude에게 서브에이전트 생성·관리를 요청하거나 `.claude/agents/` 파일을 직접 편집하십시오 |
@@ -71,7 +72,7 @@
 | `/mcp` | MCP 서버 및 OAuth 관리 |
 | `/memory` | `CLAUDE.md` 편집, 자동 메모리 전환 |
 | `/mobile` | 모바일 앱용 QR 코드 (별칭: `/ios`, `/android`) |
-| `/model [model]` | 모델을 선택하고 왼쪽/오른쪽 화살표로 노력 수준을 조정합니다. v2.1.153부터 선택은 새 세션의 **기본값으로 저장됩니다** (IDE와 동일). 선택 후 `s`를 누르면 현재 세션에만 적용합니다. (`modelPicker:setAsDefault` 키 바인딩이 `modelPicker:thisSessionOnly`로 이름이 변경되었고, 이전 `d` 동작은 이제 `s`입니다.) v2.1.219부터 선택기는 병합된 Opus 행을 "Opus (1M context)"로 표시했으며, v2.1.283은 Opus가 이미 1M 창을 가진 Opus 및 Default 행에서 해당 레이블을 제거합니다 (창 크기는 변하지 않음). v2.1.319부터 이전 모델은 **More models** 행 아래에 묶이며, v2.1.321부터 이 행은 다른 모든 행 아래에 번호 없이 놓이므로 열어도 나머지 행의 번호가 바뀌지 않습니다. |
+| `/model [model]` | 모델을 선택하고 왼쪽/오른쪽 화살표로 노력 수준을 조정합니다. v2.1.153부터 선택은 새 세션의 **기본값으로 저장됩니다** (IDE와 동일). 선택 후 `s`를 누르면 현재 세션에만 적용합니다. (`modelPicker:setAsDefault` 키 바인딩이 `modelPicker:thisSessionOnly`로 이름이 변경되었고, 이전 `d` 동작은 이제 `s`입니다.) v2.1.219부터 선택기는 병합된 Opus 행을 "Opus (1M context)"로 표시했으며, v2.1.283은 Opus가 이미 1M 창을 가진 Opus 및 Default 행에서 해당 레이블을 제거합니다 (창 크기는 변하지 않음). v2.1.319부터 이전 모델은 **More models** 행 아래에 묶이며, v2.1.321부터 이 행은 다른 모든 행 아래에 번호 없이 놓이므로 열어도 나머지 행의 번호가 바뀌지 않습니다. v2.1.336부터는 사용 중인 모델을 제외하고 서비스가 종료된(retired) 모델을 표시하지 않으며, v2.1.339부터는 Bedrock, Vertex, Foundry에서 Haiku 5.5를 나열합니다 (둘 다 변경 로그 기준이며, 모델 구성 문서에 따르면 이들 환경에서 `haiku` 별칭은 여전히 Haiku 4.5로 해석됩니다). v2.1.345부터는 Bedrock과 Vertex에서 `ANTHROPIC_DEFAULT_OPUS_MODEL` 같은 설정으로 고정한 버전보다 오래된 버전도 나열하며(목록을 직접 정하려면 `modelPicker`를 사용하십시오), Bedrock, Vertex, Foundry에서 더 이상 계정이 사용할 수 없는 모델에 머물게 하거나 사용 중인 모델의 다른 버전을 숨기지 않습니다 (변경 로그 기준). |
 | `/output-style [name]` | 출력 스타일을 나열하고 전환합니다 (v2.1.91에서 제거된 후 v2.1.269에서 다시 추가). 인자가 없으면 스타일 목록을 보여주고 현재 스타일을 표시합니다. 헤드리스 및 원격 제어 세션에서도 작동하며, 선택은 `.claude/settings.local.json`에 저장됩니다 |
 | `/passes` | Claude Code 무료 주간 이용권 공유 |
 | `/permissions` | 권한 보기/업데이트 (별칭: `/allowed-tools`) |
@@ -80,9 +81,9 @@
 | `/proactive` | `/loop`의 별칭 (v2.1.105에 추가) |
 | `/powerup` | 애니메이션 데모가 있는 대화형 레슨을 통해 기능 발견 |
 | `/privacy-settings` | 개인 정보 설정 (Pro/Max/Ultra 전용) |
-| `/release-notes` | 변경 로그 보기 |
+| `/changelog` | 버전별 릴리스 노트를 탐색하고 검색합니다 (v2.1.345+). 별칭: `/release-notes`(이 명령어의 이전 이름) |
 | `/recap` | 세션으로 돌아올 때 세션 요약 표시 (v2.1.108에 추가) |
-| `/reload-plugins` | 활성 플러그인 다시 로드. v2.1.221부터 대부분의 설치가 즉시 활성화되므로, 설치 요약에 `Run /reload-plugins to activate.`가 표시될 때만 필요합니다. v2.1.260부터 헤드리스 세션에서도 사용할 수 있어 Claude Code Desktop 및 SDK 명령어 목록에도 나타납니다 |
+| `/reload-plugins` | 활성 플러그인 다시 로드. v2.1.221부터 대부분의 설치가 즉시 활성화되므로, 설치 요약에 `Run /reload-plugins to activate.`가 표시될 때만 필요합니다. 셸에서 설치한 플러그인의 경우 [플러그인 설치 문서](https://code.claude.com/docs/en/plugins/install#install-from-your-shell)는 새 세션을 시작하거나 이미 열려 있는 세션에서 `/reload-plugins`를 실행하라고 안내하지만, 변경 로그 v2.1.339는 이제 열려 있는 세션이 새로 설치된 플러그인을 스스로 로드한다고 기재합니다. v2.1.260부터 헤드리스 세션에서도 사용할 수 있어 Claude Code Desktop 및 SDK 명령어 목록에도 나타납니다 |
 | `/reload-skills` | 세션을 다시 시작하지 않고 스킬 디렉터리를 다시 스캔합니다 (v2.1.152에 추가). v2.1.304부터 새로 추가되거나 변경된 스킬만 Claude에 보냅니다. 이제 압축 시 스킬 목록을 자동으로 다시 보내므로, 압축 후에 `/reload-skills`를 실행할 필요가 없습니다 |
 | `/remote-control` | claude.ai에서 원격 제어 (별칭: `/rc`) |
 | `/remote-env` | 기본 원격 환경 구성 |
@@ -101,12 +102,12 @@
 | `/stickers` | Claude Code 스티커를 구할 수 있는지 확인 |
 | `/status` | 버전, 모델, 계정, 그리고 `background job · attached`, `background job · unattended` 또는 `interactive`를 표시하는 `Session kind` 행을 보여줍니다 (행은 v2.1.221에 추가). Claude가 응답 중일 때도 열 수 있습니다 |
 | `/statusline` | 상태 표시줄 구성 |
-| `/tasks` | 백그라운드 작업 나열/관리. v2.1.319부터 **Earlier in this session** 행에 완료된 서브에이전트가 나열되므로, 목록에서 사라지거나 다시 시작한 뒤에도 서브에이전트를 다시 열어 메시지를 보낼 수 있습니다. |
+| `/tasks` | 백그라운드 작업 나열/관리. v2.1.319부터 **Earlier in this session** 행에 완료된 서브에이전트가 나열되므로, 목록에서 사라지거나 다시 시작한 뒤에도 서브에이전트를 다시 열어 메시지를 보낼 수 있습니다. v2.1.329부터는 또한 이 세션의 예약 작업, `/loop` 깨우기(wakeup), 목표(goal), 이 대화의 포크를 나열하며, `x`를 누르면 확인을 거쳐 그중 하나를 중지합니다 (변경 로그 기준이며 명령어 레퍼런스에는 아직 나와 있지 않습니다). |
 | `/team-onboarding` | 지난 30일간의 Claude Code 세션, 명령어, MCP 사용량으로 팀원 온보딩 가이드를 생성합니다. Team 및 Enterprise 플랜에서는 공유 링크도 반환합니다 (v2.1.101에 새로 추가) |
 | `/teleport` | 웹의 Claude Code 세션을 이 터미널에서 재개합니다. 웹 세션 선택기를 엽니다 (별칭: `/tp`). claude.ai 구독이 필요합니다 |
 | `/terminal-setup` | 터미널 키 바인딩 구성 |
 | `/theme` | 테마 선택기 열기 / 사용자 정의 테마 관리 (v2.1.118). `~/.claude/themes/<name>.json`의 JSON으로 사용자 정의 테마 정의 |
-| `/tui [default\|fullscreen]` | 터미널 UI 렌더러를 설정하고(`fullscreen`은 깜박임 없는 렌더링 제공) 해당 렌더러로 다시 실행합니다. 인자 없는 `/tui`는 현재 렌더러를 출력합니다 (v2.1.110에 추가) |
+| `/tui [classic\|fullscreen]` | 터미널 UI 렌더러를 설정하고(`fullscreen`은 깜박임 없는 렌더링 제공) 해당 렌더러로 다시 실행합니다. `classic`(v2.1.327+) 또는 `default`는 클래식 렌더러를 선택합니다. 인자 없는 `/tui`는 현재 렌더러를 출력합니다 (v2.1.110에 추가) |
 | `/ultrareview` | 포괄적인 클라우드 기반 다중 에이전트 코드 리뷰 (v2.1.111에 추가). 이제 권장 호출 방식은 `/code-review ultra`이며, `/ultrareview`는 별칭으로 남아 있습니다. Pro, Max, Ultra에서 무료 실행 3회가 포함되며, 이후에는 사용량 크레딧이 필요합니다 |
 | `/upgrade` | 상위 플랜 티어 업그레이드 페이지 열기 |
 | `/usage` | 표준 사용량 대시보드 (v2.1.118) — 플랜 사용량 제한, 속도 제한, 비용, 일일 세션 통계를 결합합니다. `/cost`와 `/stats`는 특정 탭을 여는 타이핑 단축 별칭입니다. max 노력 수준, 워크플로, 상시 로드 컨텍스트, 큰 도구 결과에 대해 경고합니다 (v2.1.299). v2.1.305부터 각 경고는 한 줄짜리 수정 사항이며, `f`를 누르면 Claude Code가 적용할 수 있는 수정을 적용합니다 |
@@ -127,7 +128,8 @@
 | `/debug [description]` | 디버그 로깅 활성화 |
 | `/design [description]` | **디자인 캔버스**를 만듭니다 — 아티팩트로 게시되고 코드가 아닌 시각적으로 다듬는 다중 아트보드 비주얼 디자인(UI 목업, 화면 흐름, 랜딩 페이지, 포스터)입니다. 레이아웃 자체를 반복 개선하고 싶을 때 HTML을 직접 작성하는 대신 사용하십시오. v2.1.265+, 아티팩트를 사용할 수 있는 세션, Design 템플릿이 있는 계정이 필요하며, Bedrock, Vertex, Foundry, Claude Platform on AWS에서는 사용할 수 없습니다. 독립형 Claude Design(claude.ai/design)은 2026년 12월 14일까지 종료됩니다. `/design consent`와 `/design revoke`는 Claude Design에 대한 Claude의 접근 권한을 부여하거나 철회합니다. Claude가 `/design consent` 실행을 요청하면 프롬프트에 직접 입력하십시오. |
 | `/loop [interval] [prompt]` | 지정된 간격으로 프롬프트를 반복 실행합니다 |
-| `/code-review [low\|medium\|high\|xhigh\|max\|ultra] [--fix] [--comment] [--max-findings n\|all\|default] [pr#\|branch\|path]` | 현재 Diff 또는 전달한 PR 번호, 브랜치, 경로에서 정확성 버그를 검토합니다. `--fix`를 전달하면 발견 사항을 적용하고, `--comment`는 GitHub PR 인라인 댓글로 게시하며, `ultra`는 심층 클라우드 리뷰를 실행합니다. `github.com` PR 대상에 `ultra`를 사용할 때 `--post`는 발견 사항을 PR에 게시하도록 미리 선택합니다. 노력 수준을 지정하지 않으면 마지막으로 입력한 수준을 재사용합니다 (v2.1.223). 원래 v2.1.147에서 `/simplify`를 흡수했지만, v2.1.154에서 `/simplify`는 별도 명령어로 돌아왔습니다. `--max-findings <n>\|all`을 전달하면 일반적인 한도보다 많거나 적은 발견 사항을 보고하며, `--max-findings default`를 전달할 때까지 이 선택이 재사용됩니다 (v2.1.288) |
+| `/code-review [low\|medium\|high\|xhigh\|max\|ultra] [--fix] [--comment] [--max-findings n\|all\|default] [pr#\|branch\|path]` | 현재 Diff 또는 전달한 PR 번호, 브랜치, 경로에서 정확성 버그를 검토합니다. 대상을 지정하지 않으면 [로컬 코드 리뷰 문서](https://code.claude.com/docs/en/code-review-local#choose-what-to-review)에 따르면 업스트림 브랜치보다 앞선 브랜치의 커밋과 커밋하지 않은 변경 사항을 검토하며, 변경 로그 v2.1.329는 대부분의 모델에서 기본 브랜치를 기준으로 브랜치 전체를 검토한다고 기재합니다. `--fix`를 전달하면 발견 사항을 적용하고, `--comment`는 GitHub PR 인라인 댓글로 게시하며, `ultra`는 심층 클라우드 리뷰를 실행합니다. `github.com` PR 대상에 `ultra`를 사용할 때 `--post`는 발견 사항을 PR에 게시하도록 미리 선택합니다. 노력 수준을 지정하지 않으면 마지막으로 입력한 수준을 재사용합니다 (v2.1.223). 원래 v2.1.147에서 `/simplify`를 흡수했지만, v2.1.154에서 `/simplify`는 별도 명령어로 돌아왔습니다. `--max-findings <n>\|all`을 전달하면 일반적인 한도보다 많거나 적은 발견 사항을 보고하며, `--max-findings default`를 전달할 때까지 이 선택이 재사용됩니다 (v2.1.288). 대부분의 모델에서는 버그와 CLAUDE.md 위반 사항만 보고하고, 각 발견 사항을 Important, Pre-existing 또는 Nit으로 표시하며, 각 요약을 수정 제안으로 마무리합니다. 재사용, 단순화, 효율성 정리가 필요하면 `/simplify`를 실행하십시오 (v2.1.328, 변경 로그 기준). 로컬 리뷰는 `origin` 원격의 기본 브랜치에 있는 루트 `REVIEW.md`를 마지막 fetch 시점 기준으로 따르며 (v2.1.333+), 커밋 범위를 지정하거나 대상을 지정하지 않으면 커밋된 변경 사항이 있는 대부분의 하위 디렉터리에서 기본 브랜치의 `REVIEW.md` 파일도 따릅니다 (v2.1.334+). v2.1.337은 리뷰가 일부 `REVIEW.md` 규칙(150,000바이트를 넘는 부분, 이름에 대괄호나 소괄호가 들어간 폴더, 그리고 대규모 저장소에서는 때때로 모든 폴더의 규칙)을 건너뛰던 문제를 수정했고, v2.1.341은 클라우드 세션에서 `/code-review`가 저장소의 `REVIEW.md`를 따르지 않던 문제를 수정했습니다 (변경 로그 기준). v2.1.345는 브랜치나 커밋이 체크아웃되어 있지 않을 때 읽을 때마다 권한을 요청하던 문제를 수정했고, v2.1.346은 얕은 클론(shallow clone)에서 브랜치를 리뷰하면 그 브랜치가 만들지 않은 변경 사항을 보고하던 문제를 수정했습니다 (변경 로그 기준). |
+| `/eval-builder [question]` | 저장소의 과거 버그로 `/code-review`를 테스트하고 그 결과로 `REVIEW.md`를 조정하거나, Claude Approvals 사용자 지정 분류기(custom classifier)를 테스트합니다. Claude 구독 로그인, Claude Code v2.1.346 이상, 기능 플래그 가져오기가 필요합니다 ([eval-builder 문서](https://code.claude.com/docs/en/eval-builder)) |
 | `/simplify` | 정리 전용 검토(재사용 / 단순화 / 효율성 / 추상화 수준)를 실행하고 수정 사항을 적용합니다. 버그를 찾지 **않습니다** — 버그를 찾으려면 `/code-review`를 사용하십시오. 잠시 `/code-review --fix`의 별칭이었다가 (v2.1.152), v2.1.154에서 정리 전용이 되었습니다 |
 
 ### 지원 중단된 명령어
@@ -181,6 +183,13 @@
 - 사용자 정의 서브에이전트 생성을 제안하던 시작 팁과 `/powerup` 투어의 해당 안내가 제거되었습니다 (v2.1.232)
 - `/permissions`를 이제 Claude가 작업 중일 때도 열 수 있으며, 규칙 변경은 현재 턴의 나머지 부분에 적용됩니다 (v2.1.234)
 - `/add-dir <path>`를 이제 Claude가 작업 중일 때도 사용할 수 있습니다. `/add-dir`, `/autocompact`, `/theme`, `/help`, `/config`, `/advisor` 대화 상자는 **전체 화면 TUI에서** Claude가 응답을 마칠 때까지 대기하지 않고 턴 도중에 열립니다 (`/bug`는 v2.1.232부터 이미 즉시 열렸음) (v2.1.234)
+- `/schedule`, 권한 프롬프트, `/loop`의 클라우드 제안은 "routine"이나 "cloud schedule" 대신 "cloud scheduled task"라고 표시합니다. `/routines`는 여전히 작동합니다 (v2.1.332)
+- 목록에 모델이 25개를 넘으면 `/model`에 이름과 모델 ID로 찾는 검색 상자가 생깁니다. `s`와 숫자 키를 쓰려면 ↓를 누르세요 (v2.1.334)
+- `/desktop`과 `claude --desktop`이 Windows Arm64 컴퓨터 (v2.1.334)와 Linux 데스크톱 (v2.1.335)에서 작동합니다
+- Tab으로 `/model`, `/effort`, `/mcp`, `/advisor`, `/tui`, `/color`의 인수를 완성합니다. 이 명령어들과 `/plugin`, `/config` 메뉴에서는 화살표 키로 행을 선택하지 않는 한 Enter가 입력한 내용을 실행합니다 (v2.1.335)
+- 서버 이름 없이 `/mcp enable` 또는 `/mcp disable`을 실행하면 터미널에서 MCP 화면이 열립니다. `all`을 입력하면 모든 서버를 변경합니다 (v2.1.335)
+- 터미널 세션에서 `/plugin install`은 git 주소(GitHub `owner/repo`, 사용자 이름이 없는 `https://` 클론 URL 또는 `git@` 주소)를 받아 확인 단계 없이 설치하므로, 먼저 플러그인의 소스를 읽어 보십시오 (v2.1.337). `/plugin install <plugin>@<marketplace>`를 입력하거나 명령어의 제안 목록에서 플러그인을 고르면 확인 단계 없이 사용자 범위에 설치됩니다 (v2.1.339)
+- `/release-notes`가 이제 `/changelog`가 되었습니다. 마지막 업데이트 이후 새로워진 내용을 보여 주며 검색할 수 있고, 이전 이름도 계속 작동합니다 (v2.1.345)
 
 ### `/goal` — 세션 수준 완료 조건
 
@@ -659,8 +668,8 @@ Deploy the application to production:
 
 ---
 
-**최종 업데이트**: 2026년 11월 14일
-**Claude Code 버전**: 2.1.325
+**최종 업데이트**: 2026년 12월 12일
+**Claude Code 버전**: 2.1.346
 **출처**:
 - https://code.claude.com/docs/en/output-styles
 - https://code.claude.com/docs/en/skills
@@ -706,6 +715,19 @@ Deploy the application to production:
 - https://code.claude.com/docs/en/changelog#2-1-319
 - https://code.claude.com/docs/en/vs-code#run-cli-in-vs-code
 - https://code.claude.com/docs/en/changelog#2-1-318
+- https://code.claude.com/docs/en/changelog#2-1-329
+- https://code.claude.com/docs/en/code-review-local
+- https://code.claude.com/docs/en/changelog#2-1-328
+- https://code.claude.com/docs/en/desktop#coming-from-the-cli
+- https://code.claude.com/docs/en/changelog#2-1-336
+- https://code.claude.com/docs/en/changelog#2-1-337
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/model-config#model-aliases
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
+- https://code.claude.com/docs/en/eval-builder
+- https://code.claude.com/docs/en/changelog#2-1-345
+- https://code.claude.com/docs/en/changelog#2-1-346
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
 
 *[Claude How To](../) 가이드 시리즈의 일부입니다*

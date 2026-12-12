@@ -20,9 +20,9 @@
 | **Skills** | 20 bundled | 6 | 26 | [03-skills/](03-skills/) |
 | **Plugins** | - | 3 | 3 | [07-plugins/](07-plugins/) |
 | **MCP Servers** | - | 4 | 4 | [05-mcp/](05-mcp/) |
-| **Hooks** | 33 events | 11 | 44 | [06-hooks/](06-hooks/) |
+| **Hooks** | 35 events | 11 | 46 | [06-hooks/](06-hooks/) |
 | **Memory** | 7 types | 3 | 10 | [02-memory/](02-memory/) |
-| **Total** | **126** | **44** | **170** | |
+| **Total** | **128** | **44** | **172** | |
 
 ---
 
@@ -69,14 +69,14 @@ Commands are user-invoked shortcuts that execute specific actions.
 | `/reload-plugins` | Reload installed plugins. Since v2.1.221 most installs activate immediately; only needed when the install summary says `Run /reload-plugins to activate.` Available in headless sessions since v2.1.260+, so it appears in the Claude Code Desktop and SDK command lists | Plugin management |
 | `/reload-skills` | Re-scan skill directories without restarting (v2.1.152); since v2.1.304 it sends Claude only new or changed skills, and compaction re-sends the skill list on its own | Skill management |
 | `/workflows` | View running and completed dynamic workflow runs (v2.1.154) | Multi-agent orchestration |
-| `/release-notes` | Show release notes | Check new features |
+| `/changelog` | Browse and search the release notes (v2.1.345+; alias `/release-notes`, its old name) | Check new features |
 | `/remote-control` | Enable remote control | Remote access |
 | `/permissions` | Manage permissions | Control access |
 | `/auto-mode-setup` | Draft `autoMode.environment` entries from your project and recent sessions, review them, and save to your user settings. Pro/Max/Ultra/Team v2.1.228+ (v2.1.233+ on native Windows); Enterprise or Console API key v2.1.283+; on Bedrock, Vertex, Foundry and telemetry-off sessions v2.1.304+; not in cloud sessions | Teach auto mode about your environment |
 | `/rename` | Rename current session | Organize sessions |
 | `/resume` | Resume previous session | Continue work |
 | `/restart` | Restart Claude Code and resume this session, applying an installed update (alias `/update`). Pro/Max/Ultra plans, native install on macOS or Linux (not WSL), v2.1.288+ | After the footer says an update has installed |
-| `/tui [default\|fullscreen]` | Set the terminal UI renderer (`fullscreen` = flicker-free alt-screen); bare `/tui` prints the active one | Flicker-free rendering in fullscreen/tmux |
+| `/tui [classic\|fullscreen]` | Set the terminal UI renderer (`fullscreen` = flicker-free alt-screen; `classic`, v2.1.327+, or `default` = the classic renderer); bare `/tui` prints the active one | Flicker-free rendering in fullscreen/tmux |
 | `/tasks` | View background tasks | Monitor async operations |
 | `/schedule [description]` | Create, update, list, or run cloud scheduled tasks (formerly routines) that run on Anthropic's cloud on a schedule, API call, or GitHub event. Alias: `/routines` | Recurring automation that runs without your machine |
 | `/copy` | Copy last response to clipboard | Share output quickly |
@@ -370,6 +370,7 @@ Event-driven automation that executes shell commands on Claude Code events.
 | `InstructionsLoaded` | Instructions loaded | CLAUDE.md or rules file loaded | Custom instruction handling |
 | `UserPromptSubmit` | Before prompt processing (and, since v2.1.299, before a skill or custom command expands) | User sends message | Input validation |
 | `UserPromptExpansion` | A typed slash command (skill, custom command, or MCP prompt) expands into a prompt | After `UserPromptSubmit`, before the expanded prompt reaches Claude | Block direct `/command` use, add per-skill context, log commands |
+| `PreSkillShellCommand` | Before a skill's or command's injected shell command runs as it loads (v2.1.332) | A skill or command with an inline shell command loads | Log or block injected commands |
 | `PreToolUse` | Before tool execution | Before any tool runs | Validation, logging |
 | `PermissionRequest` | Permission dialog shown | Before sensitive actions | Custom approval flows |
 | `PermissionDenied` | User denies a permission prompt | After permission decline | Logging, analytics, policy enforcement |
@@ -382,6 +383,7 @@ Event-driven automation that executes shell commands on Claude Code events.
 | `SubagentStop` | Subagent finishes | Subagent task complete | Chain actions |
 | `Stop` | Claude finishes responding | Response complete | Cleanup, reporting |
 | `StopFailure` | API error ends turn | API error occurs | Error recovery, logging |
+| `Interrupt` | An interrupt, such as `Esc`, ends the main conversation's turn (v2.1.335) | A person, another session, or the system stops the turn | Log or clean up after an interrupted turn |
 | `TeammateIdle` | Teammate agent idle | Agent team coordination | Distribute work |
 | `TaskCompleted` | Task marked complete (only fires when the todo tools are enabled — see [Hooks](06-hooks/README.md#hook-events)) | Task done | Post-task processing |
 | `TaskCreated` | Task created via TaskCreate (only fires when the todo tools are enabled — see [Hooks](06-hooks/README.md#hook-events)) | New task created | Task tracking, logging |
@@ -486,7 +488,7 @@ cp 02-memory/personal-CLAUDE.md ~/.claude/CLAUDE.md
 | **/focus** | Toggle focus view for distraction-free output display (v2.1.110) | Run `/focus` to reduce visual noise during long tasks |
 | **/proactive** | Alias for `/loop` — same recurring-task behavior (v2.1.105) | Use `/proactive` interchangeably with `/loop` |
 | **/recap** | Show a session recap when returning to an existing session (v2.1.108) | Run `/recap` after being away to get context on what was done |
-| **/tui** | Set the terminal UI renderer: `/tui fullscreen` for flicker-free rendering, `/tui default` to switch back; bare `/tui` prints the active renderer (v2.1.110) | Use `/tui fullscreen` in fullscreen terminals or tmux |
+| **/tui** | Set the terminal UI renderer: `/tui fullscreen` for flicker-free rendering, `/tui classic` (v2.1.327+) or `/tui default` to switch back; bare `/tui` prints the active renderer (v2.1.110) | Use `/tui fullscreen` in fullscreen terminals or tmux |
 | **/undo** | Alias for `/rewind` (v2.1.108) | Use `/undo`, `/checkpoint`, or `/rewind` interchangeably |
 | **Monitor Tool** | Watch a background command's stdout stream and react to events instead of polling (v2.1.98+) | Use the Monitor tool via [Advanced Features](09-advanced-features/) |
 | **Output Styles** | Change Claude's role, tone, and default response format via the system prompt. Built-ins: Default, Proactive, Explanatory, Learning, Concise | `/config` → Output style, set `outputStyle`, or run `/output-style` (re-added in v2.1.269 after removal in v2.1.91). See [Advanced Features](09-advanced-features/#output-styles) |
@@ -592,8 +594,8 @@ chmod +x ~/.claude/hooks/*.sh
 
 ---
 
-**Last Updated**: November 14, 2026
-**Claude Code Version**: 2.1.325
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.346
 **Sources**:
 - https://code.claude.com/docs/en/sub-agents
 - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
@@ -640,4 +642,5 @@ chmod +x ~/.claude/hooks/*.sh
 - https://code.claude.com/docs/en/changelog#2-1-316
 - https://code.claude.com/docs/en/changelog#2-1-321
 - https://code.claude.com/docs/en/changelog#2-1-319
+- https://code.claude.com/docs/en/changelog#2-1-345
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

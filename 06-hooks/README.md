@@ -60,10 +60,10 @@ Hooks are configured in settings files with a specific structure:
 | `timeout` | Optional timeout in seconds. Defaults: 600 for command/http/mcp_tool, 30 for prompt, 60 for agent. For prompt and agent hooks, a value under 1 counts as 1 second (v2.1.312+). | `30` |
 | `once` | If `true`, the hook is removed after its first successful run (failed/blocked/timed-out runs keep it). Skill frontmatter only; ignored in settings and agent frontmatter | `true` |
 | `async` | If `true`, runs in the background without blocking | `true` |
-| `asyncRewake` | If `true`, runs in the background and wakes Claude on exit code 2. Implies `async`. | `true` |
+| `asyncRewake` | If `true`, runs in the background and wakes Claude on exit code 2. Implies `async`. Since v2.1.333, wakes stop after 8 in a row; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes the limit (changelog). | `true` |
 | `shell` | Accepts `"bash"` or `"powershell"`. Defaults to `"bash"`, or to `"powershell"` on Windows when Git Bash isn't installed. A PowerShell hook's exit code 2 blocks only from v2.1.309; upgrade before relying on a PowerShell guard hook. | `"bash"` |
 | `statusMessage` | Custom spinner message displayed while the hook runs | `"Formatting…"` |
-| `onFailure` | What happens to the action when a command or HTTP hook fails (can't start, times out, exits with an unexpected code): `"continue"` (default) or `"block"` (v2.1.295+). Agent SDK hook callbacks set this on the matcher: `onFailure: "block"` in TypeScript (Agent SDK v0.3.317+) or `on_failure="block"` in Python (v0.2.177+) blocks the action when the callback fails, instead of letting it run. | `"block"` |
+| `onFailure` | What happens to the action when a command, HTTP, or `mcp_tool` hook fails (can't start, times out, exits with an unexpected code): `"continue"` (default) or `"block"` (v2.1.295+; on `mcp_tool` hooks, v2.1.328+). Agent SDK hook callbacks set this on the matcher: `onFailure: "block"` in TypeScript (Agent SDK v0.3.317+) or `on_failure="block"` in Python (v0.2.177+) blocks the action when the callback fails, instead of letting it run. | `"block"` |
 
 > **Note**: Some events lower the default timeout. `UserPromptSubmit` lowers the `command`, `http`, and `mcp_tool` default to 30 seconds, and `MessageDisplay` lowers it to 10 seconds. `SessionEnd` hooks share a 1.5-second budget; if your settings set a longer per-hook `timeout`, Claude Code raises that budget to match, up to 60 seconds. In `claude -p` and Agent SDK sessions, Claude Code sends a progress heartbeat every 30 seconds while hooks run long (v2.1.323), so a host such as Claude Desktop won't end the turn as hung once it includes that version.
 
@@ -167,7 +167,7 @@ Instead of the shell-form `"command": "..."`, a command hook can spawn a binary 
 
 > Added in v2.1.63.
 
-Remote webhook endpoints that receive the same JSON input as command hooks. HTTP hooks POST JSON to the URL and receive a JSON response. HTTP hooks are routed through the sandbox when sandboxing is enabled. Environment variable interpolation into header values requires an explicit `allowedEnvVars` list for security.
+Remote webhook endpoints that receive the same JSON input as command hooks. HTTP hooks POST JSON to the URL and receive a JSON response. HTTP hooks are routed through the sandbox when sandboxing is enabled. If the Bash sandbox is on, add each hook URL's host to `sandbox.network.allowedDomains`; v2.1.339 changed how HTTP hooks are sent behind a company proxy with the sandbox on, and they need that entry there too (changelog). Environment variable interpolation into header values requires an explicit `allowedEnvVars` list for security.
 
 ```json
 {
@@ -201,7 +201,7 @@ LLM-evaluated prompts where the hook content is a prompt that Claude evaluates. 
 }
 ```
 
-The LLM evaluates the prompt and returns a structured decision (see [Prompt-Based Hooks](#prompt-based-hooks) for details).
+The LLM evaluates the prompt and returns a structured decision (see [Prompt-Based Hooks](#prompt-based-hooks) for details). An optional `model` field picks the model that evaluates the prompt; without it, Claude Code uses the model it uses for background functionality. Since v2.1.330 the field also accepts aliases such as `haiku` or `sonnet` (changelog).
 
 ### MCP Tool Hooks
 
@@ -253,7 +253,7 @@ Subagent-based verification hooks that spawn a dedicated agent to evaluate condi
 
 ## Hook Events
 
-Claude Code supports **33 hook events**:
+Claude Code supports **35 hook events**:
 
 | Event | When Triggered | Matcher Input | Can Block | Common Use |
 |-------|---------------|---------------|-----------|------------|
@@ -262,6 +262,7 @@ Claude Code supports **33 hook events**:
 | **InstructionsLoaded** | After CLAUDE.md or rules file loaded | Load reason (`session_start`/`nested_traversal`/`path_glob_match`/`include`/`compact`) | No | Audit/observability logging |
 | **UserPromptSubmit** | User submits prompt | (none) | Yes | Validate prompts |
 | **UserPromptExpansion** | User-typed slash command or MCP prompt expands into a prompt | Command name | Yes | Transform or inspect expanded prompt |
+| **PreSkillShellCommand** | Before a skill's or command's injected shell command runs as it loads (v2.1.332) | Tool that runs it (`Bash`/`PowerShell`) | Yes (block only) | Log or block a skill's inline shell commands |
 | **PreToolUse** | Before tool execution | Tool name | Yes (allow/deny/ask/defer) | Validate, modify inputs |
 | **PermissionRequest** | Permission dialog shown | Tool name | Yes | Auto-approve/deny |
 | **PermissionDenied** | Auto mode denies a tool call | Tool name | No | Logging, analytics, policy enforcement |
@@ -274,6 +275,7 @@ Claude Code supports **33 hook events**:
 | **SubagentStop** | Subagent finishes | Agent type name | Yes | Subagent validation |
 | **Stop** | Claude finishes responding | (none) | Yes | Task completion check |
 | **StopFailure** | API error ends turn | Error type (`rate_limit`, `overloaded`, `server_error`, …) | No | Error recovery, logging |
+| **Interrupt** | An interrupt, such as `Esc`, ends the main conversation's turn (v2.1.335) | Interrupt source (`user`/`session`/`system`) | No | Log or clean up after an interrupted turn |
 | **TeammateIdle** | Agent team teammate idle | (none) | Yes | Teammate coordination |
 | **TaskCompleted** | Task marked complete | (none) | Yes | Post-task actions |
 | **TaskCreated** | Task created via TaskCreate | (none) | Yes | Task tracking, logging |
@@ -292,6 +294,8 @@ Claude Code supports **33 hook events**:
 | **SessionEnd** | Session terminates | End reason (`clear`/`resume`/`logout`/`prompt_input_exit`/`other`) | No | Cleanup, final logging |
 
 `PreModelSwitch` and `PostModelSwitch` require v2.1.251 or later. Both receive `from_model` and `to_model`; the matcher is evaluated against the canonical name derived from `to_model` (e.g. `claude-opus-5`, `.*opus.*`). Their `command`, `http`, and `mcp_tool` timeout default is lowered to 30 seconds.
+
+`PreSkillShellCommand` (v2.1.332+) runs before each [injected shell command](https://code.claude.com/docs/en/skills#inject-dynamic-context) that a skill or command runs as it loads; `PreToolUse` doesn't fire for those commands. It can only block: exit 2 or `permissionDecision: "deny"` skips the command, and the skill loads without its output. Earlier versions run injected commands without calling it, and v2.1.331 or older opens a warning dialog at start when a settings file names it. `Interrupt` (v2.1.335+) runs when an interrupt ends the main conversation's turn; its input has `source` (`user`, `session` or `system`, which the matcher filters on) and `reason` (`stop`, `permission_denied`, `rewind` or `other`). Claude Code ignores its output and exit code, except `terminalSequence`, and it doesn't run while Claude Code is exiting or when `Ctrl+Enter` sends queued messages.
 
 > **`TaskCreated` and `TaskCompleted` need the todo tools enabled (v2.1.233).** These two
 > events fire from the todo/task-tracking tools (`TaskCreate`/`Get`/`Update`/`List`,
@@ -329,7 +333,7 @@ Runs after Claude creates tool parameters and before processing. Use this to val
 
 **Output control:**
 - `permissionDecision`: `"allow"`, `"deny"`, `"ask"`, or `"defer"`
-  - `"allow"` skips the permission prompt (except for tools that require user interaction, and connector tools your organization set to `ask`)
+  - `"allow"` skips the permission prompt (except for tools that require user interaction, and connector tools your organization set to `ask`). Since v2.1.345, auto mode ignores an `"allow"` from a `PreToolUse` or `PermissionRequest` hook in a skill, command, or subagent; such a hook can still deny a call, and an `"allow"` with `updatedInput` still works for `AskUserQuestion` and `ExitPlanMode`. To lift the limit for a hook you trust, move it to a settings file ([Hook approvals in auto mode](https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode))
   - `"deny"` prevents the tool call
   - `"ask"` prompts the user to confirm; the prompt names the plugin or skill the hook comes from (v2.1.301). In auto mode the call goes to the prompt instead of the classifier, except that the classifier can still deny calls Claude Code's own checks flag (protected paths, unsandboxed retries), and `SubagentHandback` calls run without a prompt — return `"deny"` to stop one
   - `"defer"` ends the turn so the tool can be resumed later, and works only in non-interactive mode with `-p` and only when Claude makes a single tool call in the turn (interactive sessions log a warning and ignore it); the result carries `stop_reason: "tool_deferred"`. `permissionDecisionReason`, `updatedInput` and `additionalContext` are all ignored for this value. A `defer` that can't be honored no longer drops another hook's `ask` (v2.1.321). If a deferred call's tool is missing when you resume (`stop_reason: "tool_deferred_unavailable"`), the call stays pending and the run exits 1 (v2.1.319); to drop it, resume with a prompt and `CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL=1`.
@@ -427,6 +431,8 @@ Runs when user submits a prompt, before Claude processes it. Since v2.1.299 it r
 Run when Claude finishes responding (Stop) or a subagent completes (SubagentStop). Supports prompt-based evaluation for intelligent task completion checking.
 
 **Additional input field:** Both `Stop` and `SubagentStop` hooks receive a `last_assistant_message` field in their JSON input, containing the final message from Claude or the subagent before stopping. This is useful for evaluating task completion.
+
+Both also receive `background_tasks` and `session_crons` arrays, so a hook can tell a finished session from one that is waiting for background work or a scheduled task to wake it. Each `background_tasks` entry has a `type` label such as `shell`, `subagent`, `monitor`, `workflow` or `MCP task`; since v2.1.329 a Monitor's script is listed as `monitor`, not `shell` (changelog).
 
 **Configuration:**
 ```json
@@ -744,6 +750,7 @@ All hooks receive JSON input via stdin:
 | `agent_type` | Agent name (for example, `"Explore"` or `"security-reviewer"`); present only when the session uses `--agent` or the hook fires inside a subagent |
 | `worktree` | Path to the git worktree, if the agent is running in one |
 | `effort.level` | (v2.1.133+) Effort level setting when the hook runs, including a skill's, subagent's, or `ultrathink` level: `low`, `medium`, `high`, `xhigh`, or `max`. A level you just changed can show here before it starts |
+| `model`, `context_window.context_window_size` | (v2.1.345) Tool, permission and Stop hooks also receive these two fields (changelog-sourced; the hooks docs list `model` only for `SessionStart` hooks) |
 
 ### Exit Codes
 
@@ -772,7 +779,7 @@ All hooks receive JSON input via stdin:
 }
 ```
 
-> **Scope (v2.1.121+):** `hookSpecificOutput.updatedToolOutput` is now honored for **all** tools, not just MCP tools. A `PostToolUse` hook on `Bash`, `Edit`, `Read`, etc. can rewrite the tool's output before Claude sees it — useful for redacting secrets, normalizing diffs, or filtering noisy command output. The value must match the tool's output shape — `Bash` returns an object with `stdout`, `stderr`, `interrupted`, and `isImage`; for built-in tools a value that doesn't match is ignored and the original output is used. Example (strip ANSI color codes from a `Bash` output):
+> **Scope (v2.1.121+):** `hookSpecificOutput.updatedToolOutput` is now honored for **all** tools, not just MCP tools. A `PostToolUse` hook on `Bash`, `Edit`, `Read`, etc. can rewrite the tool's output before Claude sees it — useful for redacting secrets, normalizing diffs, or filtering noisy command output. The value must match the tool's output shape — `Bash` returns an object with `stdout`, `stderr`, `interrupted`, and `isImage`. When a built-in tool's value doesn't match, the [hooks docs](https://code.claude.com/docs/en/hooks#posttooluse-decision-control) say Claude can get what the tool returned instead of your replacement; changelog v2.1.334 says that for a managed `PostToolUse` hook, Claude gets an error that says so. Example (strip ANSI color codes from a `Bash` output):
 >
 > ```json
 > {
@@ -788,9 +795,11 @@ All hooks receive JSON input via stdin:
 > }
 > ```
 
-> **`retry` (PermissionDenied)**: Use JSON `hookSpecificOutput.retry: true` to tell the model it may retry the denied tool call.
+> **`retry` (PermissionDenied)**: Use JSON `hookSpecificOutput.retry: true` to tell the model it may retry the denied tool call, as the [hooks docs](https://code.claude.com/docs/en/hooks#permissiondenied-decision-control) say; changelog v2.1.331 says `retry: true` tells Claude to make the refused call again only if you asked for that call.
 
 > **Deprecated `PreToolUse` decision form**: For `PreToolUse`, the top-level `decision` and `reason` fields are **deprecated** — use `hookSpecificOutput.permissionDecision` (`allow` / `deny` / `ask` / `defer`) and `permissionDecisionReason` instead. Precedence among decisions is `deny` > `defer` > `ask` > `allow`. Note also that `suppressOutput` is accepted but **has no effect**.
+
+> **`"decision": "block"` holds in more cases (v2.1.326)**: the changelog says a hook's `"decision": "block"` now holds in more cases, so a hook that always prints one may start blocking calls. Print it only when you mean to block. The hooks docs don't list this change.
 
 > **Output cap**: a hook's `additionalContext`, `systemMessage`, and `initialUserMessage` strings, and its plain stdout, are each capped at 10,000 characters. Longer output is saved to a file in the session directory and replaced with its path and a preview of the first 2,000 characters; Claude isn't asked to read the file. Since v2.1.314 this also applies to `PreCompact` hooks, whose very large output could make compaction fail or repeat.
 
@@ -1653,8 +1662,8 @@ Edit `~/.claude/settings.json` or `.claude/settings.json` with the hook configur
 
 ---
 
-**Last Updated**: November 13, 2026
-**Claude Code Version**: 2.1.323
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.346
 **Sources**:
 - https://code.claude.com/docs/en/hooks
 - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
@@ -1691,4 +1700,16 @@ Edit `~/.claude/settings.json` or `.claude/settings.json` with the hook configur
 - https://code.claude.com/docs/en/changelog#2-1-319
 - https://code.claude.com/docs/en/hooks#posttooluse-after-an-interrupt
 - https://code.claude.com/docs/en/changelog#2-1-323
+- https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/hooks#stop-input
+- https://code.claude.com/docs/en/changelog#2-1-329
+- https://code.claude.com/docs/en/changelog#2-1-326
+- https://code.claude.com/docs/en/hooks#preskillshellcommand
+- https://code.claude.com/docs/en/hooks#interrupt
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/hooks#http-hook-fields
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode
+- https://code.claude.com/docs/en/changelog#2-1-345
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

@@ -47,7 +47,7 @@ graph TD
 | `claude remote-control` | Запуск сервера Remote Control (серверний режим, без локальної інтерактивної сесії; обслуговує кілька сесій, `--capacity` за замовчуванням 32) | `claude remote-control --name "My Project"` |
 | `claude --remote-control [name]` | Запуск інтерактивної сесії з увімкненим Remote Control (аліас `--rc`) | `claude --rc` |
 | `claude plugin` | Управління плагінами (встановлення, увімкнення, вимкнення) | `claude plugin install my-plugin` |
-| `claude auth login` | Вхід (підтримує `--email`, `--sso`) | `claude auth login --email user@example.com` |
+| `claude auth login` | Вхід (підтримує `--email`, `--sso`). Якщо Owner увімкнув вхід із Claude Code для організації, якою керують в Enterprise Admin Console, запустіть цю команду й виберіть організацію в браузері; тоді Claude Code застосовує налаштування організації та використовує її хмарного провайдера або шлюз, а термінал показує `Signed in to the organization` (v2.1.330) | `claude auth login --email user@example.com` |
 | `claude auth logout` | Вихід з поточного облікового запису | `claude auth logout` |
 | `claude auth status` | Перевірка статусу авторизації (код виходу 0 = увійшов, 1 = ні) | `claude auth status` |
 
@@ -124,7 +124,7 @@ claude -p "list todos" | grep "URGENT"
 # Opus 5.5 для складних завдань
 claude --model opus "design a caching strategy"
 
-# Haiku для швидких завдань (Haiku 5.5 в Anthropic API з v2.1.293; Haiku 4.5 у Bedrock, Vertex і Foundry)
+# Haiku для швидких завдань (Haiku 5.5 в Anthropic API з v2.1.293; Haiku 4.5 у Bedrock, Vertex, Foundry, Claude Platform on AWS і Claude Models on Google Cloud)
 claude --model haiku -p "format this JSON"
 
 # Повна назва моделі
@@ -172,13 +172,15 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 
 | Прапорець | Опис | Приклад |
 |-----------|------|---------|
-| `--tools` | Обмежити доступні вбудовані інструменти | `claude -p --tools "Bash,Edit,Read" "query"` |
-| `--allowedTools` | Інструменти, що виконуються без запиту дозволу | `"Bash(git log:*)" "Read"` |
+| `--tools` | Обмежити доступні вбудовані інструменти | `claude -p "query" --tools "Bash,Edit,Read"` |
+| `--allowedTools` | Інструменти, що виконуються без запиту дозволу | `"Bash(git log:*)"` |
 | `--disallowedTools` | Інструменти, видалені з контексту | `"Bash(rm:*)" "Edit"` |
 | `--dangerously-skip-permissions` | Пропустити всі запити дозволів | `claude --dangerously-skip-permissions` |
 | `--permission-mode` | Починати у вказаному режимі дозволів | `claude --permission-mode auto` |
 | `--permission-prompt-tool` | MCP-інструмент для обробки дозволів | `claude -p --mcp-config ./mcp.json --permission-prompt-tool mcp__permissions__approve "query"` |
 | `--enable-auto-mode` | Розблокувати auto permission mode | `claude --enable-auto-mode` |
+
+> **Одне значення на список**: передавайте кілька назв інструментів у `--allowedTools` або `--tools` одним значенням через кому, як показує [документація headless-режиму](https://code.claude.com/docs/en/headless#auto-approve-tools) з `--allowedTools "Read,Edit,Bash"` (changelog 2.1.333: деякі списки, передані кількома значеннями, зупиняють запуск; передавайте список одним значенням. Власний приклад `--allowedTools` у [довіднику CLI](https://code.claude.com/docs/en/cli-reference#cli-flags) досі передає кілька значень.) Ставте промпт перед цими прапорцями, як це робить документація headless-режиму: промпт, набраний після опції-списку, міг загубитися (виправлено у 2.1.326).
 
 ### Приклади дозволів
 
@@ -187,10 +189,10 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 claude --permission-mode plan "review this codebase"
 
 # Обмеження до безпечних інструментів
-claude --tools "Read,Grep,Glob" -p "find all TODO comments"
+claude -p "find all TODO comments" --tools "Read,Grep,Glob"
 
-# Дозволити конкретні git-команди без запитів
-claude --allowedTools "Bash(git status:*)" "Bash(git log:*)"
+# Дозволити конкретну git-команду без запитів (щоб дозволити кілька обмежених правил, перелічіть їх у permissions.allow у налаштуваннях)
+claude --allowedTools "Bash(git log:*)"
 
 # Заблокувати небезпечні операції
 claude --disallowedTools "Bash(rm -rf:*)" "Bash(git push --force:*)"
@@ -228,7 +230,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 | Прапорець | Опис | Приклад |
 |-----------|------|---------|
-| `--add-dir` | Додати додаткові робочі каталоги | `claude --add-dir ../apps ../lib` |
+| `--add-dir` | Додати додаткові робочі каталоги. Починаючи з v2.1.326, у локальних сесіях термінала цей прапорець (і `/add-dir`) показує запит на довіру для каталогу, якому ви ще не довіряєте, а `claude --bg` відмовляється працювати з таким каталогом (за changelog) | `claude --add-dir ../apps ../lib` |
 | `--setting-sources` | Джерела налаштувань через кому | `claude --setting-sources user,project` |
 | `--settings` | Завантажити налаштування з файлу або JSON | `claude --settings ./settings.json` |
 | `--plugin-dir` | Завантажити плагіни з каталогу (повторюваний) | `claude --plugin-dir ./my-plugin` |
@@ -237,7 +239,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 ```bash
 # Робота в кількох каталогах проєкту одночасно
-claude --add-dir ../frontend ../backend ../shared "find all API endpoints"
+claude "find all API endpoints" --add-dir ../frontend ../backend ../shared
 
 # Завантаження кастомних налаштувань
 claude --settings '{"model":"opus","verbose":true}' "complex task"
@@ -267,6 +269,7 @@ claude --strict-mcp-config --mcp-config ./production-mcp.json "deploy to staging
 |-----------|------|---------|
 | `--session-id` | Використовувати конкретний ID сесії (UUID) | `claude --session-id "550e8400-..."` |
 | `--fork-session` | Створити нову сесію при відновленні | `claude --resume abc123 --fork-session` |
+| `--allow-account-switch` | Якщо `claude -p` з `--resume` або `--continue` зупиняється з повідомленням `This session was started with`, продовжити сесію у вашому поточному обліковому записі claude.ai (v2.1.341+). Така зупинка для сесії іншого облікового запису чи API-ключа поступово впроваджується; `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` також дає змогу продовжити запуск, а з v2.1.339 вимикає інтерактивний діалог "This session belongs to another account" (changelog) | `claude -p --continue --allow-account-switch "query"` |
 
 ### Приклади сесій
 
@@ -591,17 +594,17 @@ done
 ```bash
 # Аудит безпеки тільки для читання
 claude --permission-mode plan \
-  --tools "Read,Grep,Glob" \
-  "audit this codebase for security vulnerabilities"
+  "audit this codebase for security vulnerabilities" \
+  --tools "Read,Grep,Glob"
 
 # Блокування небезпечних команд
-claude --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)" \
-  "help me clean up this project"
+claude "help me clean up this project" \
+  --disallowedTools "Bash(rm:*)" "Bash(curl:*)" "Bash(wget:*)"
 
 # Обмежена автоматизація
-claude -p --max-turns 2 \
-  --allowedTools "Read" "Glob" \
-  "find all hardcoded credentials"
+claude -p "find all hardcoded credentials" \
+  --max-turns 2 \
+  --allowedTools "Read,Glob"
 ```
 
 ### 7. JSON API інтеграція
@@ -738,6 +741,8 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh або max (з
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | Бюджет символів для інструментів слеш-команд |
 | `ENABLE_TOOL_SEARCH` | Увімкнути пошук інструментів |
 | `MAX_MCP_OUTPUT_TOKENS` | Максимум токенів для виводу MCP-інструмента |
+| `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | Встановіть `1`, щоб запитувати нестиснені відповіді моделі, якщо ваш проксі залишає стиснені незавершеними. Не рекомендовано для self-hosted runner або Remote Control; ігнорується в налаштуваннях проєкту та локальних налаштуваннях (v2.1.331) |
+| `OTEL_LOG_SYSTEM_PROMPTS` | (v2.1.346) Записує кастомні та додані (append) системні промпти в span-и трасування OpenTelemetry у сесіях термінала та SDK; за замовчуванням вимкнено (за changelog; документація змінних оточення його ще не наводить) |
 
 ---
 
@@ -860,4 +865,7 @@ claude -p --output-format json "query"
 - https://code.claude.com/docs/en/env-vars#variables
 - https://code.claude.com/docs/en/scheduled-tasks
 - https://code.claude.com/docs/en/model-config#adjust-effort-level
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Сумісні моделі**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

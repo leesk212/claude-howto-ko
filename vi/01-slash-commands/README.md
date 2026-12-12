@@ -22,6 +22,7 @@ Lệnh tích hợp sẵn là các lối tắt cho các hành động phổ biế
 
 | Lệnh | Mục Đích |
 |---------|---------|
+| `/access` | Mở danh sách chỉ đọc gồm các chương trình xác minh mà tài khoản claude.ai của bạn tham gia, chẳng hạn như Cyber Verification Program. Cần gói đăng ký Claude |
 | `/add-dir <path>` | Thêm thư mục làm việc |
 | `/agents` | Không còn là lệnh hoạt động: trình hướng dẫn tương tác đã bị gỡ bỏ ở v2.1.198, và từ v2.1.281 `/agents` không còn xuất hiện trong menu `/` hay `/help` — gõ lệnh này chỉ giải thích trình hướng dẫn đã được chuyển đi đâu. Hãy yêu cầu Claude tạo hoặc quản lý subagent, hoặc chỉnh sửa trực tiếp các tệp trong `.claude/agents/` |
 | `/branch [name]` | Chuyển sang một bản sao của cuộc hội thoại tại thời điểm này, giữ nguyên bản gốc (quay lại bằng `/resume`) |
@@ -58,7 +59,7 @@ Lệnh tích hợp sẵn là các lối tắt cho các hành động phổ biế
 | `/mcp` | Quản lý MCP servers và OAuth |
 | `/memory` | Chỉnh sửa `CLAUDE.md`, bật/tắt auto-memory |
 | `/mobile` | Mã QR cho ứng dụng di động (bí danh: `/ios`, `/android`) |
-| `/model [model]` | Chọn mô hình với mũi tên trái/phải cho nỗ lực |
+| `/model [model]` | Chọn mô hình với mũi tên trái/phải cho nỗ lực. Từ v2.1.336, bộ chọn không liệt kê các mô hình đã ngừng hoạt động (retired), trừ mô hình đang dùng, và từ v2.1.339 nó liệt kê Haiku 5.5 trên Bedrock, Vertex và Foundry (cả hai đều lấy từ changelog; ở đó bí danh `haiku` vẫn phân giải thành Haiku 4.5, theo tài liệu cấu hình mô hình). Từ v2.1.345, trên Bedrock và Vertex, bộ chọn còn liệt kê các phiên bản cũ hơn phiên bản bạn ghim bằng một cài đặt như `ANTHROPIC_DEFAULT_OPUS_MODEL` (dùng `modelPicker` để đặt danh sách của riêng bạn), và trên Bedrock, Vertex và Foundry, nó không còn để bạn ở lại một mô hình mà tài khoản của bạn không dùng được, hay ẩn các phiên bản khác của mô hình bạn đang dùng (changelog). |
 | `/output-style [name]` | Liệt kê và chuyển đổi output style (được thêm lại ở v2.1.269 sau khi bị xóa ở v2.1.91). Không có tham số thì lệnh liệt kê các style và đánh dấu style hiện tại. Hoạt động trong phiên headless và Remote Control; lựa chọn được lưu vào `.claude/settings.local.json` |
 | `/passes` | Chia sẻ tuần miễn phí Claude Code |
 | `/permissions` | Xem/cập nhật quyền (bí danh: `/allowed-tools`) |
@@ -66,8 +67,8 @@ Lệnh tích hợp sẵn là các lối tắt cho các hành động phổ biế
 | `/plugin` | Quản lý plugins |
 | `/powerup` | Khám phá tính năng thông qua các bài học tương tác với demo hoạt hình |
 | `/privacy-settings` | Cài đặt quyền riêng tư (chỉ Pro/Max/Ultra) |
-| `/release-notes` | Xem changelog |
-| `/reload-plugins` | Tải lại các plugins hoạt động. Từ v2.1.221, hầu hết các lần cài đặt đều kích hoạt ngay, nên chỉ cần lệnh này khi bản tóm tắt cài đặt hiển thị `Run /reload-plugins to activate.` |
+| `/changelog` | Duyệt và tìm kiếm ghi chú phát hành (release notes) của từng phiên bản (v2.1.345+). Bí danh: `/release-notes`, tên cũ của lệnh này |
+| `/reload-plugins` | Tải lại các plugins hoạt động. Từ v2.1.221, hầu hết các lần cài đặt đều kích hoạt ngay, nên chỉ cần lệnh này khi bản tóm tắt cài đặt hiển thị `Run /reload-plugins to activate.` Với plugin được cài từ shell, [tài liệu cài đặt plugin](https://code.claude.com/docs/en/plugins/install#install-from-your-shell) ghi rằng hãy khởi động một phiên mới hoặc chạy `/reload-plugins` trong một phiên đang mở; changelog v2.1.339 ghi rằng các phiên đang mở giờ tự tải các plugin mới được cài. |
 | `/remote-control` | Điều khiển từ xa từ claude.ai (bí danh: `/rc`) |
 | `/remote-env` | Cấu hình môi trường từ xa mặc định |
 | `/rename [name]` | Đổi tên phiên |
@@ -82,7 +83,7 @@ Lệnh tích hợp sẵn là các lối tắt cho các hành động phổ biế
 | `/stickers` | Kiểm tra xem sticker Claude Code có sẵn không |
 | `/status` | Hiển thị phiên bản, mô hình, tài khoản |
 | `/statusline` | Cấu hình dòng trạng thái |
-| `/tasks` | Liệt kê/quản lý các tác vụ nền |
+| `/tasks` | Liệt kê/quản lý các tác vụ nền. Từ v2.1.329, lệnh này còn liệt kê các tác vụ theo lịch của phiên này, các lần đánh thức (wakeup) của `/loop`, mục tiêu (goal) và các fork của cuộc hội thoại này, và `x` dừng một mục sau khi hỏi xác nhận (lấy từ changelog; tài liệu tham chiếu lệnh chưa liệt kê các mục này) |
 | `/terminal-setup` | Cấu hình terminal keybindings |
 | `/theme` | Thay đổi chủ đề màu |
 | `/upgrade` | Mở trang nâng cấp cho tier cao hơn |
@@ -98,6 +99,7 @@ Những skills này được gửi kèm với Claude Code và được gọi nh�
 | `/claude-api` | Tải tài liệu tham khảo Claude API cho ngôn ngữ dự án |
 | `/debug [description]` | Bật ghi log debug |
 | `/loop [interval] [prompt]` | Chạy prompt lặp lại trên khoảng thời gian |
+| `/eval-builder [question]` | Kiểm thử `/code-review` trên các lỗi trong quá khứ của repository của bạn và tinh chỉnh `REVIEW.md` dựa trên kết quả, hoặc kiểm thử một bộ phân loại tùy chỉnh (custom classifier) của Claude Approvals. Yêu cầu đăng nhập bằng gói đăng ký Claude, Claude Code v2.1.346 trở lên, và việc lấy feature flag ([tài liệu eval-builder](https://code.claude.com/docs/en/eval-builder)) |
 | `/simplify [focus]` | Review các file đã thay đổi để kiểm tra chất lượng code |
 
 ### Lệnh Đã Lỗi Thời
@@ -124,6 +126,13 @@ Những skills này được gửi kèm với Claude Code và được gọi nh�
 - Bộ chọn `/model` hiện hiển thị nhãn dễ đọc cho con người (ví dụ: "Sonnet 4.6") thay vì ID mô hình thô
 - `/resume` hỗ trợ bí danh `/continue`
 - MCP prompts có sẵn dưới dạng các lệnh `/mcp__<server>__<prompt>` (xem [MCP Prompts dưới dạng Lệnh](#mcp-prompts-dưới-dạng-lệnh))
+- `/schedule`, các lời nhắc quyền và đề xuất cloud của `/loop` ghi "cloud scheduled task" thay vì "routine" hay "cloud schedule"; `/routines` vẫn hoạt động (v2.1.332)
+- `/model` có thêm ô tìm kiếm khi danh sách có hơn 25 mô hình, khớp theo tên và ID mô hình; nhấn ↓ để dùng `s` và các phím số (v2.1.334)
+- `/desktop` và `claude --desktop` hoạt động trên máy tính Windows Arm64 (v2.1.334) và trên desktop Linux (v2.1.335)
+- Tab hoàn thành đối số của `/model`, `/effort`, `/mcp`, `/advisor`, `/tui` và `/color`; trong các lệnh này và trong menu `/plugin` và `/config`, Enter chạy nội dung bạn đã gõ trừ khi bạn dùng phím mũi tên để chọn một hàng (v2.1.335)
+- `/mcp enable` và `/mcp disable` khi không có tên server sẽ mở màn hình MCP trong terminal; gõ `all` để thay đổi mọi server (v2.1.335)
+- `/plugin install` nhận một địa chỉ git trong phiên terminal — một `owner/repo` của GitHub, một URL clone `https://` không có tên người dùng, hoặc một địa chỉ `git@` — và cài đặt mà không có bước xác nhận, vì vậy hãy đọc mã nguồn của plugin trước (v2.1.337); gõ `/plugin install <plugin>@<marketplace>`, hoặc chọn plugin từ danh sách gợi ý của lệnh, sẽ cài đặt ở phạm vi user mà không có bước xác nhận (v2.1.339)
+- `/release-notes` giờ là `/changelog`, lệnh này hiển thị những điểm mới kể từ lần cập nhật gần nhất của bạn và có thể tìm kiếm được; tên cũ vẫn hoạt động (v2.1.345)
 
 ## Lệnh Tùy Chỉnh (Hiện Là Skills)
 
@@ -573,6 +582,13 @@ Nếu cả hai tồn tại với cùng tên, **skill sẽ được ưu tiên**. 
 - https://code.claude.com/docs/en/hooks#hook-lifecycle
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/feature-availability#ultra-plan
+- https://code.claude.com/docs/en/changelog#2-1-336
+- https://code.claude.com/docs/en/changelog#2-1-337
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/model-config#model-aliases
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
+- https://code.claude.com/docs/en/eval-builder
+- https://code.claude.com/docs/en/changelog#2-1-345
 **Các Mô Hình Tương Thích**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
 
 *Phần của series hướng dẫn [Claude How To](../)*

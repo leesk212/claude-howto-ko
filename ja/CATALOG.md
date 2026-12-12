@@ -24,9 +24,9 @@
 | **スキル** | バンドル 10 | 6 | 16 | [03-skills/](03-skills/) |
 | **プラグイン** | - | 3 | 3 | [07-plugins/](07-plugins/) |
 | **MCP サーバ** | - | 4 | 4 | [05-mcp/](05-mcp/) |
-| **フック** | 33 イベント | 9 | 42 | [06-hooks/](06-hooks/) |
+| **フック** | 35 イベント | 9 | 44 | [06-hooks/](06-hooks/) |
 | **メモリ** | 7 種類 | 3 | 10 | [02-memory/](02-memory/) |
-| **合計** | **116** | **42** | **158** | |
+| **合計** | **118** | **42** | **160** | |
 
 ---
 
@@ -71,12 +71,12 @@
 | `/sandbox` | サンドボックスモード切替 | 安全なコマンド実行 |
 | `/doctor` | 診断を実行 | 問題のトラブルシューティング |
 | `/reload-plugins` | インストール済みプラグインを再読込。v2.1.221 以降、ほとんどのインストールは即座に有効化されるため、インストール要約が `Run /reload-plugins to activate.` と示した場合にのみ必要 | プラグイン管理 |
-| `/release-notes` | リリースノートを表示 | 新機能の確認 |
+| `/changelog` | リリースノートを閲覧・検索（v2.1.345+。旧名の `/release-notes` はエイリアス） | 新機能の確認 |
 | `/remote-control` | リモートコントロールを有効化 | リモートアクセス |
 | `/permissions` | 権限を管理 | アクセス制御 |
 | `/rename` | 現在のセッションを改名 | セッション整理 |
 | `/resume` | 過去のセッションを再開 | 作業の継続 |
-| `/tui [default\|fullscreen]` | ターミナル UI のレンダラーを設定（`fullscreen` = ちらつきのない代替スクリーン）。引数なしの `/tui` は現在のレンダラーを表示 | フルスクリーン / tmux でのちらつきのない描画 |
+| `/tui [classic\|fullscreen]` | ターミナル UI のレンダラーを設定（`fullscreen` = ちらつきのない代替スクリーン、`classic`（v2.1.327+）または `default` = クラシックレンダラー）。引数なしの `/tui` は現在のレンダラーを表示 | フルスクリーン / tmux でのちらつきのない描画 |
 | `/tasks` | バックグラウンドタスクを表示 | 非同期処理の監視 |
 | `/copy` | 直前の応答をクリップボードにコピー | 出力の素早い共有 |
 | `/teleport` | セッションを別マシンに転送 | リモートでの作業継続 |
@@ -348,6 +348,7 @@ Claude Code のイベントでシェルコマンドを自動実行するイベ�
 | `InstructionsLoaded` | 指示読み込み完了 | CLAUDE.md またはルールファイルの読込時 | カスタム指示の処理 |
 | `UserPromptSubmit` | プロンプト処理前 | ユーザーがメッセージ送信時 | 入力検証 |
 | `UserPromptExpansion` | 入力したスラッシュコマンド（スキル、カスタムコマンド、MCP プロンプト）がプロンプトに展開される | `UserPromptSubmit` の後、展開後プロンプトが Claude に届く前 | `/command` の直接使用をブロック、スキルごとのコンテキスト追加、コマンドのログ記録 |
+| `PreSkillShellCommand` | スキルまたはコマンドの読み込み時に、注入されたシェルコマンドが実行される前（v2.1.332） | インラインのシェルコマンドを含むスキルまたはコマンドの読み込み時 | 注入されたコマンドのログ記録またはブロック |
 | `PreToolUse` | ツール実行前 | 任意のツールが走る前 | 検証、ログ |
 | `PermissionRequest` | 権限ダイアログ表示 | 機微な操作の前 | カスタム承認フロー |
 | `PermissionDenied` | ユーザーが権限要求を拒否 | 権限拒否後 | ログ、分析、ポリシー適用 |
@@ -360,6 +361,7 @@ Claude Code のイベントでシェルコマンドを自動実行するイベ�
 | `SubagentStop` | サブエージェント終了 | サブエージェントタスク完了時 | アクション連鎖 |
 | `Stop` | Claude が応答完了 | 応答完了時 | 後処理、レポート |
 | `StopFailure` | API エラーでターン終了 | API エラー発生時 | エラー復旧、ログ |
+| `Interrupt` | `Esc` などの割り込みでメインの会話のターンが終了（v2.1.335） | 人、別のセッション、またはシステムがターンを停止したとき | 中断されたターンの後のログ記録またはクリーンアップ |
 | `TeammateIdle` | チームメンバーエージェントがアイドル | エージェントチーム協調時 | 作業の分配 |
 | `TaskCompleted` | タスク完了マーク（todo ツールが有効なときのみ発火 — Claude 3.x、Opus 4〜4.7、Sonnet 4〜4.6、Haiku 4.5 でのみデフォルト有効。`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` で復活） | タスク完了時 | タスク後処理 |
 | `TaskCreated` | TaskCreate でタスク作成（todo ツールが有効なときのみ発火 — Claude 3.x、Opus 4〜4.7、Sonnet 4〜4.6、Haiku 4.5 でのみデフォルト有効。`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` で復活） | 新タスク作成時 | タスク追跡、ログ |
@@ -461,7 +463,7 @@ cp 02-memory/personal-CLAUDE.md ~/.claude/CLAUDE.md
 | **/focus** | 注意散漫を防ぐ出力表示のためのフォーカスビュー切替（v2.1.110） | `/focus` で長時間タスク中の視覚的ノイズを低減 |
 | **/proactive** | `/loop` のエイリアス — 同じ反復タスク動作（v2.1.105） | `/proactive` を `/loop` と互換に利用 |
 | **/recap** | 既存セッションに戻ったときに要約を表示（v2.1.108） | 離席後に `/recap` を実行して文脈を取り戻す |
-| **/tui** | ターミナル UI のレンダラーを設定：`/tui fullscreen` でちらつきのない描画、`/tui default` で元に戻す。引数なしなら現在のレンダラーを表示（v2.1.110） | フルスクリーンターミナルや tmux で `/tui fullscreen` を使う |
+| **/tui** | ターミナル UI のレンダラーを設定：`/tui fullscreen` でちらつきのない描画、`/tui classic`（v2.1.327+）または `/tui default` で元に戻す。引数なしなら現在のレンダラーを表示（v2.1.110） | フルスクリーンターミナルや tmux で `/tui fullscreen` を使う |
 | **/undo** | `/rewind` のエイリアス（v2.1.108） | `/undo`、`/checkpoint`、`/rewind` のどれでも同じように使える |
 | **Monitor ツール** | バックグラウンドコマンドの stdout を監視し、ポーリングではなくイベントで反応（v2.1.98+） | [高度な機能](09-advanced-features/) 経由で Monitor ツールを利用 |
 | **/team-onboarding** | プロジェクトの Claude Code 設定からオンボーディングガイドを自動生成（v2.1.101） | プロジェクトで `/team-onboarding` を実行 |
@@ -565,4 +567,5 @@ chmod +x ~/.claude/hooks/*.sh
 - https://code.claude.com/docs/en/plugins/cli-reference
 - https://code.claude.com/docs/en/ultrareview#pricing-and-free-runs
 - https://code.claude.com/docs/en/feature-availability#ultra-plan
+- https://code.claude.com/docs/en/changelog#2-1-345
 **互換モデル**：Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.8、Claude Haiku 5.5、Claude Haiku 4.5

@@ -43,7 +43,7 @@ graph TD
 | `claude remote-control` | 启动 Remote Control 服务器（服务器模式，没有本地交互式会话；可服务多个会话，`--capacity` 默认 32） | `claude remote-control --name "My Project"` |
 | `claude --remote-control [name]` | 启动启用了 Remote Control 的交互式会话（别名 `--rc`） | `claude --rc` |
 | `claude plugin` | 管理插件（安装、启用、禁用） | `claude plugin install my-plugin` |
-| `claude auth login` | 登录（支持 `--email`、`--sso`） | `claude auth login --email user@example.com` |
+| `claude auth login` | 登录（支持 `--email`、`--sso`）。如果 Owner 已为在 Enterprise Admin Console 中管理的组织开启从 Claude Code 登录，运行此命令并在浏览器中选择该组织；随后 Claude Code 会应用该组织的设置并使用其云提供商或网关，终端会显示 `Signed in to the organization`（v2.1.330） | `claude auth login --email user@example.com` |
 | `claude auth logout` | 注销当前账号 | `claude auth logout` |
 | `claude auth status` | 检查登录状态（已登录返回 0，否则返回 1） | `claude auth status` |
 
@@ -120,7 +120,7 @@ claude -p "列出待办事项" | grep "URGENT"
 # 复杂任务使用 Opus 5.5
 claude --model opus "设计一个缓存策略"
 
-# 快速任务使用 Haiku（自 v2.1.293 起在 Anthropic API 上为 Haiku 5.5；在 Bedrock、Vertex 和 Foundry 上为 Haiku 4.5）
+# 快速任务使用 Haiku（自 v2.1.293 起在 Anthropic API 上为 Haiku 5.5；在 Bedrock、Vertex、Foundry、Claude Platform on AWS 和 Claude Models on Google Cloud 上为 Haiku 4.5）
 claude --model haiku -p "格式化这个 JSON"
 
 # 使用完整模型名
@@ -168,13 +168,15 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 
 | 参数 | 说明 | 示例 |
 |------|-------------|---------|
-| `--tools` | 限制可用的内置工具 | `claude -p --tools "Bash,Edit,Read" "query"` |
-| `--allowedTools` | 无需提示即可执行的工具 | `"Bash(git log:*)" "Read"` |
+| `--tools` | 限制可用的内置工具 | `claude -p "query" --tools "Bash,Edit,Read"` |
+| `--allowedTools` | 无需提示即可执行的工具 | `"Bash(git log:*)"` |
 | `--disallowedTools` | 从上下文中移除的工具 | `"Bash(rm:*)" "Edit"` |
 | `--dangerously-skip-permissions` | 跳过所有权限提示 | `claude --dangerously-skip-permissions` |
 | `--permission-mode` | 以指定权限模式启动 | `claude --permission-mode auto` |
 | `--permission-prompt-tool` | 用于权限处理的 MCP tool | `claude -p --mcp-config ./mcp.json --permission-prompt-tool mcp__permissions__approve "query"` |
 | `--enable-auto-mode` | 解锁 auto permission mode | `claude --enable-auto-mode` |
+
+> **一个值承载一个列表**：向 `--allowedTools` 或 `--tools` 传入多个工具名时，请把它们写成一个逗号分隔的值，正如 [headless 文档](https://code.claude.com/docs/en/headless#auto-approve-tools)中 `--allowedTools "Read,Edit,Bash"` 的示例（changelog 2.1.333：某些以多个值传入的列表会导致启动中止；请把列表放进一个值中。[CLI 参考](https://code.claude.com/docs/en/cli-reference#cli-flags)自己的 `--allowedTools` 示例仍然传入多个值。）请把提示词放在这些标志之前，与 headless 文档的做法一致；写在列表选项之后的提示词可能会被丢弃（已在 2.1.326 修复）。
 
 ### 权限示例
 
@@ -183,10 +185,10 @@ claude -p --system-prompt-file ./prompts/code-reviewer.txt "review main.py"
 claude --permission-mode plan "审查这个代码库"
 
 # 只允许安全工具
-claude --tools "Read,Grep,Glob" -p "找出所有 TODO 注释"
+claude -p "找出所有 TODO 注释" --tools "Read,Grep,Glob"
 
-# 允许特定 git 命令无需提示
-claude --allowedTools "Bash(git status:*)" "Bash(git log:*)"
+# 允许某个特定 git 命令无需提示（要允许多条限定范围的规则，请把它们列在设置的 permissions.allow 中）
+claude --allowedTools "Bash(git log:*)"
 
 # 阻止危险操作
 claude --disallowedTools "Bash(rm -rf:*)" "Bash(git push --force:*)"
@@ -225,7 +227,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 | 参数 | 说明 | 示例 |
 |------|-------------|---------|
 | `--working-directory` | 设置工作目录 | `claude --working-directory /path/to/project` |
-| `--add-dir` | 追加额外工作目录 | `claude --add-dir /path/to/other/project` |
+| `--add-dir` | 追加额外工作目录。自 v2.1.326 起，在本地终端会话中，它（以及 `/add-dir`）会为你尚未信任的文件夹显示信任提示，而 `claude --bg` 会拒绝这样的文件夹（来自 changelog） | `claude --add-dir /path/to/other/project` |
 
 ### 多目录示例
 
@@ -263,6 +265,7 @@ claude --mcp-config ./configs/strict-mcp.json --mcp github
 | `--new-session` | 强制开启新会话 | `claude --new-session` |
 | `--resume-last` | 恢复最近一次会话 | `claude --resume-last` |
 | `--fork-session` | 从当前会话分叉 | `claude --fork-session` |
+| `--allow-account-switch` | 如果带 `--resume` 或 `--continue` 的 `claude -p` 因 `This session was started with` 消息而停止，则在你当前的 claude.ai 账号上继续该会话（v2.1.341+）。这种针对其他账号或 API key 的会话的停止正在逐步推出；`CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` 同样能让运行继续，并且自 v2.1.339 起会关闭交互式的 "This session belongs to another account" 对话框（来自 changelog） | `claude -p --continue --allow-account-switch "query"` |
 
 ### 会话示例
 
@@ -484,7 +487,7 @@ claude --permission-mode plan -p "audit this repository"
 claude --disallowedTools "Bash(rm -rf:*)" "Bash(git push --force:*)"
 
 # 限制自动化
-claude --tools "Read,Grep,Glob" -p "inspect the codebase"
+claude -p "inspect the codebase" --tools "Read,Grep,Glob"
 ```
 
 ### 7. JSON API 集成
@@ -654,3 +657,5 @@ claude --working-directory ./backend --mcp-config ./mcp.json
 - https://code.claude.com/docs/en/model-config
 - https://code.claude.com/docs/en/remote-control
 - https://code.claude.com/docs/en/cli-reference#cli-flags
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341

@@ -58,7 +58,7 @@ sequenceDiagram
     Tools-->>Claude: پلاگین نصب شد ✅
 ```
 
-> **بدون نیاز به مارکت‌پلیس (v2.1.157+)**: پلاگین‌هایی که در پوشه‌های `.claude/skills` قرار می‌گیرند اکنون بدون مارکت‌پلیس به‌طور خودکار بارگذاری می‌شوند. یک پلاگین جدید را با `claude plugin init <name>` بسازید؛ این فرمان آن را در `~/.claude/skills/<name>/` (سراسری برای کاربر) ایجاد می‌کند و در نشست بعدی به‌صورت `<name>@skills-dir` به‌طور خودکار بارگذاری می‌شود. تنظیمات مدیریت‌شده می‌تواند پلاگین‌های پوشه مهارت‌ها را مسدود کند: `strictPluginOnlyCustomization` آن‌ها را حتی وقتی یک فهرست مجاز مدخلی با `{ "source": "skills-dir" }` دارد متوقف می‌کند، و یک فهرست مجاز مارکت‌پلیس بدون آن مدخل هم متوقفشان می‌کند. پوشه‌ای که مسدود شده در `/plugin` یا `claude plugin list` هیچ پلاگینی و هیچ خطایی نشان نمی‌دهد.
+> **بدون نیاز به مارکت‌پلیس (v2.1.157+)**: پلاگین‌هایی که در پوشه‌های `.claude/skills` قرار می‌گیرند اکنون بدون مارکت‌پلیس به‌طور خودکار بارگذاری می‌شوند. یک پلاگین جدید را با `claude plugin init <name>` بسازید؛ این فرمان آن را در `~/.claude/skills/<name>/` (سراسری برای کاربر) ایجاد می‌کند و در نشست بعدی به‌صورت `<name>@skills-dir` به‌طور خودکار بارگذاری می‌شود. تنظیمات مدیریت‌شده می‌تواند پلاگین‌های پوشه مهارت‌ها را مسدود کند: `strictPluginOnlyCustomization` آن‌ها را حتی وقتی یک فهرست مجاز مدخلی با `{ "source": "skills-dir" }` دارد متوقف می‌کند، و یک فهرست مجاز مارکت‌پلیس بدون آن مدخل هم متوقفشان می‌کند. پوشه‌ای که مسدود شده در `/plugin` یا `claude plugin list` هیچ پلاگینی و هیچ خطایی نشان نمی‌دهد. از v2.1.335، نشست‌های ابری هم پلاگین‌ها و مادهای موجود در `.claude/skills` یک مخزن را بارگذاری می‌کنند؛ هوکی که با `../` از پوشهٔ پلاگین خودش بیرون می‌رود آنجا شکست می‌خورد و می‌تواند جلوی فرمان‌های شل را بگیرد (برگرفته از changelog).
 
 ## انواع و توزیع پلاگین
 
@@ -96,6 +96,7 @@ sequenceDiagram
 | `lspServers` | string \| array \| object | سرورهای LSP برای هوشمندی کد — رفتن به تعریف، یافتن ارجاع‌ها، تشخیص‌ها. معمولاً `"./.lsp.json"`. به [پیکربندی سرور LSP](#پیکربندی-سرور-lsp) مراجعه کنید |
 | `channels` | array | اعلان‌های کانال برای تزریق پیام (به سبک Telegram، Slack، Discord) |
 | `dependencies` | array | پلاگین‌های دیگری که این پلاگین به آن‌ها نیاز دارد، به‌صورت اختیاری با محدودیت نسخه semver |
+| `optionalDependencies` | array | پلاگین‌هایی که همراه پلاگینِ فهرست‌کنندهٔ آن‌ها نصب می‌شوند و می‌توان آن‌ها را جداگانه غیرفعال یا حذف کرد (v2.1.331؛ برگرفته از changelog، مرجع مانیفست هنوز آن را فهرست نکرده است) |
 | `engines` | object | `engines["claude-code"]` بازه نسخه‌های Claude Code را که پلاگین پشتیبانی می‌کند تعیین می‌کند. Claude Code پلاگینی را که بیرون از این بازه باشد نصب، به‌روزرسانی یا بارگذاری نمی‌کند، و نصب و به‌روزرسانی جدیدترین نسخه پلاگین را که در این بازه بگنجد انتخاب می‌کنند (v2.1.323؛ برگرفته از changelog، مرجع مانیفست هنوز آن را فهرست نکرده است) |
 | `keywords` | array | برچسب‌های کشف که هنگام مرور و جستجوی مارکت‌پلیس‌ها استفاده می‌شوند |
 | `metadata` | object | شیء آزاد برای داده‌های خودتان، مانند فیلدهای حق اشتراک یا کاتالوگ |
@@ -374,7 +375,7 @@ $ my-tool --help
 
 برای ساخت یک ماد، آنچه می‌خواهید را در یک نشست Claude Code توصیف کنید: Claude از مهارت درون‌ساخت `plugin-authoring` کار می‌کند (یا خودتان `/plugin-authoring` را اجرا کنید)، ماد را می‌نویسد و آن را در پایان نوبت بارگذاری می‌کند — در حالت‌های `auto` و `bypassPermissions` بدون پرسیدن (v2.1.321+، حتی زیر `allowUnsandboxedCommands: false` یا `allowManagedDomainsOnly` در تنظیمات مدیریت‌شده)، و در غیر این صورت پس از آنکه بارگذاری مجدد داغ را برای نشست تأیید کردید — و سپس آن را در پایان هر نوبتی که آن را تغییر دهد دوباره بارگذاری می‌کند. جایی که کسی نتواند آن را تأیید کند بارگذاری نمی‌شود: حالت `dontAsk`، یا یک اجرای `claude -p` بیرون از `auto` و `bypassPermissions`؛ `claude plugin validate` یک ماد را بدون اجرای آن بررسی می‌کند. مدیران از طریق تنظیمات مدیریت‌شده تصمیم می‌گیرند که آیا مادها اجرا شوند و کدام‌ها — برای نمونه، `allowManagedModsOnly` اجازه می‌دهد فقط مادهای سازمان شما و مادهای درون‌ساخت Claude Code هوک‌هایشان را اجرا کنند. با تنظیمات مدیریت‌شده، یا یک `/login` در طرح Team یا Enterprise به‌عنوان اعتبارنامهٔ نشست، یک نگهبان درون‌ساخت مانع می‌شود که ماد یک کاربر فراخوانی‌ای را تأیید کند که قاعدهٔ `deny` یا `ask` یا هر هوک `PreToolUse` جلویش را می‌گیرد؛ بدون هیچ‌کدام، یک ماد می‌تواند چنین فراخوانی‌ای را تأیید کند.
 
-> **نکته**: نسخه‌های v2.1.299–2.1.300 ویژگی‌های `Text` شامل `size`، `weight`، `mono`، `tabular`، `dir` (راست‌به‌چپ) را اضافه می‌کنند — `bold` به نفع `weight` منسوخ شده است — گام‌های فاصله‌گذاری `Box` از `xs` تا `xl`، `virtualText` پرامپت، `$.ui.view({ agentId })` و هوک `prompt.change`؛ نسخه v2.1.301 ویژگی `rows` را برای `Input` جهت یک فیلد چندخطی اضافه می‌کند (Enter ارسال می‌کند، Shift+Enter یک خط اضافه می‌کند). v2.1.304 ویژگی `e.isReadOnly` را روی `tool.check` (به‌همراه یک matcher `isReadOnly: true`)، هوک‌های `settings.read` را که هر لایهٔ تنظیمات (`e.layers`) را در خواندن‌های خود Claude Code می‌بینند — تا یک ماد مدیریت‌شده بتواند یک تنظیم سازمان را محدود کند — و آرگومان `key` را برای `$.settings.read()` اضافه می‌کند؛ v2.1.305 یک پنل docked را در ۴۵٪ عرض ترمینال نگه می‌دارد و `Image` را در iTerm2 3.5+ رسم می‌کند (رندر تمام‌صفحه)؛ v2.1.310 `Image` را داخل tmux 3.3+ با `allow-passthrough` و `focus-events` روشن رسم می‌کند.
+> **نکته**: نسخه‌های v2.1.299–2.1.300 ویژگی‌های `Text` شامل `size`، `weight`، `mono`، `tabular`، `dir` (راست‌به‌چپ) را اضافه می‌کنند — `bold` به نفع `weight` منسوخ شده است — گام‌های فاصله‌گذاری `Box` از `xs` تا `xl`، `virtualText` پرامپت، `$.ui.view({ agentId })` و هوک `prompt.change`؛ نسخه v2.1.301 ویژگی `rows` را برای `Input` جهت یک فیلد چندخطی اضافه می‌کند (Enter ارسال می‌کند، Shift+Enter یک خط اضافه می‌کند). v2.1.304 ویژگی `e.isReadOnly` را روی `tool.check` (به‌همراه یک matcher `isReadOnly: true`)، هوک‌های `settings.read` را که هر لایهٔ تنظیمات (`e.layers`) را در خواندن‌های خود Claude Code می‌بینند — تا یک ماد مدیریت‌شده بتواند یک تنظیم سازمان را محدود کند — و آرگومان `key` را برای `$.settings.read()` اضافه می‌کند؛ v2.1.305 یک پنل docked را در ۴۵٪ عرض ترمینال نگه می‌دارد و `Image` را در iTerm2 3.5+ رسم می‌کند (رندر تمام‌صفحه)؛ v2.1.310 `Image` را داخل tmux 3.3+ با `allow-passthrough` و `focus-events` روشن رسم می‌کند. v2.1.335 به یک ماد اجازه می‌دهد `on()` را درون هوک `session.start` خود فراخوانی کند تا بر اساس یک fetch یا فراخوانی MCP هوک ثبت کند، و `source` و `via` را به رویداد `session.stop` اضافه می‌کند که می‌گویند چه کسی Stop را فرستاد و چگونه رسید (برگرفته از changelog).
 
 > **نکته**: به [مرور کلی مادها](https://code.claude.com/docs/en/plugins/mods/overview)، [ساخت یک ماد](https://code.claude.com/docs/en/plugins/mods/create) و [مرجع مادها](https://code.claude.com/docs/en/plugins/mods/reference) رسمی مراجعه کنید.
 
@@ -955,7 +956,7 @@ claude plugin eval --help     # فهرست کامل گزینه‌ها
 
 ### خروجی ماشین‌خوان با `--json` (v2.1.268+)
 
-`--json` روی `install`، `uninstall`، `update`، `enable` و `disable` پذیرفته می‌شود، که مدیریت پلاگین را در CI قابل اسکریپت‌نویسی می‌کند. هر سطر `claude plugin list --json` همچنین `errorDetails` و `noteDetails` را حمل می‌کند، تا یک پلاگین خراب بدون فرمان دوم خودش را توضیح دهد. از v2.1.323، نتیجه `claude plugin install --json` همچنین `unsetOptionCount` را حمل می‌کند: تعداد گزینه‌های `userConfig` که هنوز تنظیم نشده‌اند (برگرفته از changelog؛ بخش JSON result format در مرجع CLI هنوز آن را فهرست نکرده است).
+`--json` روی `install`، `uninstall`، `update`، `enable` و `disable` پذیرفته می‌شود، که مدیریت پلاگین را در CI قابل اسکریپت‌نویسی می‌کند. هر سطر `claude plugin list --json` همچنین `errorDetails` و `noteDetails` را حمل می‌کند، تا یک پلاگین خراب بدون فرمان دوم خودش را توضیح دهد. از v2.1.323، نتیجه `claude plugin install --json` همچنین `unsetOptionCount` را حمل می‌کند: تعداد گزینه‌های `userConfig` که هنوز تنظیم نشده‌اند (برگرفته از changelog؛ بخش JSON result format در مرجع CLI هنوز آن را فهرست نکرده است). برای پلاگینی که ورودی مارکت‌پلیس آن از منبع `command` استفاده می‌کند، از v2.1.330 نتیجه همچنین `commandPrinted` (`true` وقتی نصب موفق بوده و فرمان در stderr نوشته است) و `commandFailed` (`true` وقتی فرمان با خطا خارج شده، با یک سیگنال خاتمه یافته یا دچار timeout شده است) را حمل می‌کند. از v2.1.335، یک سطر `claude plugin list --json` برای پلاگین همگام‌شده‌ای که سازمان شما آن را الزامی کرده است، همچنین `requiredByOrganization: true` را حمل می‌کند.
 
 ```bash
 claude plugin install my-plugin@my-marketplace --json
@@ -979,6 +980,18 @@ claude plugin install my-plugin@my-marketplace --accept-command <sha256>
 claude plugin install deploy-helper --marketplace your-org/plugins   # همین کار، از پوسته شما (v2.1.292+)
 ```
 
+### نصب مستقیم از یک نشانی git (v2.1.337+)
+
+در یک نشست ترمینال، `/plugin install` یک نشانی مخزن را نیز می‌پذیرد: یک `owner/repo` در GitHub، یک URL کلون `https://` بدون نام کاربری، یا یک نشانی `git@`. Claude Code بدون مرحله تأیید نصب می‌کند، پس ابتدا مخزن را کلون کنید و کد منبع پلاگین را بخوانید.
+
+```text
+/plugin install your-org/deploy-helper
+```
+
+وقتی مخزن یک پلاگین دارد، Claude Code آن را در دامنه کاربر نصب می‌کند و `/reload-plugins` را اجرا می‌کند. با چند پلاگین، نام‌های آن‌ها را می‌بینید؛ یکی را با `/plugin install <plugin>@<marketplace>` نصب کنید.
+
+از v2.1.339، تایپ `/plugin install <plugin>@<marketplace>`، یا انتخاب پلاگین از فهرست پیشنهادهای دستور، نیز بدون مرحله تأیید در دامنه کاربر نصب می‌کند.
+
 ## روش‌های نصب
 
 ### از مارکت‌پلیس
@@ -998,6 +1011,8 @@ claude plugin install plugin-name@marketplace-name
 
 پیش از v2.1.221، هیچ نصبی در نشست جاری اثر نمی‌گذاشت تا زمانی که
 `/reload-plugins` را اجرا کنید یا دوباره راه‌اندازی کنید، بنابراین راهنماهای قدیمی‌تر آن گام را بی‌قید و شرط توصیف می‌کنند.
+
+برای پلاگینی که از شل خود نصب کرده‌اید، [مستندات نصب پلاگین](https://code.claude.com/docs/en/plugins/install#install-from-your-shell) می‌گویند یک نشست جدید شروع کنید یا در نشستی که از قبل باز است `/reload-plugins` را اجرا کنید؛ changelog v2.1.339 می‌گوید نشست‌های باز اکنون پلاگین‌های تازه‌نصب‌شده را خودشان بارگذاری می‌کنند، به‌جای اینکه `/reload-plugins` را بخواهند یا منتظر آن بمانند.
 
 ### فعال / غیرفعال کردن (با تشخیص خودکار دامنه)
 ```bash
@@ -1143,7 +1158,7 @@ claude --plugin-url https://example.com/releases/my-plugin-0.3.0.zip
 |---------|-------------|
 | `enabledPlugins` | فهرست مجاز پلاگین‌هایی که به‌طور پیش‌فرض فعال هستند |
 | `enabledPlugins` (تنظیم روی `false`) | مسدود کردن یک پلاگین: `"enabledPlugins": { "<plugin>@<marketplace>": false }` در تنظیمات مدیریت‌شده آن را در همه دامنه‌ها از نصب مسدود می‌کند و از مارکت‌پلیس پنهان می‌کند |
-| `extraKnownMarketplaces` | افزودن منابع مارکت‌پلیس بیشتر فراتر از پیش‌فرض‌ها |
+| `extraKnownMarketplaces` | افزودن منابع مارکت‌پلیس بیشتر فراتر از پیش‌فرض‌ها. v2.1.331 اعلام کرد که نسخه‌ای در آینده، در ۳۰ نوامبر ۲۰۲۶ یا پس از آن، مارکت‌پلیس‌های `extraKnownMarketplaces` مدیریت‌شده را به‌طور پیش‌فرض خودکار به‌روزرسانی می‌کند؛ برای انصراف، روی مدخل `"autoUpdate": false` بگذارید (برگرفته از changelog). |
 | `strictKnownMarketplaces` | محدود کردن اینکه کاربران مجاز به افزودن کدام مارکت‌پلیس‌ها هستند (فقط مدیریت‌شده؛ از v2.1.117 در هر رویداد چرخه عمر پلاگین اجرا می‌شود) |
 | `blockedMarketplaces` | فهرست مسدود مارکت‌پلیس‌ها؛ از v2.1.117 در هر رویداد چرخه عمر پلاگین اجرا می‌شود؛ از فیلدهای regex `hostPattern` / `pathPattern` از v2.1.119 پشتیبانی می‌کند |
 | `allowedChannelPlugins` | فهرست مجاز پلاگین‌های [کانال](https://code.claude.com/docs/en/channels) که می‌توانند پیام‌ها را به نشست‌ها تزریق کنند (ورودی‌ها یک `marketplace` و یک `plugin` را نام می‌برند) |
@@ -1416,8 +1431,8 @@ claude plugin update plugin-name
 
 ---
 
-**آخرین به‌روزرسانی**: ۱۴ نوامبر ۲۰۲۶
-**نسخه Claude Code**: 2.1.325
+**آخرین به‌روزرسانی**: ۱۲ دسامبر ۲۰۲۶
+**نسخه Claude Code**: 2.1.341
 **منابع**:
 - https://code.claude.com/docs/en/plugins
 - https://code.claude.com/docs/en/plugins-reference
@@ -1490,4 +1505,6 @@ claude plugin update plugin-name
 - https://code.claude.com/docs/en/plugins/loading#find-plugins-on-disk
 - https://code.claude.com/docs/en/changelog#2-1-325
 - https://code.claude.com/docs/en/plugins/mods/admin#install-your-organizations-mods
+- https://code.claude.com/docs/en/plugins/cli-reference#plugin-json-result
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
 **مدل‌های سازگار**: Claude Fable 5.2، Claude Fable 5.1، Claude Fable 5، Claude Opus 5.5، Claude Opus 5، Claude Sonnet 5.5، Claude Sonnet 5، Claude Sonnet 4.6، Claude Opus 4.8، Claude Haiku 5.5، Claude Haiku 4.5

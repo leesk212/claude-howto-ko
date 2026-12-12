@@ -158,7 +158,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 |------|------|
 | **対話型 OAuth** | `/mcp` を使ってブラウザベースの OAuth フローをトリガー |
 | **事前設定済み OAuth クライアント** | Notion、Stripe など一般的なサービス向けの組み込み OAuth クライアント（v2.1.30 以降） |
-| **事前設定済み認証情報** | 自動セットアップ用の `--client-id`、`--client-secret`、`--callback-port` フラグ |
+| **事前設定済み認証情報** | 自動セットアップ用の `--client-id`、`--client-secret`、`--callback-port` フラグ。`--callback-port` を指定しない場合、Claude Code は OAuth コールバック用に空いているポートをランダムに選ぶ。サーバーが事前登録済みの `http://localhost:PORT/callback` リダイレクト URI を必要とする場合は指定する。v2.1.341 で MCP サインインがローカルポートを選ぶ方法が変わったため、プロバイダーが 1 つのポートしか受け付けない場合も指定する（changelog） |
 | **トークンの保存** | トークンはシステムキーチェーンに安全に保存される |
 | **ステップアップ認証** | 特権操作に対するステップアップ認証をサポート |
 | **ディスカバリのキャッシュ** | OAuth ディスカバリメタデータがキャッシュされ、再接続が高速化される |
@@ -189,6 +189,12 @@ URL は `https://` を使用しなければならない。このオプション�
 Claude.ai アカウントで設定された MCP サーバーは、Claude Code でも自動的に利用可能になる。つまり、Claude.ai の Web インターフェース経由でセットアップした MCP 接続は、追加設定なしでアクセスできる。
 
 Claude.ai MCP コネクタは `--print` モード（v2.1.83 以降）でも利用可能で、非対話・スクリプト実行を可能にする。
+
+ターミナルからリモート MCP サーバーをコネクタとして claude.ai アカウントに追加するには、任意の名前とサーバーの `https://` アドレスを指定して `claude mcp add --web` を実行する。有料プランでの claude.ai ログインとフィーチャーフラグの取得が必要なため、サードパーティプロバイダーでは利用できない。コネクタは claude.ai アカウント上に作られるので Claude Code の設定は変わらない。完了するために Claude Code は通常ブラウザで claude.ai を開き、SSH 経由の場合は Claude Code が表示するリンクにアクセスする。代わりにサーバーを Claude Code の設定に追加するには、`claude mcp add --transport http` を使う。
+
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
 
 > **起動時の注意（v2.1.117 以降）：** ローカルと claude.ai の MCP サーバーの両方が設定されている場合、並行接続がデフォルトとなる（以前は逐次接続）。複数サーバー使用時の起動レイテンシが削減される。
 
@@ -767,6 +773,8 @@ claude mcp add --transport stdio claude-agent -- claude mcp serve
 
 > **注意：** `allowedMcpServers` と `deniedMcpServers` の両方が同じサーバーにマッチする場合、deny ルールが優先される。
 
+> **注意：** `deniedMcpServers` では、`serverName` エントリで claude.ai コネクタを表示名によってブロックできる（例：`{ "serverName": "claude.ai Slack" }`）。名前はラベルにすぎずセキュリティ制御ではないため、名前の変更や衝突があっても拒否を維持したい場合は `serverUrl` エントリを優先すること。v2.1.330 以降、名前エントリは指定したコネクタだけを非表示にし、同じ URL の他のコネクタは非表示にしない（changelog）。
+
 ## プラグイン提供の MCP サーバー
 
 プラグインは独自の MCP サーバーをバンドルでき、プラグインのインストール時に自動的に利用可能になる。プラグイン提供の MCP サーバーは 2 つの方法で定義できる。
@@ -817,7 +825,7 @@ Claude Code はコンテキストオーバーフローを防ぐため、MCP ツ�
 |------|----------|------|
 | **警告** | 10,000 トークン | 出力が大きいことを示す警告を表示 |
 | **デフォルト最大値** | 25,000 トークン | この上限を超えた出力はファイルに保存され、会話にはそのファイルパスが入る |
-| **ディスク永続化** | 50,000 文字 | 50K 文字を超えるツール結果はディスクに永続化される |
+| **ディスク永続化** | 50,000 文字 | 50K 文字を超えるツール結果はディスクに永続化される。v2.1.346 以降は、バックグラウンドの MCP ツールの結果も対象になる（changelog）。サーバーは `_meta["anthropic/maxResultSizeChars"]` で、1 つのツールのこのしきい値を最大 500,000 文字まで引き上げられる（[ドキュメント](https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool)） |
 
 最大出力上限は `MAX_MCP_OUTPUT_TOKENS` 環境変数で設定可能。
 
@@ -1226,4 +1234,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/changelog#2-1-304
 - https://code.claude.com/docs/en/changelog#2-1-305
 - https://code.claude.com/docs/en/mcp#tool-search-through-an-llm-gateway
+- https://code.claude.com/docs/en/mcp#use-a-fixed-oauth-callback-port
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool
+- https://code.claude.com/docs/en/changelog#2-1-346
 **対応モデル：** Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.8、Claude Haiku 5.5、Claude Haiku 4.5

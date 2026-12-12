@@ -26,6 +26,7 @@
 
 | コマンド | 用途 |
 |---------|------|
+| `/access` | claude.ai アカウントが参加している検証プログラム（Cyber Verification Program など）の読み取り専用リストを開く。Claude サブスクリプションが必要 |
 | `/add-dir <path>` | 作業ディレクトリを追加 |
 | `/agents` | 現在は動作するコマンドではない。対話型ウィザードは v2.1.198 で削除され、v2.1.281 以降 `/agents` は `/` メニューにも `/help` にも表示されない — 入力してもウィザードの移動先が説明されるだけ。サブエージェントの作成や管理は Claude に依頼するか、`.claude/agents/` のファイルを直接編集する |
 | `/branch [name]` | 会話を分岐させて新しいセッションにする（エイリアス: `/fork`）。注: `/fork` は v2.1.77 で `/branch` に改名 |
@@ -62,7 +63,7 @@
 | `/mcp` | MCP サーバーと OAuth を管理 |
 | `/memory` | `CLAUDE.md` を編集、自動メモリを切り替え |
 | `/mobile` | モバイルアプリの QR コード（エイリアス: `/ios`、`/android`） |
-| `/model [model]` | モデル選択。左右キーで思考量を変更 |
+| `/model [model]` | モデル選択。左右キーで思考量を変更。v2.1.336 以降は使用中のものを除いて提供終了したモデルを表示せず、v2.1.339 以降は Bedrock、Vertex、Foundry で Haiku 5.5 を表示する（いずれも changelog による情報。モデル設定のドキュメントによれば、これらでは `haiku` エイリアスは引き続き Haiku 4.5 に解決される）。v2.1.345 以降は、Bedrock と Vertex では `ANTHROPIC_DEFAULT_OPUS_MODEL` などの設定で固定したバージョンより古いバージョンも表示し（独自のリストを設定するには `modelPicker` を使う）、Bedrock、Vertex、Foundry では、アカウントで利用できないモデルを選んだままにしたり、使用中のモデルの他のバージョンを隠したりしなくなった（changelog） |
 | `/output-style [name]` | 出力スタイルの一覧表示と切り替え（v2.1.91 で削除された後、v2.1.269 で再追加）。引数なしで実行するとスタイルを一覧表示し、現在のものを示す。headless と Remote Control のセッションでも動作し、選択内容は `.claude/settings.local.json` に保存される |
 | `/passes` | Claude Code 無料 1 週間を共有 |
 | `/permissions` | 権限を表示／更新（エイリアス: `/allowed-tools`） |
@@ -71,9 +72,9 @@
 | `/proactive` | `/loop` のエイリアス（v2.1.105 で追加） |
 | `/powerup` | アニメーション付きデモのインタラクティブレッスンで機能を発見 |
 | `/privacy-settings` | プライバシー設定（Pro／Max／Ultra のみ） |
-| `/release-notes` | 変更履歴を表示 |
+| `/changelog` | バージョンごとのリリースノートを閲覧・検索する（v2.1.345+）。エイリアス: `/release-notes`（このコマンドの旧名） |
 | `/recap` | セッションへ戻ってきた際にセッションのおさらい／要約を表示（v2.1.108 で追加） |
-| `/reload-plugins` | アクティブなプラグインをリロード。v2.1.221 以降、ほとんどのインストールは即座に有効化されるため、インストール要約に `Run /reload-plugins to activate.` と表示された場合にのみ必要 |
+| `/reload-plugins` | アクティブなプラグインをリロード。v2.1.221 以降、ほとんどのインストールは即座に有効化されるため、インストール要約に `Run /reload-plugins to activate.` と表示された場合にのみ必要。シェルからインストールしたプラグインについて、[プラグインのインストールのドキュメント](https://code.claude.com/docs/en/plugins/install#install-from-your-shell)では新しいセッションを開始するか、すでに開いているセッションで `/reload-plugins` を実行するよう案内している。一方 changelog v2.1.339 では、開いているセッションが新たにインストールされたプラグインを自動で読み込むようになったとしている |
 | `/remote-control` | claude.ai からのリモート制御（エイリアス: `/rc`） |
 | `/remote-env` | デフォルトのリモート環境を設定 |
 | `/rename [name]` | セッションをリネーム |
@@ -88,11 +89,11 @@
 | `/stickers` | Claude Code のステッカーが入手可能か確認 |
 | `/status` | バージョン、モデル、アカウントを表示 |
 | `/statusline` | ステータスラインを設定 |
-| `/tasks` | バックグラウンドタスクを一覧／管理 |
+| `/tasks` | バックグラウンドタスクを一覧／管理。v2.1.329 以降は、このセッションのスケジュールタスク、`/loop` のウェイクアップ、ゴール、この会話のフォークも一覧表示し、`x` で確認のうえ 1 つを停止できる（changelog に記載された内容で、コマンドリファレンスにはまだ載っていない） |
 | `/team-onboarding` | 過去 30 日間の Claude Code のセッション、コマンド、MCP 利用状況からチームメイト向けランプアップガイドを生成する。Team / Enterprise プランでは共有リンクも返す（v2.1.101 で新規） |
 | `/terminal-setup` | ターミナルのキーバインドを設定 |
 | `/theme` | テーマピッカーを開く／カスタムテーマを管理（v2.1.118）。カスタムテーマは `~/.claude/themes/<name>.json` に JSON で定義 |
-| `/tui [default\|fullscreen]` | ターミナル UI のレンダラーを設定して再起動する（`fullscreen` でちらつきのない描画）。引数なしの `/tui` は現在のレンダラーを表示（v2.1.110 で追加） |
+| `/tui [classic\|fullscreen]` | ターミナル UI のレンダラーを設定して再起動する（`fullscreen` でちらつきのない描画）。`classic`（v2.1.327+）または `default` でクラシックレンダラーを選択する。引数なしの `/tui` は現在のレンダラーを表示（v2.1.110 で追加） |
 | `/ultrareview` | マルチエージェント分析による包括的なクラウドベースのコードレビュー（v2.1.111 で追加）。現在の推奨呼び出しは `/code-review ultra` で、`/ultrareview` はそのエイリアスとして残っている。Pro、Max、Ultra では 3 回まで無料、以降は使用クレジットが必要 |
 | `/upgrade` | 上位プランへのアップグレードページを開く |
 | `/usage` | 正式な使用状況ダッシュボード（v2.1.118）— プラン使用量制限、レート制限、コスト、日次セッション統計を統合。`/cost` と `/stats` は特定のタブを開くタイピング用エイリアス |
@@ -108,6 +109,7 @@
 | `/claude-api` | プロジェクトの言語に応じた Claude API リファレンスを読み込む |
 | `/debug [description]` | デバッグログを有効化 |
 | `/loop [interval] [prompt]` | プロンプトを定期的に繰り返し実行 |
+| `/eval-builder [question]` | リポジトリの過去のバグで `/code-review` をテストし、その結果から `REVIEW.md` を調整する。または Claude Approvals のカスタム分類器をテストする。Claude サブスクリプションでのサインイン、Claude Code v2.1.346 以降、フィーチャーフラグの取得が必要（[eval-builder のドキュメント](https://code.claude.com/docs/en/eval-builder)） |
 | `/simplify [focus]` | 変更されたファイルをコード品質の観点でレビュー |
 
 ### 非推奨コマンド
@@ -145,6 +147,13 @@
 - 包括的なクラウドベースのマルチエージェントコードレビュー用に `/ultrareview` を追加（v2.1.111）。v2.1.223 で `/code-review ultra` が推奨の呼び出しとなり、`/ultrareview` はエイリアスとして残った
 - Bash／MCP ツール呼び出しを分析し、`.claude/settings.json` の許可リストで権限プロンプトを減らす `/fewer-permission-prompts` を追加（v2.1.111）
 - Opus 4.7 を利用する Max サブスクライバについて、Auto モードに `--enable-auto-mode` フラグが不要になった（v2.1.112）
+- `/schedule`、権限プロンプト、`/loop` のクラウド提案の表記が "routine" や "cloud schedule" ではなく "cloud scheduled task" になった。`/routines` は引き続き使える（v2.1.332）
+- リストのモデルが 25 個を超えると、`/model` に名前とモデル ID で絞り込める検索ボックスが付く。`s` と数字キーを使うには ↓ を押す（v2.1.334）
+- `/desktop` と `claude --desktop` が Windows Arm64 のコンピューター（v2.1.334）と Linux デスクトップ（v2.1.335）で動作するようになった
+- Tab で `/model`、`/effort`、`/mcp`、`/advisor`、`/tui`、`/color` の引数を補完できる。これらと `/plugin`、`/config` のメニューでは、矢印キーで行に移動しない限り、Enter は入力した内容を実行する（v2.1.335）
+- サーバー名を指定しない `/mcp enable` と `/mcp disable` は、ターミナルで MCP 画面を開く。`all` と入力するとすべてのサーバーを変更できる（v2.1.335）
+- ターミナルセッションでは `/plugin install` が git アドレス（GitHub の `owner/repo`、ユーザー名を含まない `https://` のクローン URL、または `git@` アドレス）を受け付け、確認ステップなしでインストールするため、先にプラグインのソースを読むこと（v2.1.337）。`/plugin install <plugin>@<marketplace>` と入力するか、コマンドの候補リストからプラグインを選ぶと、確認ステップなしでユーザースコープにインストールされる（v2.1.339）
+- `/release-notes` は `/changelog` になった。前回のアップデート以降の新機能を表示し、検索もできる。旧名も引き続き使える（v2.1.345）
 
 ### `/team-onboarding` — チームメイト向けランプアップガイド
 
@@ -623,6 +632,13 @@ Deploy the application to production:
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/commands#all-commands
 - https://code.claude.com/docs/en/feature-availability#ultra-plan
+- https://code.claude.com/docs/en/changelog#2-1-336
+- https://code.claude.com/docs/en/changelog#2-1-337
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/model-config#model-aliases
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
+- https://code.claude.com/docs/en/eval-builder
+- https://code.claude.com/docs/en/changelog#2-1-345
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
 
 *[Claude How To](../) ガイドシリーズの一部*

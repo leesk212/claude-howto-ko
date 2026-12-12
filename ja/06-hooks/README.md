@@ -64,7 +64,7 @@
 | `timeout` | オプションのタイムアウト（秒）。デフォルトは command/http/mcp_tool が 600、prompt が 30、agent が 60。 | `30` |
 | `once` | `true` の場合、最初に成功した実行の後でフックが削除される（失敗・ブロック・タイムアウトした実行では残る）。スキルのフロントマターのみ有効で、settings やエージェントのフロントマターでは無視される | `true` |
 | `async` | `true` の場合、ブロックせずにバックグラウンドで実行 | `true` |
-| `asyncRewake` | `true` の場合、バックグラウンドで実行し、終了コード 2 で Claude を起こす。`async` を含意する。 | `true` |
+| `asyncRewake` | `true` の場合、バックグラウンドで実行し、終了コード 2 で Claude を起こす。`async` を含意する。v2.1.333 以降、起こすのは連続 8 回で止まり、`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` でこの上限を変更できる（changelog）。 | `true` |
 | `shell` | `"bash"` または `"powershell"` を受け付ける。デフォルトは `"bash"`、Git Bash が未インストールの Windows では `"powershell"`。 | `"bash"` |
 | `statusMessage` | フック実行中に表示されるカスタムスピナーメッセージ | `"フォーマット中…"` |
 
@@ -107,7 +107,7 @@ Claude Code は 5 種類のフックタイプをサポートする。
 
 > v2.1.63 で追加。
 
-リモート webhook エンドポイントが、command フックと同じ JSON 入力を受け取る。HTTP フックは URL に JSON を POST し、JSON レスポンスを受け取る。サンドボックスが有効な場合、HTTP フックはサンドボックス経由でルーティングされる。ヘッダー値への環境変数展開には、セキュリティのため明示的な `allowedEnvVars` リストが必要。
+リモート webhook エンドポイントが、command フックと同じ JSON 入力を受け取る。HTTP フックは URL に JSON を POST し、JSON レスポンスを受け取る。サンドボックスが有効な場合、HTTP フックはサンドボックス経由でルーティングされる。Bash サンドボックスが有効な場合は、各フックの URL のホストを `sandbox.network.allowedDomains` に追加する。v2.1.339 で、サンドボックス有効時に企業プロキシの背後から HTTP フックを送信する方法が変わり、その場合もこのエントリが必要になる（changelog）。ヘッダー値への環境変数展開には、セキュリティのため明示的な `allowedEnvVars` リストが必要。
 
 ```json
 {
@@ -141,7 +141,7 @@ LLM が評価するプロンプトで、フック内容は Claude が評価す�
 }
 ```
 
-LLM はプロンプトを評価し、構造化された判定を返す（詳細は [Prompt ベースのフック](#prompt-ベースのフック) を参照）。
+LLM はプロンプトを評価し、構造化された判定を返す（詳細は [Prompt ベースのフック](#prompt-ベースのフック) を参照）。任意の `model` フィールドで、プロンプトを評価するモデルを指定できる。省略すると、Claude Code はバックグラウンド機能に使うモデルを使用する。v2.1.330 以降、このフィールドは `haiku` や `sonnet` などのエイリアスも受け付ける（changelog）。
 
 ### MCP Tool フック
 
@@ -193,7 +193,7 @@ LLM はプロンプトを評価し、構造化された判定を返す（詳細�
 
 ## フックイベント
 
-Claude Code は **33 種類のフックイベント** をサポートする。
+Claude Code は **35 種類のフックイベント** をサポートする。
 
 | イベント | 発火タイミング | マッチャー入力 | ブロック可否 | 用途例 |
 |----------|---------------|---------------|-------------|--------|
@@ -202,6 +202,7 @@ Claude Code は **33 種類のフックイベント** をサポートする。
 | **InstructionsLoaded** | CLAUDE.md やルールファイルが読み込まれた後 | 読み込み理由（`session_start`/`nested_traversal`/`path_glob_match`/`include`/`compact`） | 不可 | 監査・可観測性のためのロギング |
 | **UserPromptSubmit** | ユーザーがプロンプトを送信 | （なし） | 可 | プロンプト検証 |
 | **UserPromptExpansion** | ユーザーが入力したスラッシュコマンドまたは MCP プロンプトがプロンプトに展開される | コマンド名 | 可 | 展開後のプロンプトを変換/検査 |
+| **PreSkillShellCommand** | スキルやコマンドの読み込み時に、注入されたシェルコマンドが実行される前（v2.1.332） | それを実行するツール（`Bash`/`PowerShell`） | 可（ブロックのみ） | スキルのインラインシェルコマンドのロギングまたはブロック |
 | **MessageDisplay** | アシスタントのメッセージ本文が表示される際 | （なし） | 不可 | 表示テキストの変換・非表示化（v2.1.152） |
 | **PreToolUse** | ツール実行前 | ツール名 | 可（allow/deny/ask） | 入力の検証・修正 |
 | **PermissionRequest** | 権限ダイアログ表示 | ツール名 | 可 | 自動承認/拒否 |
@@ -214,6 +215,7 @@ Claude Code は **33 種類のフックイベント** をサポートする。
 | **SubagentStop** | サブエージェント完了 | エージェントタイプ名 | 可 | サブエージェント検証 |
 | **Stop** | Claude が応答を終えたとき | （なし） | 可 | タスク完了チェック |
 | **StopFailure** | API エラーでターン終了 | エラー種別（`rate_limit`、`overloaded`、`server_error` など） | 不可 | エラー復旧、ロギング |
+| **Interrupt** | `Esc` などの割り込みでメイン会話のターンが終了（v2.1.335） | 割り込み元（`user`/`session`/`system`） | 不可 | 割り込まれたターンの後のロギングやクリーンアップ |
 | **TeammateIdle** | エージェントチームのメイトがアイドル | （なし） | 可 | チームメイト連携 |
 | **TaskCompleted** | タスク完了マーク | （なし） | 可 | タスク後の処理 |
 | **TaskCreated** | TaskCreate でタスク作成 | （なし） | 可 | タスク追跡、ロギング |
@@ -230,6 +232,8 @@ Claude Code は **33 種類のフックイベント** をサポートする。
 | **Elicitation** | MCP サーバーがユーザー入力を要求 | MCP サーバー名 | 可 | 入力検証 |
 | **ElicitationResult** | ユーザーが elicitation に応答 | MCP サーバー名 | 可 | 応答処理 |
 | **SessionEnd** | セッション終了 | 終了理由（`clear`/`resume`/`logout`/`prompt_input_exit`/`other`） | 不可 | クリーンアップ、最終ロギング |
+
+`PreSkillShellCommand`（v2.1.332 以降）は、スキルやコマンドが読み込み時に実行する各[注入されたシェルコマンド](https://code.claude.com/docs/en/skills#inject-dynamic-context)の前に実行される。これらのコマンドでは `PreToolUse` は発火しない。このフックはブロックしかできず、終了コード 2 または `permissionDecision: "deny"` でそのコマンドはスキップされ、スキルはその出力なしで読み込まれる。それより前のバージョンはこのフックを呼ばずに注入されたコマンドを実行し、v2.1.331 以前では設定ファイルがこのフックを指定していると起動時に警告ダイアログが開く。`Interrupt`（v2.1.335 以降）は、割り込みによってメイン会話のターンが終了したときに実行される。入力には `source`（`user`、`session`、`system` のいずれかで、マッチャーはこれでフィルタする）と `reason`（`stop`、`permission_denied`、`rewind`、`other` のいずれか）が含まれる。Claude Code は `terminalSequence` を除いてその出力と終了コードを無視する。また、Claude Code の終了中や、`Ctrl+Enter` でキューに入ったメッセージを送信するときには実行されない。
 
 > **`TaskCreated` と `TaskCompleted` は todo ツールが有効なときのみ発火する（v2.1.233）。** これらのイベントは todo／タスク追跡ツール（`TaskCreate`/`Get`/`Update`/`List`、`TodoWrite`）から発火するが、それらは **Claude 3.x モデル、Opus 4〜4.7、Sonnet 4〜4.6、Haiku 4.5 でのみデフォルトで利用できる**。それ以外のモデルではフックの設定自体は有効なまま、単に発火しない — 出力もエラーも出ない。`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` を設定すると復活する。
 
@@ -262,7 +266,7 @@ Claude がツールパラメータを生成した後、処理開始前に動作�
 
 **出力制御：**
 - `permissionDecision`: `"allow"`、`"deny"`、`"ask"`、`"defer"`
-  - `"allow"` は権限プロンプトをスキップする（ユーザー操作が必須のツール、および組織が `ask` に設定したコネクタツールを除く）
+  - `"allow"` は権限プロンプトをスキップする（ユーザー操作が必須のツール、および組織が `ask` に設定したコネクタツールを除く）。v2.1.345 以降、オートモードは、スキル、コマンド、サブエージェント内の `PreToolUse` フックまたは `PermissionRequest` フックからの `"allow"` を無視する。そうしたフックでも呼び出しを拒否することはでき、`updatedInput` を伴う `"allow"` は `AskUserQuestion` と `ExitPlanMode` では引き続き機能する。信頼できるフックについてこの制限を解除するには、そのフックを設定ファイルに移す（[Hook approvals in auto mode](https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode)）
   - `"deny"` はツール呼び出しを阻止する
   - `"ask"` はユーザーに確認を求める
   - `"defer"` はターンを終了して後でツールを再開できるようにする。`-p` を使った非対話モードでのみ機能する（対話セッションでは警告をログに記録して無視する）。結果には `stop_reason: "tool_deferred"` が含まれる。この値では `permissionDecisionReason`、`updatedInput`、`additionalContext` はいずれも無視される
@@ -335,6 +339,8 @@ Claude がツールパラメータを生成した後、処理開始前に動作�
 Claude が応答を終えたとき（Stop）、サブエージェントが完了したとき（SubagentStop）に動作する。知的なタスク完了チェックのために、prompt ベースの評価をサポートする。
 
 **追加入力フィールド：** `Stop` と `SubagentStop` の両フックは、JSON 入力に `last_assistant_message` フィールドを受け取る。これは停止前の Claude もしくはサブエージェントからの最終メッセージを含み、タスク完了の評価に有用である。
+
+両フックは `background_tasks` と `session_crons` の配列も受け取るため、フックは終了したセッションと、バックグラウンド作業やスケジュールされたタスクによって再び起こされるのを待っているセッションとを区別できる。`background_tasks` の各エントリには `shell`、`subagent`、`monitor`、`workflow`、`MCP task` などの `type` ラベルがある。v2.1.329 以降、Monitor のスクリプトは `shell` ではなく `monitor` として示される（changelog）。
 
 **設定：**
 ```json
@@ -527,6 +533,7 @@ hooks:
 | `agent_id` | このフックを実行しているエージェントの識別子 |
 | `agent_type` | エージェント名（例：`"Explore"`、`"security-reviewer"`）。セッションが `--agent` を使う場合か、フックがサブエージェント内で発火した場合にのみ存在する |
 | `worktree` | エージェントが git ワークツリーで動作している場合のパス |
+| `model`、`context_window.context_window_size` | （v2.1.345）ツール、権限、Stop の各フックもこの 2 つのフィールドを受け取る（changelog による情報。フックのドキュメントでは、`model` は `SessionStart` フックについてのみ記載されている） |
 
 ### 終了コード
 
@@ -1408,4 +1415,8 @@ chmod +x ~/.claude/hooks/*.sh
 - https://code.claude.com/docs/en/changelog#2-1-300
 - https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later
 - https://code.claude.com/docs/en/changelog#2-1-312
+- https://code.claude.com/docs/en/hooks#http-hook-fields
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode
+- https://code.claude.com/docs/en/changelog#2-1-345
 **対応モデル：** Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.8、Claude Haiku 5.5、Claude Haiku 4.5

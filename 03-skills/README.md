@@ -141,9 +141,9 @@ Show concrete examples of using this Skill.
 ### Recommended Fields
 
 - **description** (recommended): what the Skill does AND when to use it. If omitted, Claude Code uses the first non-empty line of markdown content. The combined `description` + `when_to_use` text is truncated at **1,536 characters** in the skill listing (configurable via `skillListingMaxDescChars`). This is what Claude matches on to decide when to activate the skill.
-- **name** (optional): defaults to the skill's **directory name**. When supplied, it sets the display name — lowercase letters, numbers, hyphens only (max 64 characters) is the recommended, portable form (required for claude.ai and the Skills API). Claude Code itself (v2.1.299+) skips a skill or command whose name contains hidden, direction-changing or blank-like characters, `<` or `>`, or exceeds 256 characters, until you rename it. In Claude Code, `anthropic-skills` and `synced` are reserved and don't load outside a plugin; the stricter ban on "anthropic" or "claude" applies to skills uploaded to claude.ai or the Skills API. For plugin skills, `name` also sets the last segment of the command.
+- **name** (optional): defaults to the skill's **directory name**. When supplied, it sets the display name — lowercase letters, numbers, hyphens only (max 64 characters) is the recommended, portable form (required for claude.ai and the Skills API). Claude Code itself (v2.1.299+) skips a skill or command whose name contains hidden, direction-changing or blank-like characters, `<` or `>`, or exceeds 256 characters, until you rename it. In Claude Code, `anthropic-skills` and `synced` are reserved and don't load outside a plugin, and on Macs with computer use on, `computer-use` is reserved too (v2.1.332, changelog): your own skill or command of that name stops loading, and a start-up notice says to rename it; the stricter ban on "anthropic" or "claude" applies to skills uploaded to claude.ai or the Skills API. For plugin skills, `name` also sets the last segment of the command.
 
-All SKILL.md frontmatter fields are optional; `description` is the only one that is recommended.
+All SKILL.md frontmatter fields are optional; `description` is the only one that is recommended. Since v2.1.340, a skill, command, or agent from a project or plugin doesn't load if the frontmatter at the top of its file is over 64 KB; `/status` names the file (changelog-sourced; the skills docs don't list this limit yet).
 
 ### Optional Frontmatter Fields
 
@@ -174,7 +174,7 @@ paths: "src/api/**/*.ts"               # Glob patterns limiting when skill activ
 
 | Field | Description |
 |-------|-------------|
-| `name` | Recommended (portable): lowercase letters, numbers, hyphens only (max 64 chars). `anthropic-skills` and `synced` are reserved in Claude Code. |
+| `name` | Recommended (portable): lowercase letters, numbers, hyphens only (max 64 chars). `anthropic-skills` and `synced` are reserved in Claude Code, and so is `computer-use` on Macs with computer use on (v2.1.332; changelog-sourced, the skills docs don't list it yet). |
 | `description` | What the Skill does AND when to use it. The combined `description` + `when_to_use` text is truncated at 1,536 chars in the skill listing (configurable via `skillListingMaxDescChars`). Critical for auto-invocation matching. Angle brackets display as `&lt;` and `&gt;`, so write a placeholder as `[branch]` or put it in `argument-hint`. |
 | `when_to_use` | Additional context for when Claude should invoke the skill. Appended to `description` in the skill listing and counts toward the 1,536-character cap. |
 | `argument-hint` | Hint shown in the `/` autocomplete menu (e.g., `"[filename] [format]"`). |
@@ -182,7 +182,7 @@ paths: "src/api/**/*.ts"               # Glob patterns limiting when skill activ
 | `user-invocable` | `false` = hidden from the `/` menu. Only Claude can invoke it automatically. |
 | `allowed-tools` | Comma-separated list of tools the skill may use without permission prompts. When managed settings list `hooks` in `strictPluginOnlyCustomization`, a personal or project skill whose frontmatter declares `hooks` loses this pre-approval (v2.1.304); remove its `hooks` or move it into a plugin. |
 | `disallowed-tools` | Comma-separated list of tools to remove while the skill is active (complements `allowed-tools`). Added v2.1.152. |
-| `model` | Model override while the skill is active (e.g., `opus`, `sonnet`). |
+| `model` | Model for the turn when you run the skill with `/name`; accepts `/model` values (e.g., `opus`, `sonnet`) or `inherit`. When Claude runs the skill, the session keeps its model; since v2.1.330 that includes the subagents, forks, compaction and `/recap` (changelog). In plan mode, in auto mode or under model restrictions, the session can also keep its model. With `context: fork`, the value sets the forked subagent's model instead. |
 | `effort` | Effort level for the rest of the current turn (with `context: fork`, the forked subagent's level instead). Overrides the session effort level but not the `CLAUDE_CODE_EFFORT_LEVEL` environment variable. Values: `low`, `medium`, `high`, `xhigh`, or `max` — all five are supported on Fable 5.2, Fable 5.1, Fable 5, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7. The default effort is `high` on every model that supports effort, except Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5, which default to `medium`, and Opus 4.7, which defaults to `xhigh`. |
 | `context` | `fork` to run the skill in a forked subagent context with its own context window. |
 | `agent` | Subagent type when `context: fork` (e.g., `Explore`, `Plan`, `general-purpose`). |
@@ -313,7 +313,7 @@ Commands execute immediately; Claude only sees the final output. By default, com
 
 ## Running Skills in Subagents
 
-Add `context: fork` to run a skill in an isolated subagent context. The skill content becomes the task for a dedicated subagent with its own context window, keeping the main conversation uncluttered. As of v2.1.218, `background` defaults to `true` for `context: fork` skills, so they run in the background; set `background: false` in the frontmatter to run a fork skill in the foreground instead.
+Add `context: fork` to run a skill in an isolated subagent context. The skill content becomes the task for a dedicated subagent with its own context window, keeping the main conversation uncluttered. As of v2.1.218, `background` defaults to `true` for `context: fork` skills, so they run in the background; set `background: false` in the frontmatter to run a fork skill in the foreground instead. The [skills docs](https://code.claude.com/docs/en/skills#frontmatter-reference) say `background` only applies with `context: fork`; changelog v2.1.337 says that in Desktop, cloud and Remote Control sessions, except on third-party providers, where a running skill can be sent to the background, `background: false` keeps it in the conversation.
 
 > **v2.1.145 fix**: A skill using `context: fork` could previously trigger an infinite re-invocation loop in rare cases. Upgrade to v2.1.145+ if you author or rely on forking skills.
 
@@ -853,7 +853,7 @@ Claude Code ships with a set of built-in skills that are always available withou
 | `/loop [interval] [prompt]` | Run prompt repeatedly on interval (e.g., `/loop 5m check the deploy`) |
 | `/run` | Launch this project's app to see a change running — looks for a project skill, otherwise falls back to built-in patterns per project type |
 | `/run-skill-generator` | Teach `/run`/`/verify` how to handle a specific project by generating a per-project skill |
-| `/code-review [effort]` | Review the current diff for correctness bugs at a chosen effort level (e.g. `/code-review high`); pass `--comment` to post findings as inline PR comments. A distinct skill from `/simplify` (quality/reuse cleanups), which was split back out in v2.1.154. Claude can also start it on its own, everywhere since v2.1.246. Since v2.1.218 it runs as a background subagent, so review work no longer fills your conversation and stacked slash commands stay its review target. |
+| `/code-review [effort]` | Review the current diff for correctness bugs at a chosen effort level (e.g. `/code-review high`). With no target, the [local code review docs](https://code.claude.com/docs/en/code-review-local#choose-what-to-review) say it reviews your branch's commits ahead of its upstream branch plus your uncommitted changes; changelog v2.1.329 says that on most models it reviews the whole branch against the default branch. Pass `--comment` to post findings as inline PR comments. A distinct skill from `/simplify` (quality/reuse cleanups), which was split back out in v2.1.154. Claude can also start it on its own, everywhere since v2.1.246. Since v2.1.218 it runs as a background subagent, so review work no longer fills your conversation and stacked slash commands stay its review target. |
 | `/simplify` | Cleanup-only review — reuse, simplification, efficiency, altitude — and applies the fixes. Split back out from `/code-review` in v2.1.154 |
 | `/verify` | Build, run, and observe the app to confirm a fix works (not just that tests pass) (explicit invocation only since v2.1.215 — Claude won't trigger this on its own) |
 
@@ -906,8 +906,8 @@ Once you start building skills seriously, two things become essential: a library
 
 ---
 
-**Last Updated**: November 12, 2026
-**Claude Code Version**: 2.1.322
+**Last Updated**: December 12, 2026
+**Claude Code Version**: 2.1.341
 **Sources**:
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/slash-commands
@@ -942,4 +942,7 @@ Once you start building skills seriously, two things become essential: a library
 - https://code.claude.com/docs/en/changelog#2-1-319
 - https://code.claude.com/docs/en/skills#load-skills-in-monorepos-and-subdirectories
 - https://code.claude.com/docs/en/changelog#2-1-321
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/changelog#2-1-340
 **Compatible Models**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

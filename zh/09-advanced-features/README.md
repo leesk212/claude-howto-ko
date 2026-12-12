@@ -46,6 +46,7 @@ Claude Code 的高级功能把基础能力扩展到了规划、推理、自动�
 - **Extended Thinking**：对复杂问题进行更深入的推理
 - **Auto Mode**：由后台安全分类器在每一步执行前进行审查
 - **Background Tasks**：长时间任务不阻塞对话
+- **Code Mode**（实验性，默认关闭）：Claude 编写 JavaScript，在一步内完成多次工具调用。在 shell 或用户设置中设置 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` 即可开启（项目设置无法开启）；需要 v2.1.323+、交互式终端会话、Claude 订阅、Console 账号或（从 v2.1.331 起）云提供商，例如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry（不支持网关），以及 Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 5.2。开启 OpenTelemetry 追踪时需要 v2.1.333+，并且某些设置会使其无法启动，例如直连 Anthropic 时的 `apiKeyHelper` — 参见 [Code Mode](https://code.claude.com/docs/en/code-mode)。[Code Mode 文档](https://code.claude.com/docs/en/code-mode#code-mode-limitations)将 Remote Control 列为不可用，并说明无法把该会话转为后台会话，`/fork` 也无法启动后台副本；changelog v2.1.339 则称已为 Code Mode 加入 Remote Control、`/background` 和 `/fork`
 - **Permission Modes**：控制 Claude 可以做什么（`default`、`acceptEdits`、`plan`、`auto`、`dontAsk`、`bypassPermissions`）
 - **Print Mode**：非交互式运行，适合自动化和 CI/CD（`claude -p`）
 - **Session Management**：管理多个会话
@@ -641,6 +642,8 @@ claude --remote-control --name my-session
 
 你可以在远程端连接到已经启动的本地会话，继续同一个上下文。
 
+在 claude.ai/code 上（v2.1.345）：在大多数新的云端会话和 Remote Control 会话中，正在运行的 subagent 的面板有自己的消息框；Remote Control 需要 Claude Code v2.1.339 或更高版本（来自 changelog）。在可以使用快速模式的会话中，模型菜单有一个 **Fast mode** 开关，它要求会话运行 v2.1.340 或更高版本。在服务器模式或桌面应用中，请使用该开关而不是 `/fast on`，并先确认费用，因为它会立即生效（[Remote Control 的局限](https://code.claude.com/docs/en/remote-control#limitations)）。
+
 ### 安全性
 
 远程控制会牵涉到会话和权限，因此建议只在可信环境中使用。
@@ -847,6 +850,8 @@ worktree 场景下依然可以配合工具和 hooks 自动化流程。
 <!-- 示例略 -->
 ```
 
+> **配置描述文件中键的位置**：在 `com.anthropic.claudecode` 域中使用与 `managed-settings.json` 相同的顶层键（[文档](https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy)）。自 v2.1.341 起，Claude Code 也会读取嵌套在 `Settings` 键下的设置，但自 v2.1.345 起，它再次忽略那里的 `cleanupPeriodDays` 和 `desktopSessionCleanupPeriodDays`，与 v2.1.341 之前一样；请在 `Settings` 之外设置这两项（来自 changelog）。
+
 <a id="configuration-and-settings"></a>
 ## 配置与设置
 
@@ -963,3 +968,7 @@ worktree 场景下依然可以配合工具和 hooks 自动化流程。
 - https://code.claude.com/docs/en/interactive-mode
 - https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in
 - https://code.claude.com/docs/en/cli-reference#cli-flags
+- https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy
+- https://code.claude.com/docs/en/remote-control#limitations
+- https://code.claude.com/docs/en/fast-mode#use-fast-mode-in-cloud-sessions
+- https://code.claude.com/docs/en/changelog#2-1-345

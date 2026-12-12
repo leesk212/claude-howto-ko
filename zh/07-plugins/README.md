@@ -663,6 +663,18 @@ claude plugin disable <name>                 # 禁用插件
 claude plugin validate <path>                # 验证 <path> 处的插件结构
 ```
 
+### 直接从 git 地址安装（v2.1.337+）
+
+在终端会话中，`/plugin install` 也接受仓库地址：GitHub 的 `owner/repo`、不含用户名的 `https://` 克隆 URL，或 `git@` 地址。Claude Code 安装时没有确认步骤，因此请先克隆仓库并阅读插件的源码。
+
+```text
+/plugin install your-org/deploy-helper
+```
+
+当仓库只包含一个插件时，Claude Code 会在用户范围（user scope）内安装它并运行 `/reload-plugins`。如果包含多个插件，你会看到它们的名称；用 `/plugin install <plugin>@<marketplace>` 安装其中一个。
+
+自 v2.1.339 起，输入 `/plugin install <plugin>@<marketplace>`，或从该命令的建议列表中选择插件，也会在用户范围内安装，且没有确认步骤。
+
 ## 安装方式
 
 ### 从市场安装
@@ -680,6 +692,8 @@ claude plugin install plugin-name@marketplace-name
 | `Run /reload-plugins to activate.` | 插件已安装但尚未生效 —— 要么激活会使 prompt cache 失效，要么激活尝试失败。 |
 
 在 v2.1.221 之前，任何安装都要等到你运行 `/reload-plugins` 或重启后才会在当前会话中生效。
+
+对于从 shell 安装的插件，[插件安装文档](https://code.claude.com/docs/en/plugins/install#install-from-your-shell)建议启动新会话，或在已打开的会话中运行 `/reload-plugins`；changelog v2.1.339 则称已打开的会话现在会自行加载新安装的插件，不再提示或等待 `/reload-plugins`。
 
 ### 启用 / 禁用（自动检测作用域）
 ```bash
@@ -1036,3 +1050,4 @@ claude plugin update plugin-name
 - https://code.claude.com/docs/en/plugins/publish
 - https://code.claude.com/docs/en/plugins/overview
 - https://code.claude.com/docs/en/plugins/mods/admin#install-your-organizations-mods
+- https://code.claude.com/docs/en/plugins/install#install-from-a-git-address

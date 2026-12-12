@@ -140,9 +140,9 @@ Show concrete examples of using this Skill.
 ### 推奨フィールド
 
 - **description**（推奨）: スキルが何をするかと、いつ使うか。省略した場合、Claude Code は markdown 本文の最初の空でない行を使用する。`description` と `when_to_use` を合わせたテキストはスキル一覧で **1,536 文字**で切り詰められる（`skillListingMaxDescChars` で変更可能）。Claude がスキルを発火させるべきタイミングを判断する際に照合するのはこのテキストである。
-- **name**（任意）: 既定ではスキルの**ディレクトリ名**が使われる。指定した場合は表示名となり、小文字・数字・ハイフンのみ（最大 64 文字）が推奨される移植性のある形式である（claude.ai と Skills API では必須）。Claude Code 自体（v2.1.299+）は、名前に不可視文字・文字方向を変える文字・空白に見える文字、`<` や `>` を含むか、256 文字を超えるスキルやコマンドを、名前を変更するまでスキップする。Claude Code では `anthropic-skills` と `synced` が予約されており、プラグイン外では読み込まれない。"anthropic" や "claude" を含められないというより厳しい制限は、claude.ai や Skills API にアップロードするスキルに適用される。プラグインのスキルでは、`name` はコマンドの最後のセグメントも決定する。
+- **name**（任意）: 既定ではスキルの**ディレクトリ名**が使われる。指定した場合は表示名となり、小文字・数字・ハイフンのみ（最大 64 文字）が推奨される移植性のある形式である（claude.ai と Skills API では必須）。Claude Code 自体（v2.1.299+）は、名前に不可視文字・文字方向を変える文字・空白に見える文字、`<` や `>` を含むか、256 文字を超えるスキルやコマンドを、名前を変更するまでスキップする。Claude Code では `anthropic-skills` と `synced` が予約されており、プラグイン外では読み込まれない。computer use を有効にした Mac では `computer-use` も予約されている（v2.1.332、changelog による）。その名前の独自スキルやコマンドは読み込まれなくなり、起動時の通知で名前を変更するよう案内される。"anthropic" や "claude" を含められないというより厳しい制限は、claude.ai や Skills API にアップロードするスキルに適用される。プラグインのスキルでは、`name` はコマンドの最後のセグメントも決定する。
 
-SKILL.md のフロントマターのフィールドはすべて任意であり、推奨されるのは `description` だけである。
+SKILL.md のフロントマターのフィールドはすべて任意であり、推奨されるのは `description` だけである。v2.1.340 以降、プロジェクトまたはプラグインのスキル、コマンド、エージェントは、ファイル先頭のフロントマターが 64 KB を超えると読み込まれない。`/status` はそのファイル名を示す（changelog による情報で、skills のドキュメントにはまだこの上限の記載がない）。
 
 ### オプションのフロントマターフィールド
 
@@ -171,14 +171,14 @@ paths: "src/api/**/*.ts"               # スキルの発火を制限する glob 
 
 | フィールド | 説明 |
 |-------|-------------|
-| `name` | 推奨（移植性あり）: 小文字、数字、ハイフンのみ（最大 64 文字）。Claude Code では `anthropic-skills` と `synced` が予約されている。 |
+| `name` | 推奨（移植性あり）: 小文字、数字、ハイフンのみ（最大 64 文字）。Claude Code では `anthropic-skills` と `synced` が予約されており、computer use を有効にした Mac では `computer-use` も予約されている（v2.1.332。changelog による情報で、skills のドキュメントにはまだ記載がない）。 |
 | `description` | スキルが何をするかと、いつ使うか。`description` と `when_to_use` を合わせたテキストはスキル一覧で 1,536 文字で切り詰められる（`skillListingMaxDescChars` で変更可能）。自動呼び出しのマッチングに重要。 |
 | `when_to_use` | Claude がスキルを呼び出すべきタイミングに関する補足情報。スキル一覧では `description` の後ろに連結され、1,536 文字の上限に算入される。 |
 | `argument-hint` | `/` の自動補完メニューに表示されるヒント（例: `"[filename] [format]"`）。 |
 | `disable-model-invocation` | `true` = ユーザーのみが `/name` で呼び出せる。Claude は自動呼び出ししない。 |
 | `user-invocable` | `false` = `/` メニューから非表示。Claude のみが自動呼び出し可能。 |
 | `allowed-tools` | 許可プロンプトなしでスキルが利用可能なツールのカンマ区切りリスト。 |
-| `model` | スキルが有効な間のモデルの上書き（例: `opus`, `sonnet`）。 |
+| `model` | `/name` でスキルを実行したときのそのターンのモデル。`/model` の値（例: `opus`, `sonnet`）または `inherit` を指定できる。Claude がスキルを実行する場合、セッションは自身のモデルを維持し、v2.1.330 以降はサブエージェント、フォーク、圧縮、`/recap` もセッションのモデルのまま動作する（changelog）。プランモード、オートモード、またはモデル制限がある場合も、セッションが自身のモデルを維持することがある。`context: fork` の場合は、代わりにフォーク済みサブエージェントのモデルを設定する。 |
 | `effort` | 現在のターンの残りに適用される努力レベル（`CLAUDE_CODE_EFFORT_LEVEL` は上書きしない）: `low`, `medium`, `high`, `max`。 |
 | `context` | `fork` を指定するとスキルを独自のコンテキストウィンドウを持つフォーク済みサブエージェントコンテキストで実行する。 |
 | `agent` | `context: fork` の際のサブエージェントタイプ（例: `Explore`, `Plan`, `general-purpose`）。 |
@@ -294,7 +294,7 @@ Summarize this pull request...
 
 ## サブエージェント内でのスキル実行
 
-スキルに `context: fork` を追加すると、隔離されたサブエージェントコンテキストで実行される。スキルのコンテンツが、独自のコンテキストウィンドウを持つ専用サブエージェントへのタスクとなり、メインの会話を散らかさない。
+スキルに `context: fork` を追加すると、隔離されたサブエージェントコンテキストで実行される。スキルのコンテンツが、独自のコンテキストウィンドウを持つ専用サブエージェントへのタスクとなり、メインの会話を散らかさない。[スキルのドキュメント](https://code.claude.com/docs/en/skills#frontmatter-reference)によれば、`background` は `context: fork` と併用した場合にのみ適用される。一方 changelog v2.1.337 では、実行中のスキルをバックグラウンドに送れる Desktop、クラウド、Remote Control のセッション（サードパーティのプロバイダーを除く）では、`background: false` を指定するとスキルが会話内にとどまるとしている。
 
 `agent` フィールドはどのエージェントタイプを使うかを指定する。
 
@@ -845,4 +845,5 @@ chmod +x ~/.claude/skills/my-skill/scripts/*.py
 - https://code.claude.com/docs/en/commands
 - https://code.claude.com/docs/en/skills#frontmatter-reference
 - https://code.claude.com/docs/en/model-config#set-the-effort-level
+- https://code.claude.com/docs/en/changelog#2-1-340
 **対応モデル**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

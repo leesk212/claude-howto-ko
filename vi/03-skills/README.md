@@ -136,9 +136,9 @@ Hiển thị các ví dụ cụ thể về việc sử dụng Skill này.
 ### Các Trường Khuyến Nghị
 
 - **description** (khuyến nghị): những gì Skill làm VÀ khi nào sử dụng nó. Nếu bỏ trống, Claude Code dùng dòng không trống đầu tiên của nội dung markdown. Nội dung `description` + `when_to_use` gộp lại bị cắt ở **1.536 ký tự** trong danh sách skill (có thể điều chỉnh qua `skillListingMaxDescChars`). Đây là nội dung Claude đối chiếu để quyết định khi nào kích hoạt skill.
-- **name** (tùy chọn): mặc định lấy theo **tên thư mục** của skill. Khi được khai báo, nó đặt tên hiển thị — chỉ chữ thường, số, gạch ngang (tối đa 64 ký tự) là dạng được khuyến nghị và có tính di động (bắt buộc với claude.ai và Skills API). Bản thân Claude Code (v2.1.299+) bỏ qua một skill hoặc lệnh có tên chứa ký tự ẩn, ký tự đổi hướng văn bản hoặc ký tự giống khoảng trắng, `<` hoặc `>`, hoặc dài quá 256 ký tự, cho đến khi bạn đổi tên nó. Trong Claude Code, `anthropic-skills` và `synced` là tên dành riêng và không được tải bên ngoài plugin; quy tắc chặt hơn cấm "anthropic" hoặc "claude" áp dụng cho các skill được tải lên claude.ai hoặc Skills API. Với skill trong plugin, `name` cũng đặt phân đoạn cuối của lệnh.
+- **name** (tùy chọn): mặc định lấy theo **tên thư mục** của skill. Khi được khai báo, nó đặt tên hiển thị — chỉ chữ thường, số, gạch ngang (tối đa 64 ký tự) là dạng được khuyến nghị và có tính di động (bắt buộc với claude.ai và Skills API). Bản thân Claude Code (v2.1.299+) bỏ qua một skill hoặc lệnh có tên chứa ký tự ẩn, ký tự đổi hướng văn bản hoặc ký tự giống khoảng trắng, `<` hoặc `>`, hoặc dài quá 256 ký tự, cho đến khi bạn đổi tên nó. Trong Claude Code, `anthropic-skills` và `synced` là tên dành riêng và không được tải bên ngoài plugin, và trên máy Mac có bật computer use, `computer-use` cũng là tên dành riêng (v2.1.332, theo changelog): skill hoặc lệnh của riêng bạn có tên đó sẽ ngừng được tải, và một thông báo khi khởi động sẽ bảo bạn đổi tên nó; quy tắc chặt hơn cấm "anthropic" hoặc "claude" áp dụng cho các skill được tải lên claude.ai hoặc Skills API. Với skill trong plugin, `name` cũng đặt phân đoạn cuối của lệnh.
 
-Mọi trường frontmatter trong SKILL.md đều là tùy chọn; `description` là trường duy nhất được khuyến nghị.
+Mọi trường frontmatter trong SKILL.md đều là tùy chọn; `description` là trường duy nhất được khuyến nghị. Từ v2.1.340, một skill, lệnh hoặc tác nhân từ một dự án hoặc plugin sẽ không được tải nếu phần frontmatter ở đầu file của nó vượt quá 64 KB; `/status` sẽ nêu tên file đó (theo changelog; tài liệu skills chưa liệt kê giới hạn này).
 
 ### Các Trường Frontmatter Tùy Chọn
 
@@ -166,14 +166,14 @@ hooks:                                      # Hooks được đăng ký khi skil
 
 | Trường | Mô Tả |
 |-------|-------------|
-| `name` | Khuyến nghị (di động): chỉ chữ thường, số, gạch ngang (tối đa 64 ký tự). `anthropic-skills` và `synced` là tên dành riêng trong Claude Code. |
+| `name` | Khuyến nghị (di động): chỉ chữ thường, số, gạch ngang (tối đa 64 ký tự). `anthropic-skills` và `synced` là tên dành riêng trong Claude Code, và `computer-use` cũng vậy trên máy Mac có bật computer use (v2.1.332; theo changelog, tài liệu skills chưa liệt kê). |
 | `description` | Những gì Skill làm VÀ khi nào sử dụng nó. Nội dung `description` + `when_to_use` gộp lại bị cắt ở 1.536 ký tự trong danh sách skill (có thể điều chỉnh qua `skillListingMaxDescChars`). Quan trọng cho phù hợp kích hoạt tự động. |
 | `when_to_use` | Bối cảnh bổ sung về thời điểm Claude nên gọi skill. Được nối vào `description` trong danh sách skill và tính vào giới hạn 1.536 ký tự. |
 | `argument-hint` | Gợi ý hiển thị trong menu autocomplete `/` (ví dụ: `"[filename] [format]"`). |
 | `disable-model-invocation` | `true` = chỉ người dùng có thể gọi qua `/name`. Claude sẽ không bao giờ tự gọi. |
 | `user-invocable` | `false` = ẩn từ menu `/`. Chỉ Claude có thể gọi nó tự động. |
 | `allowed-tools` | Danh sách phân tách bằng dấu phẩy của các công cụ mà skill có thể sử dụng mà không cần nhắc quyền. |
-| `model` | Ghi đè mô hình trong khi skill hoạt động (ví dụ: `opus`, `sonnet`). |
+| `model` | Mô hình cho lượt khi bạn chạy skill bằng `/name`; nhận các giá trị của `/model` (ví dụ: `opus`, `sonnet`) hoặc `inherit`. Khi Claude tự chạy skill, phiên giữ nguyên mô hình của nó; từ v2.1.330 điều này bao gồm cả các tác nhân con, fork, quá trình nén bối cảnh và `/recap` (changelog). Ở chế độ lập kế hoạch, chế độ auto hoặc khi mô hình bị giới hạn, phiên cũng có thể giữ nguyên mô hình của nó. Với `context: fork`, giá trị này thay vào đó đặt mô hình cho tác nhân con được fork. |
 | `effort` | Mức nỗ lực cho phần còn lại của lượt hiện tại (không ghi đè `CLAUDE_CODE_EFFORT_LEVEL`): `low`, `medium`, `high`, hoặc `max`. |
 | `context` | `fork` để chạy skill trong bối cảnh tác nhân con được fork với cửa sổ bối cảnh riêng. |
 | `agent` | Loại tác nhân con khi `context: fork` (ví dụ: `Explore`, `Plan`, `general-purpose`). |
@@ -825,4 +825,5 @@ Khi bạn bắt đầu xây dựng skills một cách nghiêm túc, hai điều 
 - https://code.claude.com/docs/en/commands
 - https://code.claude.com/docs/en/skills#frontmatter-reference
 - https://code.claude.com/docs/en/model-config#set-the-effort-level
+- https://code.claude.com/docs/en/changelog#2-1-340
 **Các Mô Hình Tương Thích**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

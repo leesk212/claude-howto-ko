@@ -1,6 +1,6 @@
 <!-- i18n-source: 03-skills/README.md -->
-<!-- i18n-source-sha: 7af3b2f -->
-<!-- i18n-date: 2026-11-14 -->
+<!-- i18n-source-sha: c537d31 -->
+<!-- i18n-date: 2026-12-13 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../resources/logos/claude-howto-logo-dark.svg">
@@ -145,9 +145,9 @@ Show concrete examples of using this Skill.
 ### 권장 필드
 
 -   **description** (권장): 스킬이 무엇을 하는지 그리고 언제 사용해야 하는지. 생략하면 Claude Code는 마크다운 본문의 비어 있지 않은 첫 줄을 사용합니다. `description`과 `when_to_use`를 합친 텍스트는 스킬 목록에서 **1,536자**에서 잘립니다(`skillListingMaxDescChars`로 설정 가능). Claude는 이 내용을 기준으로 스킬 활성화 여부를 결정합니다.
--   **name** (선택): 기본값은 스킬의 **디렉터리 이름**입니다. 지정하면 표시 이름이 됩니다. 소문자, 숫자, 하이픈만 사용(최대 64자)하는 것이 권장되는 이식성 있는 형식입니다(claude.ai 및 Skills API에서는 필수). Claude Code 자체(v2.1.299+)는 이름에 숨겨진 문자, 방향을 바꾸는 문자, 공백처럼 보이는 문자, `<` 또는 `>`가 포함되거나 256자를 넘는 스킬이나 명령어를 이름을 바꿀 때까지 건너뜁니다. Claude Code에서 `anthropic-skills`와 `synced`는 예약어이므로 플러그인 밖에서는 로드되지 않습니다. "anthropic"이나 "claude"를 금지하는 더 엄격한 규칙은 claude.ai 또는 Skills API에 업로드하는 스킬에 적용됩니다. 플러그인 스킬의 경우 `name`은 명령어의 마지막 세그먼트도 결정합니다.
+-   **name** (선택): 기본값은 스킬의 **디렉터리 이름**입니다. 지정하면 표시 이름이 됩니다. 소문자, 숫자, 하이픈만 사용(최대 64자)하는 것이 권장되는 이식성 있는 형식입니다(claude.ai 및 Skills API에서는 필수). Claude Code 자체(v2.1.299+)는 이름에 숨겨진 문자, 방향을 바꾸는 문자, 공백처럼 보이는 문자, `<` 또는 `>`가 포함되거나 256자를 넘는 스킬이나 명령어를 이름을 바꿀 때까지 건너뜁니다. Claude Code에서 `anthropic-skills`와 `synced`는 예약어이므로 플러그인 밖에서는 로드되지 않습니다. computer use가 켜진 Mac에서는 `computer-use`도 예약어입니다(v2.1.332, 변경 로그 기준). 이 이름을 가진 자체 스킬이나 명령어는 더 이상 로드되지 않으며, 시작 시 알림이 이름을 바꾸라고 안내합니다. "anthropic"이나 "claude"를 금지하는 더 엄격한 규칙은 claude.ai 또는 Skills API에 업로드하는 스킬에 적용됩니다. 플러그인 스킬의 경우 `name`은 명령어의 마지막 세그먼트도 결정합니다.
 
-SKILL.md의 모든 프런트매터 필드는 선택 사항이며, 권장되는 필드는 `description` 하나뿐입니다.
+SKILL.md의 모든 프런트매터 필드는 선택 사항이며, 권장되는 필드는 `description` 하나뿐입니다. v2.1.340부터 프로젝트나 플러그인의 스킬, 명령어 또는 에이전트는 파일 맨 위의 프런트매터가 64 KB를 넘으면 로드되지 않으며, `/status`가 해당 파일을 알려 줍니다(변경 로그 기준이며 스킬 문서에는 이 한도가 아직 나와 있지 않음).
 
 ### 선택적 프런트매터 필드
 
@@ -178,7 +178,7 @@ paths: "src/api/**/*.ts"               # 스킬 활성화 시기를 제한하는
 
 | Field | Description |
 |-------|-------------|
-| `name` | 권장(이식성): 소문자, 숫자, 하이픈만 사용 (최대 64자). Claude Code에서 `anthropic-skills`와 `synced`는 예약어입니다. |
+| `name` | 권장(이식성): 소문자, 숫자, 하이픈만 사용 (최대 64자). Claude Code에서 `anthropic-skills`와 `synced`는 예약어이며, computer use가 켜진 Mac에서는 `computer-use`도 예약어입니다(v2.1.332, 변경 로그 기준이며 스킬 문서에는 아직 나와 있지 않음). |
 | `description` | 스킬이 무엇을 하고 언제 사용해야 하는지. `description`과 `when_to_use`를 합친 텍스트는 스킬 목록에서 1,536자에서 잘립니다(`skillListingMaxDescChars`로 설정 가능). 자동 호출 매칭에 중요합니다. 꺾쇠괄호는 `&lt;`와 `&gt;`로 표시되므로, 자리 표시자는 `[branch]`처럼 쓰거나 `argument-hint`에 넣으세요. |
 | `when_to_use` | Claude가 스킬을 호출해야 하는 시점에 대한 추가 컨텍스트. 스킬 목록에서 `description` 뒤에 덧붙으며 1,536자 제한에 포함됩니다. |
 | `argument-hint` | `/` 자동 완성 메뉴에 표시되는 힌트 (예: `"[filename] [format]"`). |
@@ -186,7 +186,7 @@ paths: "src/api/**/*.ts"               # 스킬 활성화 시기를 제한하는
 | `user-invocable` | `false` = `/` 메뉴에서 숨겨집니다. Claude만 자동으로 호출할 수 있습니다. |
 | `allowed-tools` | 스킬이 권한 프롬프트 없이 사용할 수 있는 도구들의 쉼표로 구분된 목록. 관리형 설정의 `strictPluginOnlyCustomization`에 `hooks`가 포함되어 있으면, 프런트매터에 `hooks`를 선언한 개인 또는 프로젝트 스킬은 이 사전 승인을 잃습니다(v2.1.304). 해당 `hooks`를 제거하거나 스킬을 플러그인으로 옮기세요. |
 | `disallowed-tools` | 스킬이 활성 상태일 때 제거할 도구들의 쉼표로 구분된 목록 (`allowed-tools`를 보완합니다). v2.1.152에 추가됨. |
-| `model` | 스킬이 활성 상태일 때 모델 재정의 (예: `opus`, `sonnet`). |
+| `model` | `/name`으로 스킬을 실행할 때 해당 턴에 사용할 모델. `/model` 값(예: `opus`, `sonnet`) 또는 `inherit`를 받습니다. Claude가 스킬을 실행하면 세션은 자신의 모델을 유지하며, v2.1.330부터는 서브에이전트, 포크, 압축, `/recap`도 세션 모델에 남습니다 (변경 로그 기준). 계획 모드, 자동 모드 또는 모델 제한이 있을 때도 세션이 자신의 모델을 유지할 수 있습니다. `context: fork`를 사용하면 대신 포크된 서브에이전트의 모델을 설정합니다. |
 | `effort` | 현재 턴의 나머지 동안 적용할 노력 수준입니다(`context: fork`인 경우에는 포크된 서브에이전트의 수준). 세션 노력 수준을 재정의하지만 `CLAUDE_CODE_EFFORT_LEVEL` 환경 변수는 재정의하지 않습니다. 값: `low`, `medium`, `high`, `xhigh` 또는 `max`. 다섯 가지 모두 Fable 5.2, Fable 5.1, Fable 5, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7에서 지원됩니다. 기본 노력 수준은 노력 설정을 지원하는 모든 모델에서 `high`이며, 예외로 Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5는 `medium`, Opus 4.7은 `xhigh`가 기본값입니다. |
 | `context` | `fork`는 스킬을 자체 컨텍스트 창을 가진 포크된 서브에이전트 컨텍스트에서 실행합니다. |
 | `agent` | `context: fork`일 때 서브에이전트 유형 (예: `Explore`, `Plan`, `general-purpose`). |
@@ -317,7 +317,7 @@ Summarize this pull request...
 
 ## 서브에이전트에서 스킬 실행
 
-스킬을 격리된 서브에이전트 컨텍스트에서 실행하려면 `context: fork`를 추가합니다. 스킬 콘텐츠는 전용 서브에이전트의 작업이 되며, 자체 컨텍스트 창을 가져 메인 대화를 깔끔하게 유지합니다. v2.1.218부터 `context: fork` 스킬의 `background` 기본값이 `true`이므로 백그라운드에서 실행됩니다. 포크 스킬을 포그라운드에서 실행하려면 프런트매터에 `background: false`를 설정하세요.
+스킬을 격리된 서브에이전트 컨텍스트에서 실행하려면 `context: fork`를 추가합니다. 스킬 콘텐츠는 전용 서브에이전트의 작업이 되며, 자체 컨텍스트 창을 가져 메인 대화를 깔끔하게 유지합니다. v2.1.218부터 `context: fork` 스킬의 `background` 기본값이 `true`이므로 백그라운드에서 실행됩니다. 포크 스킬을 포그라운드에서 실행하려면 프런트매터에 `background: false`를 설정하세요. [스킬 문서](https://code.claude.com/docs/en/skills#frontmatter-reference)에 따르면 `background`는 `context: fork`와 함께일 때만 적용됩니다. 변경 로그 v2.1.337은 실행 중인 스킬을 백그라운드로 보낼 수 있는 Desktop, 클라우드 및 Remote Control 세션(서드파티 공급자 제외)에서 `background: false`가 스킬을 대화 안에 유지한다고 기재합니다.
 
 > **v2.1.145 수정**: `context: fork`를 사용하는 스킬은 이전에 드문 경우에 무한 재호출 루프를 유발할 수 있었습니다. 포킹 스킬을 작성하거나 의존하는 경우 v2.1.145 이상으로 업그레이드하십시오.
 
@@ -857,7 +857,7 @@ Claude Code는 설치 없이 항상 사용할 수 있는 내장 스킬 세트와
 | `/loop [interval] [prompt]` | 지정된 간격으로 프롬프트를 반복 실행합니다 (예: `/loop 5m check the deploy`). |
 | `/run` | 이 프로젝트의 앱을 실행하여 변경 사항이 실행되는지 확인합니다. 프로젝트 스킬을 찾고, 그렇지 않으면 프로젝트 유형별 내장 패턴으로 폴백합니다. |
 | `/run-skill-generator` | 프로젝트별 스킬을 생성하여 `/run`/`/verify`가 특정 프로젝트를 처리하는 방법을 학습시킵니다. |
-| `/code-review [effort]` | 선택한 노력 수준에서 현재 diff의 정확성 버그를 검토합니다 (예: `/code-review high`). `--comment`를 전달하여 발견 사항을 인라인 PR 댓글로 게시합니다. `/simplify`(품질/재사용 정리)와는 별개의 스킬이며, `/simplify`는 v2.1.154에서 다시 분리되었습니다. v2.1.246부터는 모든 환경에서 Claude가 스스로 시작할 수도 있습니다. v2.1.218부터 백그라운드 서브에이전트로 실행되므로 리뷰 작업이 대화를 채우지 않으며, 쌓인 슬래시 명령어도 계속 리뷰 대상으로 유지됩니다. |
+| `/code-review [effort]` | 선택한 노력 수준에서 현재 diff의 정확성 버그를 검토합니다 (예: `/code-review high`). 대상을 지정하지 않으면 [로컬 코드 리뷰 문서](https://code.claude.com/docs/en/code-review-local#choose-what-to-review)에 따르면 업스트림 브랜치보다 앞선 브랜치의 커밋과 커밋하지 않은 변경 사항을 검토하며, 변경 로그 v2.1.329는 대부분의 모델에서 기본 브랜치를 기준으로 브랜치 전체를 검토한다고 기재합니다. `--comment`를 전달하여 발견 사항을 인라인 PR 댓글로 게시합니다. `/simplify`(품질/재사용 정리)와는 별개의 스킬이며, `/simplify`는 v2.1.154에서 다시 분리되었습니다. v2.1.246부터는 모든 환경에서 Claude가 스스로 시작할 수도 있습니다. v2.1.218부터 백그라운드 서브에이전트로 실행되므로 리뷰 작업이 대화를 채우지 않으며, 쌓인 슬래시 명령어도 계속 리뷰 대상으로 유지됩니다. |
 | `/simplify` | 정리 전용 리뷰(재사용, 단순화, 효율성, 추상화 수준)를 수행하고 수정 사항을 적용합니다. v2.1.154에서 `/code-review`로부터 다시 분리됨 |
 | `/verify` | 앱을 빌드, 실행 및 관찰하여 수정 사항이 (테스트 통과뿐만 아니라) 작동하는지 확인합니다(v2.1.215부터 명시적 호출 전용 — Claude가 스스로 트리거하지 않음). |
 
@@ -910,8 +910,8 @@ chmod +x ~/.claude/skills/my-skill/scripts/*.py
 
 ---
 
-**최종 업데이트**: 2026년 11월 12일
-**Claude Code 버전**: 2.1.322
+**최종 업데이트**: 2026년 12월 12일
+**Claude Code 버전**: 2.1.341
 **출처**:
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/slash-commands
@@ -946,4 +946,7 @@ chmod +x ~/.claude/skills/my-skill/scripts/*.py
 - https://code.claude.com/docs/en/changelog#2-1-319
 - https://code.claude.com/docs/en/skills#load-skills-in-monorepos-and-subdirectories
 - https://code.claude.com/docs/en/changelog#2-1-321
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/changelog#2-1-340
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

@@ -53,6 +53,7 @@ Các tính năng nâng cao trong Claude Code mở rộng khả năng cốt lõi 
 - **Tư Duy Mở Rộng**: Suy luận sâu cho các vấn đề phức tạp
 - **Chế Độ Auto**: Bộ phân loại an toàn chạy nền review từng hành động trước khi thực thi
 - **Tác Vụ Nền**: Chạy các thao tác dài mà không chặn cuộc hội thoại
+- **Code Mode** (thử nghiệm, tắt mặc định): Claude viết JavaScript thực hiện nhiều lời gọi công cụ trong một bước. Bật nó bằng `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` trong shell hoặc cài đặt người dùng (cài đặt dự án không bật được); nó cần v2.1.323+, một phiên terminal tương tác, gói đăng ký Claude, tài khoản Console hoặc, từ v2.1.331, một nhà cung cấp cloud chẳng hạn như Amazon Bedrock, Google Cloud's Agent Platform hoặc Microsoft Foundry (không phải gateway), và Opus 5.5, Sonnet 5.5, Haiku 5.5 hoặc Fable 5.2. Khi bật tracing OpenTelemetry, nó cần v2.1.333+, và một số cài đặt khiến nó không khởi động được, chẳng hạn như `apiKeyHelper` trên kết nối trực tiếp tới Anthropic — xem [Code Mode](https://code.claude.com/docs/en/code-mode). [Tài liệu Code Mode](https://code.claude.com/docs/en/code-mode#code-mode-limitations) liệt kê Remote Control là không khả dụng và ghi rằng bạn không thể chuyển phiên thành phiên nền và `/fork` không thể khởi động một bản sao chạy nền; changelog v2.1.339 ghi rằng nó đã thêm Remote Control, `/background` và `/fork` vào Code Mode
 - **Chế Độ Quyền**: Kiểm soát những gì Claude được làm (`manual` — trước đây là `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`)
 - **Chế Độ Print**: Chạy Claude Code không tương tác cho tự động hóa và CI/CD (`claude -p`)
 - **Quản Lý Phiên**: Quản lý nhiều phiên làm việc
@@ -375,7 +376,7 @@ Bật/tắt trong phiên bằng `Alt+T` / `Option+T`, đặt effort bằng `/eff
 
 ## Chế Độ Auto
 
-Chế độ Auto là một chế độ quyền dùng bộ phân loại an toàn chạy nền để review từng hành động trước khi thực thi. Nó cho phép Claude làm việc tự chủ trong khi vẫn chặn các thao tác nguy hiểm. Chế độ này có trên mọi gói, nhưng cần model đủ điều kiện (Claude Opus 4.6 trở lên, Sonnet 4.6 trở lên, Haiku 5.5 hoặc một model Fable trên Anthropic API và Claude Platform on AWS; Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 hoặc một model Fable trên Bedrock, Vertex, Foundry và các phiên Claude apps gateway đã đăng nhập). Phía sau một gateway tại `ANTHROPIC_BASE_URL`, chế độ auto từ chối một model có tên trên gateway chứa "haiku", trừ `claude-haiku-5-5`, giống như cách nó từ chối Haiku 4.5 (v2.1.323). Trên gói Team và Enterprise, chế độ này bật mặc định — quản trị viên có thể tắt nó cho tổ chức trong cài đặt được quản lý.
+Chế độ Auto là một chế độ quyền dùng bộ phân loại an toàn chạy nền để review từng hành động trước khi thực thi. Nó cho phép Claude làm việc tự chủ trong khi vẫn chặn các thao tác nguy hiểm. Chế độ này có trên mọi gói, nhưng cần model đủ điều kiện (Claude Opus 4.6 trở lên, Sonnet 4.6 trở lên, Haiku 5.5 hoặc một model Fable trên Anthropic API, Claude Platform on AWS và Claude Models on Google Cloud (Anthropic managed); Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 hoặc một model Fable trên Bedrock, Vertex, Foundry và các phiên Claude apps gateway đã đăng nhập, theo tài liệu; changelog v2.1.328 bổ sung Opus 4.6 và Sonnet 4.6 ở đó, xem [Yêu Cầu](#yêu-cầu)). Phía sau một gateway tại `ANTHROPIC_BASE_URL`, chế độ auto từ chối một model có tên trên gateway chứa "haiku", trừ `claude-haiku-5-5`, giống như cách nó từ chối Haiku 4.5 (v2.1.323). Trên gói Team và Enterprise, chế độ này bật mặc định — quản trị viên có thể tắt nó cho tổ chức trong cài đặt được quản lý.
 
 ### Yêu Cầu
 
@@ -383,9 +384,11 @@ Chế độ auto chỉ khả dụng khi tài khoản của bạn đáp ứng t�
 
 - **Gói**: mọi gói.
 - **Tổ chức**: trên Team và Enterprise, chế độ auto khả dụng mặc định. Quản trị viên có thể tắt nó cho tổ chức bằng cách đặt `permissions.disableAutoMode` thành `"disable"` trong cài đặt được quản lý.
-- **Model**: trên Anthropic API và Claude Platform on AWS — Claude Opus 4.6 trở lên, Sonnet 4.6 trở lên, Haiku 5.5 hoặc một model Fable. Trên Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry và các phiên Claude apps gateway đã đăng nhập — chỉ Claude Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 (v2.1.293+) và các model Fable. Các model cũ hơn — Sonnet 4.5, Opus 4.5, Haiku 4.5 và các model claude-3 — không được hỗ trợ trên bất kỳ nhà cung cấp nào.
-- **Nhà cung cấp**: khả dụng mặc định trên Anthropic API, Claude Platform on AWS, Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry và các phiên Claude apps gateway đã đăng nhập. Từ v2.1.158 đến v2.1.206, chế độ auto bị tắt trên tất cả các nhà cung cấp này trừ Anthropic API và Claude Platform on AWS cho đến khi bạn đặt `CLAUDE_CODE_ENABLE_AUTO_MODE=1`; v2.1.207 đã bỏ yêu cầu này. Biến này vẫn được chấp nhận để tương thích và không còn tác dụng từ v2.1.207 trở đi.
+- **Model**: trên Anthropic API, Claude Platform on AWS và Claude Models on Google Cloud (Anthropic managed) — Claude Opus 4.6 trở lên, Sonnet 4.6 trở lên, Haiku 5.5 hoặc một model Fable. Trên Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry và các phiên Claude apps gateway đã đăng nhập — chỉ Claude Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 (v2.1.293+) và các model Fable, như [tài liệu chế độ quyền](https://code.claude.com/docs/en/permission-modes#auto-mode-on-bedrock-agent-platform-or-foundry) ghi; changelog v2.1.328 ghi rằng nó đã thêm chế độ auto cho Claude Opus 4.6 và Sonnet 4.6 trên Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry và Claude apps gateway. Các model cũ hơn — Sonnet 4.5, Opus 4.5, Haiku 4.5 và các model claude-3 — không được hỗ trợ trên bất kỳ nhà cung cấp nào.
+- **Nhà cung cấp**: khả dụng mặc định trên Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon Bedrock, Google Cloud's Agent Platform (Vertex AI), Microsoft Foundry và các phiên Claude apps gateway đã đăng nhập. Từ v2.1.158 đến v2.1.206, chế độ auto bị tắt trên tất cả các nhà cung cấp này trừ Anthropic API và Claude Platform on AWS cho đến khi bạn đặt `CLAUDE_CODE_ENABLE_AUTO_MODE=1`; v2.1.207 đã bỏ yêu cầu này. Biến này vẫn được chấp nhận để tương thích và không còn tác dụng từ v2.1.207 trở đi.
 - **Bộ phân loại**: tốn thêm chi phí token, trừ trên gói Enterprise và tài khoản Claude API, nơi v2.1.278+ chạy việc kiểm tra phía server miễn phí
+
+> **Kiểm tra tích hợp sẵn sắp kết thúc (v2.1.339, changelog)**: trong các phiên kết nối tới Anthropic trực tiếp hoặc qua một gateway mà không nhận được kiểm tra phía server thay thế cho nó, Claude Code giờ cảnh báo rằng kiểm tra an toàn tích hợp sẵn của chế độ auto sắp kết thúc; trong các phiên kết nối tới Anthropic trực tiếp hoặc qua một gateway, nó cũng cảnh báo những gì sẽ thay đổi đối với các hook chỉnh sửa đầu vào của công cụ khi nó kết thúc. Tài liệu chế độ quyền vẫn ghi rằng Claude Code có thể quay về dùng các request bộ phân loại của chính nó khi server không review phiên.
 
 ### Bật Chế Độ Auto
 
@@ -426,6 +429,8 @@ Bộ phân loại chạy nền đánh giá từng hành động theo thứ tự 
 2. **Đọc/chỉnh sửa được tự động phê duyệt** -- Việc đọc và chỉnh sửa file được cho qua tự động
 3. **Bộ phân loại** -- Bộ phân loại chạy nền review hành động
 4. **Dự phòng** -- Quay về hỏi người dùng sau 3 lần chặn liên tiếp hoặc tổng cộng 20 lần chặn
+
+> **Các rule allow rộng bị gác lại trong chế độ auto**: khi vào chế độ auto, Claude Code bỏ các rule allow cấp quyền thực thi code tùy ý, như `Bash(*)` cho mọi lệnh, các trình thông dịch có wildcard như `Bash(python*)`, các rule shell bắt đầu bằng wildcard, một số đường dẫn có wildcard như `Bash($HOME/bin/*)`, các lệnh run của trình quản lý gói, và các rule allow `Agent` và `Monitor`. Các rule hẹp như `Bash(npm test)` vẫn có hiệu lực, và các rule bị bỏ sẽ quay lại khi bạn rời chế độ auto. Changelog mở rộng danh sách này: v2.1.326 còn bỏ qua một số rule shell có wildcard, chẳng hạn những rule không nêu tên chương trình nào, và v2.1.327 bỏ qua các rule chạy bất kỳ gói nào, như `Bash(pnpm dlx *)`, cùng các dạng đường dẫn hoặc phiên bản của những rule nó vốn đã bỏ qua (`/usr/bin/npm run:*`). Khi đó, bước kiểm tra an toàn sẽ quyết định các lệnh này.
 
 ### Các Hành Động Bị Chặn Mặc Định
 
@@ -735,7 +740,7 @@ Với một tác vụ một lần mà bạn đã hiểu rõ, một tác nhân đ
 ### Khởi Chạy và Theo Dõi
 
 - **Khởi chạy**: yêu cầu Claude tạo workflow cho tác vụ (ví dụ "run a workflow to review every file in `src/`"). Claude viết script điều phối và chạy nó ở nền.
-- **Theo dõi**: lệnh `/workflows` hiển thị các lượt chạy workflow đang chạy và đã hoàn thành với tiến độ trực tiếp.
+- **Theo dõi**: lệnh `/workflows` hiển thị các lượt chạy workflow đang chạy và đã hoàn thành với tiến độ trực tiếp. [Tài liệu workflow](https://code.claude.com/docs/en/workflows#resume-after-a-pause) ghi rằng bạn tiếp tục một lượt chạy đang tạm dừng ở đó bằng cách chọn nó và nhấn `p`, và khởi chạy lại một lượt chạy bạn đã dừng bằng cách yêu cầu Claude; changelog v2.1.345 ghi rằng `p` cũng tiếp tục các workflow đã thất bại hoặc đã bị bạn dừng, và các tác nhân đã hoàn thành sẽ không chạy lại.
 - **`ultracode`**: bật nó bằng nút Ultracode trong thanh trượt `/effort` (Tab) hoặc `/effort ultracode [on|off]` — khi đó Claude điều phối workflow động theo mặc định, ở bất kỳ mức effort nào phiên đang chạy. Từ v2.1.284, nút bật/tắt giữ nguyên mức effort (trước đây nó ép `xhigh`); `--effort ultracode` và `effortLevel: "ultracode"` của Agent SDK vẫn đặt `xhigh`. `/effort ultracode` kéo dài trong phiên; đặt khóa `ultracode` trong cài đặt để mọi phiên khởi động với nó (`effortLevel` và `CLAUDE_CODE_EFFORT_LEVEL` không chấp nhận `ultracode`). (Từ v2.1.160, từ khóa kích hoạt là `ultracode`; từ "workflow" đơn thuần không còn kích hoạt một lượt chạy.)
 
 Workflow xây dựng trên mô hình tác nhân con — xem [Tác Nhân Con](../04-subagents/README.md) để biết cách định nghĩa và giới hạn phạm vi từng tác nhân.
@@ -746,7 +751,7 @@ Workflow xây dựng trên mô hình tác nhân con — xem [Tác Nhân Con](../
 
 Tác vụ theo lịch cho phép bạn chạy prompt tự động theo lịch lặp lại hoặc dưới dạng nhắc nhở một lần. Các tác vụ gắn với phiên — chúng chỉ kích hoạt khi Claude Code đang chạy. Khi bạn tiếp tục phiên bằng `--resume` hoặc `--continue`, Claude Code khôi phục các tác vụ chưa hết hạn, trừ các tác vụ một lần đã quá giờ và `/loop` tự điều nhịp (chạy lại `/loop` để khởi động lại nó). Có từ v2.1.72+.
 
-> **"Routines" giờ là "cloud scheduled tasks" (tháng 10/2026)**: Tài liệu của Anthropic đã đổi tên Routines — các tác vụ cloud bạn tạo bằng `/schedule` (alias `/routines`; xem bên dưới) — thành **cloud scheduled tasks (formerly routines)**, và gọi các tác vụ `/loop` và cron trên trang này là **session-scoped scheduled tasks**. Tên cũ vẫn còn trong URL `claude.ai/code/routines`, API `/fire` và nút bật/tắt quản trị **Scheduled tasks (Was Routines)**.
+> **"Routines" giờ là "cloud scheduled tasks" (tháng 10/2026)**: Tài liệu của Anthropic đã đổi tên Routines — các tác vụ cloud bạn tạo bằng `/schedule` (alias `/routines`; xem bên dưới) — thành **cloud scheduled tasks (formerly routines)**, và gọi các tác vụ `/loop` và cron trên trang này là **session-scoped scheduled tasks**. Tên cũ vẫn còn trong URL `claude.ai/code/routines`, API `/fire` và nút bật/tắt quản trị **Scheduled tasks (Was Routines)**. Cách diễn đạt của chính Claude Code đã đổi theo ở v2.1.332 (theo changelog): `/schedule`, các lời nhắc quyền và đề xuất cloud của `/loop` ghi "cloud scheduled task" thay vì "routine" hay "cloud schedule", và `/routines` vẫn hoạt động.
 
 ### Lệnh `/loop`
 
@@ -780,7 +785,8 @@ in 45 minutes, run the integration tests
 **Giới hạn và hành vi**:
 - Tối đa **50 tác vụ theo lịch** mỗi phiên
 - Gắn với phiên — được khôi phục khi `--resume`/`--continue` nếu chưa hết hạn
-- Tác vụ lặp lại tự hết hạn **7 ngày** sau khi tạo (chúng kích hoạt một lần cuối rồi tự xóa)
+- Tác vụ lặp lại tự hết hạn **30 ngày** sau khi tạo (7 ngày trước v2.1.330; các tác vụ lặp lại được tạo bằng `CronCreate` trên những phiên bản đó vẫn giữ giới hạn này). Chúng kích hoạt một lần cuối rồi tự xóa
+- Một `/loop` tự điều nhịp (không có khoảng thời gian) cũng có thể dừng khi một lần lặp kết thúc mà Claude không lên lịch cho lần tiếp theo; đặt `CLAUDE_CODE_LOOP_KEEPALIVE=1` để chạy thêm một lần lặp, khoảng 20 phút sau, khi lần lặp thứ hai trở đi của một loop tự điều nhịp tương tác kết thúc mà không có gì được lên lịch
 - Tác vụ chỉ kích hoạt khi Claude Code đang chạy — không bù cho các lần bị lỡ
 
 > **Skill khai báo `allowed-tools` hoặc hook sẽ hỏi trước (v2.1.325)**: changelog bổ sung rằng tác vụ theo lịch và `/loop` giờ sẽ hỏi trước khi chạy một skill khai báo `allowed-tools` hoặc hook; thêm `Skill(name)` vào `permissions.allow` để chạy nó mà không cần người giám sát. "Always allow" trong các host Desktop, IDE và SDK giờ chỉ đưa ra riêng một rule khi việc lưu rule đó sẽ cho phép lại chính lệnh đó, nên một tác vụ theo lịch từng dựa vào một rule như vậy giờ có thể phải chờ bạn. Tài liệu về tác vụ theo lịch chưa liệt kê thay đổi nào trong hai thay đổi này.
@@ -792,7 +798,7 @@ in 45 minutes, run the integration tests
 | **Jitter cho tác vụ lặp lại** | Chạy trễ tối đa một nửa khoảng cách tới lần chạy kế tiếp, không quá 30 phút; tác vụ `*/5 * * * *` (do `/loop 5m` tạo) không bị trễ và bắt đầu sớm 15 giây |
 | **Jitter cho tác vụ một lần** | Sớm tối đa 90 giây khi được lên lịch vào `:00` hoặc `:30` |
 | **Lần kích hoạt bị lỡ** | Không bù — bị bỏ qua nếu Claude Code không chạy |
-| **Tính bền vững** | Được khôi phục khi `--resume`/`--continue`, trừ tác vụ đã hết hạn, tác vụ một lần đã quá giờ và `/loop` tự điều nhịp; các lần chạy bị lỡ không được bù |
+| **Tính bền vững** | Được khôi phục khi `--resume`/`--continue`, trừ tác vụ đã hết hạn, tác vụ một lần đã quá giờ và `/loop` tự điều nhịp; các lần chạy bị lỡ không được bù; chọn **Exit and stop tasks** khi bạn thoát giữa các lượt sẽ kết thúc các tác vụ của phiên này để chúng không quay lại khi resume (v2.1.329) |
 
 ### Tác Vụ Theo Lịch Trên Cloud
 
@@ -833,9 +839,9 @@ Chế độ quyền kiểm soát những hành động Claude có thể thực h
 | Chế độ | Hành vi |
 |---|---|
 | `manual` | Chỉ đọc file; hỏi cho mọi hành động khác. Đổi tên từ `default` trong v2.1.200 — `default` vẫn được chấp nhận như alias |
-| `acceptEdits` | Đọc và chỉnh sửa file; hỏi khi chạy lệnh |
+| `acceptEdits` | Đọc và chỉnh sửa file. [Tài liệu chế độ quyền](https://code.claude.com/docs/en/permission-modes#auto-approve-file-edits-with-acceptedits-mode) ghi rằng nó cũng tự động phê duyệt các lệnh hệ thống file phổ biến (`mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`) và hỏi khi chạy các lệnh khác; changelog v2.1.340 ghi rằng nó hỏi trước mọi lệnh `mv`, và các lần chạy headless, chạy nền và theo lịch ở chế độ này cần một quy tắc cho phép như `Bash(mv *)` |
 | `plan` | Chỉ đọc file (chế độ nghiên cứu, không chỉnh sửa) |
-| `auto` | Mọi hành động, có kiểm tra của bộ phân loại an toàn chạy nền. Cần model đủ điều kiện (Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 hoặc một model Fable trên mọi nhà cung cấp; Opus 4.6 và Sonnet 4.6 cũng đủ điều kiện trên Anthropic API và Claude Platform on AWS) và nhà cung cấp phù hợp — có trên mọi gói, xem [Chế Độ Auto](#chế-độ-auto) |
+| `auto` | Mọi hành động, có kiểm tra của bộ phân loại an toàn chạy nền. Cần model đủ điều kiện (Sonnet 5 trở lên, Opus 4.7 trở lên, Haiku 5.5 hoặc một model Fable trên mọi nhà cung cấp; Opus 4.6 và Sonnet 4.6 cũng đủ điều kiện trên Anthropic API, Claude Platform on AWS và Claude Models on Google Cloud (Anthropic managed), theo tài liệu, và changelog v2.1.328 bổ sung chúng trên Bedrock, Agent Platform, Foundry và Claude apps gateway) và nhà cung cấp phù hợp — có trên mọi gói, xem [Chế Độ Auto](#chế-độ-auto) |
 | `bypassPermissions` | Mọi hành động mà không hỏi, trừ những hành động không chế độ nào tự động phê duyệt, như các lệnh xóa `rm` trên đường dẫn quan trọng (nguy hiểm) |
 | `dontAsk` | Chỉ các công cụ đã được phê duyệt trước mới thực thi; mọi công cụ khác bị từ chối |
 
@@ -1616,6 +1622,8 @@ Dòng trạng thái là một lệnh tùy chỉnh mà đầu ra của nó đư�
 | Repo | `pr.number`, `pr.review_state`, `workspace.project_dir`, `workspace.added_dirs`, `workspace.git_worktree`, `workspace.repo.host` |
 | Worktree | `worktree.name`, `.branch`, `.path`, `.original_branch`, `.original_cwd` |
 
+> **`used_percentage` được tính theo cửa sổ auto-compact (v2.1.336)**: trong một phiên cục bộ, `context_window.used_percentage` là `total_input_tokens` tính theo phần trăm của cửa sổ auto-compact của bạn, hoặc của `context_window_size` khi auto-compact tắt, và `remaining_percentage` bằng `100` trừ đi giá trị đó. Changelog bổ sung rằng giá trị này khớp với `/context`. Để theo dõi toàn bộ cửa sổ ngữ cảnh của model, hãy tính `total_input_tokens * 100 / context_window_size`. Trước v2.1.336, `used_percentage` là phần trăm của `context_window_size`.
+
 ### Ví dụ
 
 ```bash
@@ -1644,7 +1652,7 @@ Chuyển renderer bằng lệnh `/tui`, hoặc đặt `CLAUDE_CODE_NO_FLICKER=1`
 
 ```bash
 /tui fullscreen               # chuyển sang toàn màn hình từ bên trong phiên
-/tui default                  # chuyển về renderer cổ điển
+/tui classic                  # chuyển về renderer cổ điển (v2.1.327+; /tui default vẫn dùng được)
 CLAUDE_CODE_NO_FLICKER=1 claude  # khởi động thẳng ở chế độ toàn màn hình
 ```
 
@@ -1841,6 +1849,8 @@ Ba cách kết nối từ thiết bị khác:
 2. **Mã QR** — Nhấn `spacebar` sau khi khởi động để hiển thị mã QR có thể quét
 3. **Tìm theo tên** — Duyệt các phiên của bạn tại claude.ai/code hoặc trong ứng dụng di động Claude (iOS/Android)
 
+Tại claude.ai/code (v2.1.345): trong hầu hết các phiên cloud và phiên Điều khiển từ xa mới, bảng (panel) của một tác nhân con đang chạy có ô nhập tin nhắn riêng; với Điều khiển từ xa, cần Claude Code v2.1.339 trở lên (changelog). Trong các phiên có sẵn chế độ nhanh (fast mode), menu mô hình có công tắc **Fast mode**, công tắc này yêu cầu phiên chạy v2.1.340 trở lên. Ở chế độ server hoặc trong ứng dụng Desktop, hãy dùng công tắc đó thay cho `/fast on`, và kiểm tra chi phí trước, vì nó có hiệu lực ngay lập tức ([Remote Control limitations](https://code.claude.com/docs/en/remote-control#limitations)).
+
 ### Bảo mật
 
 - **Không mở cổng inbound** nào trên máy của bạn
@@ -1888,7 +1898,9 @@ Quản trị viên trên gói Team hoặc Enterprise có thể chặn hoàn toà
 }
 ```
 
-Cài đặt này được tôn trọng ở phạm vi **managed/policy** (ví dụ `/Library/Application Support/ClaudeCode/managed-settings.json` trên macOS) nên người dùng cá nhân không thể ghi đè. Hữu ích khi cần bắt buộc chỉ thực thi cục bộ trên toàn tổ chức.
+Đặt nó trong cài đặt **managed/policy** (ví dụ `/Library/Application Support/ClaudeCode/managed-settings.json` trên macOS) để bắt buộc áp dụng trên từng thiết bị. Từ v2.1.339, giá trị `true` từ bất kỳ phạm vi cài đặt nào cũng có hiệu lực kể cả khi một phạm vi cao hơn đặt `false`, nên để dùng lại Điều khiển từ xa ở nơi nó hiện đang bị tắt, hãy xóa `disableRemoteControl: true` khỏi các file cài đặt của bạn (tài liệu tham chiếu cài đặt; changelog). Hữu ích khi cần bắt buộc chỉ thực thi cục bộ trên toàn tổ chức.
+
+> **Tự động kết nối sẽ hỏi trước (v2.1.339)**: khi giá trị mặc định tự động kết nối (auto-connect) áp dụng cho bạn đang bật, Claude Code sẽ hỏi trong phiên terminal trước khi bật Điều khiển từ xa. Quản trị viên đặt `remoteControlAtStartup` thành `true` trong một chính sách MDM hoặc một file `managed-settings.json` vẫn bật nó, kể cả với các nhà phát triển đã chọn tắt. Khi chỉ được đặt trong cài đặt do server quản lý (server-managed settings), nó giữ tự động kết nối ở trạng thái tắt với các nhà phát triển đã chọn tắt và hỏi những người chưa chọn (tài liệu Điều khiển từ xa).
 
 > **Khi Điều khiển từ xa bị tự động tắt ở các tier API key (v2.1.139)**: Điều khiển từ xa bị **âm thầm tắt** bất cứ khi nào một trong các biến sau được đặt, kể cả khi bạn đồng thời đăng nhập bằng claude.ai:
 >
@@ -1929,7 +1941,7 @@ Hoặc từ bên trong REPL tương tác:
 ```
 
 `/tp` là alias của `/teleport`. Cả hai đều cần gói đăng ký claude.ai. Các phiên cloud
-hiển thị gợi ý `/teleport` giải thích cách tiếp tục ở cục bộ (v2.1.223). Nếu phiên cloud đã được nén (compact), chỉ phần tóm tắt được chuyển sang — các tin nhắn trước đó mà nó tóm tắt không được sao chép vào terminal của bạn (Claude Code cảnh báo điều này từ v2.1.311).
+hiển thị gợi ý `/teleport` giải thích cách tiếp tục ở cục bộ (v2.1.223). Nếu phiên cloud đã được nén (compact), chỉ phần tóm tắt được chuyển sang — các tin nhắn trước đó mà nó tóm tắt không được sao chép vào terminal của bạn (Claude Code cảnh báo điều này từ v2.1.311). Nếu `claude --teleport` in ra `was not checked out`, hãy dừng mọi lệnh Claude vẫn đang chạy trong bản checkout của bạn, rồi chạy các lệnh git mà nó in ra trong terminal của chính bạn; từ v2.1.330, trong một số thiết lập nó in các lệnh đó ra thay vì tự chạy, và với `-p` nó thoát với mã 1 cho đến khi bạn chuyển nhánh (changelog).
 
 > **Nguồn từ changelog**: changelog v2.1.223 cho thấy một dạng có đối số,
 > `claude --teleport <session id>`, nhảy thẳng tới một phiên đã biết. Tài liệu tham chiếu
@@ -1946,13 +1958,14 @@ hiển thị gợi ý `/teleport` giải thích cách tiếp tục ở cục b�
 
 ## Ứng Dụng Desktop
 
-Ứng dụng Claude Code Desktop cung cấp một ứng dụng độc lập với review diff trực quan, các phiên song song và connector tích hợp. Có trên macOS và Windows (gói Pro, Max, Ultra, Team và Enterprise).
+Ứng dụng Claude Code Desktop cung cấp một ứng dụng độc lập với review diff trực quan, các phiên song song và connector tích hợp. Có trên macOS và Windows, cùng bản beta cho Linux (gói Pro, Max, Ultra, Team và Enterprise).
 
 ### Cài Đặt
 
 Tải về từ [claude.ai](https://claude.ai) cho nền tảng của bạn:
 - **macOS**: Bản build Universal (Apple Silicon và Intel)
 - **Windows**: Có trình cài đặt x64 và ARM64
+- **Linux** (beta): cài đặt bằng apt; xem [Claude Desktop on Linux](https://code.claude.com/docs/en/desktop-linux)
 
 Xem [Desktop Quickstart](https://code.claude.com/docs/en/desktop-quickstart) để biết hướng dẫn thiết lập.
 
@@ -1963,6 +1976,8 @@ Chuyển phiên CLI hiện tại sang Ứng dụng Desktop:
 ```
 /desktop
 ```
+
+`/desktop`, và `claude --desktop` từ shell của bạn, cần gói đăng ký Claude và hoạt động trên macOS, Windows và Linux bên ngoài WSL. Windows trên Arm64 cần v2.1.334+, còn Linux cần v2.1.335+ và một môi trường desktop đồ họa; trên Linux, chúng không khả dụng trong Docker, qua SSH hoặc trong một phiên nền. Cả hai đều không hoạt động với xác thực bằng API key hoặc trên Amazon Bedrock, Google Cloud's Agent Platform hay Microsoft Foundry.
 
 ### Tính năng cốt lõi
 
@@ -2188,15 +2203,17 @@ claude --settings '{"sandbox": {"enabled": true}}'
 
 > **Bật sandbox không còn bỏ qua lời nhắc quyền nữa (từ v2.1.324 theo settings reference; changelog liệt kê nó trong v2.1.325)**: `sandbox.autoAllowBashIfSandboxed` giờ mặc định là `false`, nên các lệnh Bash trong sandbox đi qua luồng quyền thông thường, và các rule allow cùng chế độ quyền của bạn sẽ quyết định. Tab **Mode** của `/sandbox` gọi đây là chế độ quyền thông thường (regular permissions); các ví dụ file cài đặt và theo từng phiên ở trên bắt đầu ở chế độ này. Để chạy các lệnh trong sandbox mà không có lời nhắc quyền (chế độ auto-allow), hãy đặt thêm `"autoAllowBashIfSandboxed": true` trong khối `sandbox`, ví dụ `claude --settings '{"sandbox": {"enabled": true, "autoAllowBashIfSandboxed": true}}'`. Trong cài đặt được quản lý (managed settings), hãy thêm nó vào khối `sandbox` của nguồn managed có thứ hạng cao nhất của bạn.
 >
-> Auto-allow vẫn có giới hạn: các lệnh không thể chạy trong sandbox đi qua luồng quyền thông thường; các rule `deny` và các rule `ask` theo nội dung như `Bash(git push *)` vẫn áp dụng, dù một rule ask `Bash` trần bị bỏ qua với các lệnh trong sandbox, trừ khi ở chế độ lập kế hoạch (plan mode); `rm` hoặc `rmdir` nhắm vào một đường dẫn quan trọng (critical path) đi qua luồng quyền thông thường; các lệnh của công cụ Monitor không được tự động phê duyệt; và `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` tắt auto-allow. Một số lệnh trong sandbox, như `FOO=bar npm test`, `make CC=clang` hoặc `eval "ls"`, cũng đi qua luồng quyền thông thường, nơi các rule allow và chế độ quyền của bạn quyết định. Ở chế độ lập kế hoạch (plan mode), auto-allow không nới rộng việc phê duyệt. Xem danh sách đầy đủ tại [Auto-allow mode](https://code.claude.com/docs/en/sandboxing#auto-allow-mode).
+> Auto-allow vẫn có giới hạn: các lệnh không thể chạy trong sandbox đi qua luồng quyền thông thường; các rule `deny` và các rule `ask` theo nội dung như `Bash(git push *)` vẫn áp dụng, dù một rule ask `Bash` trần bị bỏ qua với các lệnh trong sandbox, trừ khi ở chế độ lập kế hoạch (plan mode) và, từ v2.1.345, ở chế độ auto; từ v2.1.345, một số lệnh nêu tên một đường dẫn thuộc một rule deny `Read` hoặc `Edit` vẫn có thể hỏi hoặc bị chặn, kể cả khi đường dẫn đó nằm trong danh sách `allowRead`; `rm` hoặc `rmdir` nhắm vào một đường dẫn quan trọng (critical path) đi qua luồng quyền thông thường; các lệnh của công cụ Monitor không được tự động phê duyệt; và `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` tắt auto-allow. Một số lệnh trong sandbox, như `FOO=bar npm test`, `make CC=clang` hoặc `eval "ls"`, cũng đi qua luồng quyền thông thường, nơi các rule allow và chế độ quyền của bạn quyết định. Ở chế độ lập kế hoạch (plan mode), auto-allow không nới rộng việc phê duyệt. Xem danh sách đầy đủ tại [Commands auto-allow can still ask about](https://code.claude.com/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about).
+>
+> **Auto-allow và chế độ auto (v2.1.345)**: auto-allow là một chế độ sandbox, còn chế độ auto là một chế độ quyền. Từ v2.1.345, auto-allow không phê duyệt lệnh ở chế độ auto: bộ phân loại kiểm tra các lệnh Bash trong sandbox như mọi lệnh khác, và một rule ask `Bash` trần áp dụng cho mọi lệnh Bash. Nếu ở chế độ auto lệnh nào cũng hỏi bạn, hãy gỡ rule đó hoặc thu hẹp nó về các lệnh cụ thể, như `Bash(git push *)`. Ở các phiên bản trước, các lệnh được auto-allow phê duyệt có thể bỏ qua bộ phân loại ([How permissions interact with sandboxing](https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing)).
 
 ### Các Cài Đặt Cấu Hình
 
 | Cài đặt | Mô tả |
 |---------|-------------|
 | `sandbox.enabled` | Bật hoặc tắt sandboxing |
-| `sandbox.failIfUnavailable` | Báo lỗi nếu không thể kích hoạt sandboxing. Claude Code trên web, tác vụ theo lịch trên cloud và các phiên cloud của Cowork vẫn khởi động bất chấp cài đặt này (v2.1.325): container được host không có sandbox cho lệnh. Changelog bổ sung điều này; settings reference chưa liệt kê nó |
-| `sandbox.autoAllowBashIfSandboxed` | Chạy các lệnh Bash trong sandbox mà không có lời nhắc quyền (chế độ auto-allow). Mặc định `false` từ v2.1.324 theo settings reference (changelog liệt kê nó trong v2.1.325), nên các lệnh trong sandbox đi qua các rule allow và chế độ quyền của bạn; xem ghi chú ở trên để biết những gì vẫn hỏi khi đặt `true` |
+| `sandbox.failIfUnavailable` | Từ chối khởi động khi sandbox không thể khởi động, thay vì chạy mà không có sandbox — trừ trong môi trường do Anthropic host, nơi phiên vẫn có thể khởi động (settings reference). Claude Code trên web, tác vụ theo lịch trên cloud và các phiên cloud của Cowork vẫn khởi động bất chấp cài đặt này (v2.1.325): container được host không có sandbox cho lệnh. Khi không có khóa này, [settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable) ghi rằng Claude Code chạy lệnh mà không có sandbox; changelog v2.1.328 ghi rằng lệnh Bash trong sandbox tiếp theo bị từ chối và báo rằng sandbox đã tắt cho phiên |
+| `sandbox.autoAllowBashIfSandboxed` | Chạy các lệnh Bash trong sandbox mà không có lời nhắc quyền (chế độ auto-allow). Mặc định `false` từ v2.1.324 theo settings reference (changelog liệt kê nó trong v2.1.325), nên các lệnh trong sandbox đi qua các rule allow và chế độ quyền của bạn; xem ghi chú ở trên để biết những gì vẫn hỏi khi đặt `true`. Từ v2.1.345, cài đặt này không phê duyệt lệnh ở chế độ auto |
 | `sandbox.filesystem.allowWrite` | Các đường dẫn được phép ghi |
 | `sandbox.filesystem.allowRead` | Các đường dẫn được phép đọc |
 | `sandbox.filesystem.denyRead` | Các đường dẫn bị từ chối đọc |
@@ -2204,15 +2221,17 @@ claude --settings '{"sandbox": {"enabled": true}}'
 | `sandbox.network.deniedDomains` | Các domain bị chặn kể cả khi wildcard trong `allowedDomains` lẽ ra cho phép (v2.1.113+) |
 | `sandbox.network.strictAllowlist` | (v2.1.219) Từ chối các host không nằm trong danh sách cho phép đối với lệnh trong sandbox mà không hỏi |
 | `sandbox.enableWeakerNetworkIsolation` | Bật cô lập mạng yếu hơn trên macOS |
-| `sandbox.bwrapPath` | (v2.1.133+, Linux/WSL) Đường dẫn tới binary `bubblewrap`. Mặc định: tìm trong `$PATH`. |
-| `sandbox.socatPath` | (v2.1.133+, Linux/WSL) Đường dẫn tới binary `socat`. Mặc định: tìm trong `$PATH`. |
-| `sandbox.credentials` | (v2.1.187+) Chặn các lệnh trong sandbox đọc file thông tin xác thực và biến môi trường bí mật. |
+| `sandbox.bwrapPath` | (v2.1.133+, Linux/WSL) Đường dẫn tới binary `bubblewrap`. Chỉ trong cài đặt được quản lý; hãy dùng đường dẫn tuyệt đối, vì Claude Code bỏ đường dẫn tương đối. Mặc định: không đặt, nên Claude Code tìm `bwrap` trên `PATH` ([settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath)); changelog v2.1.346 ghi rằng sandbox trên Linux giờ khởi động `bwrap` của hệ thống ngay cả khi có bản khác đứng trước trên `PATH`, và cài đặt được quản lý này chọn một bản khác. |
+| `sandbox.socatPath` | (v2.1.133+, Linux/WSL) Đường dẫn tới binary `socat`. Chỉ trong cài đặt được quản lý; hãy dùng đường dẫn tuyệt đối, vì Claude Code bỏ đường dẫn tương đối. Mặc định: không đặt, nên Claude Code tìm `socat` trên `PATH` ([settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-socatpath)); changelog v2.1.346 ghi rằng sandbox trên Linux giờ khởi động `socat` của hệ thống ngay cả khi có bản khác đứng trước trên `PATH`, và cài đặt được quản lý này chọn một bản khác. |
+| `sandbox.credentials` | (v2.1.187+) Chặn các lệnh trong sandbox đọc file thông tin xác thực và biến môi trường bí mật. Từ v2.1.341, Claude Code còn ẩn các vị trí thông tin xác thực phổ biến theo mặc định; khóa `preset` kiểm soát danh sách đó (xem [Thông Tin Xác Thực Bị Ẩn Theo Mặc Định](#thông-tin-xác-thực-bị-ẩn-theo-mặc-định-v21341)). |
 | `sandbox.allowAppleEvents` | (v2.1.181+, macOS) Chọn cho phép lệnh trong sandbox gửi Apple Events. |
 | `sandbox.filesystem.disabled` | (v2.1.216+) Bỏ qua hoàn toàn cô lập hệ thống file trong khi vẫn thực thi cô lập mạng — hữu ích khi sandbox file làm hỏng công cụ nhưng kiểm soát lưu lượng mạng ra ngoài vẫn phải hoạt động. Chỉ được tôn trọng từ cài đặt user, cài đặt được quản lý hoặc `--settings`; cài đặt project không thể đặt nó. |
 | `sandbox.excludedCommands` | Các mẫu lệnh theo cú pháp rule `Bash(...)`, như `"docker compose *"`, chạy bên ngoài sandbox và đi qua luồng quyền thông thường — nhưng chỉ khi các mục của bạn bao phủ mọi lệnh trong lời gọi Bash (chỉ một mục `docker compose *` vẫn để `npm ci && docker compose build` chạy trong sandbox), và một số dạng, như `sudo`, `cd`, chuyển hướng (redirection) hoặc heredoc, vẫn chạy trong sandbox ngay cả khi đó (v2.1.314 đã sửa mô tả của cài đặt này). Từ v2.1.309, khi sandbox được bật nhưng không thể chạy, chúng sẽ hỏi trước khi ghi vào các đường dẫn trong danh sách ghi của sandbox |
 | `sandbox.allowNestedUserNamespaces` | (v2.1.305+, Linux/WSL2) Cho phép lệnh trong sandbox tạo user namespace (sandbox của Chromium/Electron, bubblewrap lồng nhau, `unshare`). Điều này tắt một ranh giới bảo mật; chỉ được tôn trọng từ cài đặt user hoặc cài đặt được quản lý hoặc `--settings`. Với Podman rootless, hãy dùng `excludedCommands` thay thế |
+| `sandbox.allowManagedExcludedCommandsOnly` | (v2.1.345, cài đặt được quản lý) Khi bật, chỉ quản trị viên mới có thể loại trừ lệnh khỏi sandbox (lấy từ changelog; tài liệu tham chiếu cài đặt chưa liệt kê nó) |
+| `sandbox.allowNewRepositories` | (v2.1.346+, macOS; cài đặt user hoặc cài đặt được quản lý) Cho phép các lệnh trong sandbox clone hoặc tạo một repository Git trong một thư mục mới nằm sâu tối đa hai cấp bên trong thư mục làm việc của bạn, như `lib` hoặc `vendor/lib`; một đường dẫn bắt đầu bằng dấu chấm, như `.build/lib`, vẫn bị chặn. Bật nó sẽ làm yếu sandbox. Mặc định `false`, khi đó một lệnh `git clone` trong sandbox vào một thư mục mới trong thư mục làm việc của bạn có thể thất bại với `Operation not permitted` |
 
-**Đường dẫn binary trên Linux/WSL** (v2.1.133+) — trỏ Claude Code tới các vị trí cài đặt không chuẩn:
+**Đường dẫn binary trên Linux/WSL** (v2.1.133+) — trong cài đặt được quản lý, trỏ Claude Code tới các vị trí cài đặt không chuẩn:
 
 ```json
 {
@@ -2222,6 +2241,10 @@ claude --settings '{"sandbox": {"enabled": true}}'
   }
 }
 ```
+
+> **Khi sandbox không thể khởi động (Linux và WSL, v2.1.341)**: Claude Code giờ cho biết lý do (changelog). Gõ `/status` để xem dòng **Sandbox not running** kèm lý do (v2.1.327+). Khi thiếu một chương trình mà sandbox cần, `/sandbox` chỉ hiển thị tab **Dependencies** của nó, tab này đánh dấu các chương trình còn thiếu và cũng có thể báo cáo hạn chế AppArmor của Ubuntu đối với bubblewrap; hãy cài đặt chúng hoặc khắc phục hạn chế đó, rồi khởi động lại Claude Code.
+
+> **Thay đổi của sandbox trong v2.1.345 và v2.1.346 (changelog)**: trên macOS và Linux, sandbox giữ chính chương trình Claude Code ở chế độ chỉ đọc, nên nếu dự án của bạn cài đặt Claude Code hoặc Agent SDK, hãy chạy `npm ci` hoặc cập nhật package đó bên ngoài sandbox (v2.1.346). Sandbox cũng tìm `@anthropic-ai/sandbox-runtime` trên `PATH` của bạn; nếu các công cụ Java mất kết nối mạng, hãy cài lại nó với `--prefix ~/.npm-global` (v2.1.345).
 
 Ví dụ `deniedDomains` ghi đè một wildcard rộng (v2.1.113+):
 
@@ -2239,6 +2262,16 @@ Ví dụ `deniedDomains` ghi đè một wildcard rộng (v2.1.113+):
 Wildcard cho mọi thứ trên `example.com` đi qua, nhưng `deniedDomains` vẫn chặn host được chỉ định cụ thể.
 
 > **Lưu ý** (v2.1.243): prompt xin quyền của công cụ Bash trong sandbox **không còn liệt kê các host mạng được phép**. Claude chỉ đơn giản thử gửi yêu cầu, và bạn phê duyệt từng host mới khi nó xuất hiện — nên đừng mong prompt hiển thị danh sách cho phép ngay từ đầu. Cùng bản phát hành này cũng không còn bỏ qua chi tiết vi phạm mạng khi lệnh bị chặn tình cờ thoát với mã `0`, nên một lần thành công trông có vẻ im lặng giờ vẫn báo cáo những gì đã bị chặn.
+
+### Thông Tin Xác Thực Bị Ẩn Theo Mặc Định (v2.1.341)
+
+Trên macOS, Linux và WSL2, sandbox giờ ẩn các vị trí thông tin xác thực phổ biến khỏi các lệnh trong sandbox theo mặc định: `~/.ssh` (trừ `known_hosts`, `allowed_signers` và tối đa 100 file `*.pub`), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`, `~/.terraform.d/credentials.tfrc.json` và `~/.terraformrc` của Terraform, `~/.gnupg`, và các file token đăng nhập của chính Claude Code. Thông tin xác thực của npm, GitHub CLI, Git qua HTTPS, Docker và Kubernetes vẫn đọc được, và danh sách này không bao gồm biến môi trường.
+
+- Danh sách này chỉ áp dụng cho các lệnh trong sandbox. Công cụ Read của Claude và các lần thử lại ngoài sandbox vẫn có thể đọc những vị trí này; để chặn công cụ Read, hãy thêm một rule deny như `Read(~/.aws/**)`.
+- Danh sách này không áp dụng nếu bạn tắt cô lập hệ thống file bằng `sandbox.filesystem.disabled`, hoặc, trên Linux và WSL2, nếu bạn đặt `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`. Một vị trí cũng đọc được nếu bạn khởi động Claude Code bên trong nó hoặc cấp quyền ghi cho nó, chẳng hạn bằng `filesystem.allowWrite` hoặc `--add-dir`. Trên Linux và WSL2, một lệnh có thể đọc một vị trí được tạo hoặc bị thay thế sau khi lệnh đó bắt đầu.
+- Trên Linux, từ v2.1.346, hầu hết các thao tác ghi mà một lệnh trong sandbox thực hiện vào `~/.ssh`, `~/.aws` hoặc `~/.okta` đang bị ẩn sẽ thất bại và báo lỗi; trước đây, chúng bị mất mà không có thông báo nào (changelog).
+- Để cho phép các lệnh trong sandbox đọc lại một vị trí, hãy thêm đúng đường dẫn của nó vào `sandbox.filesystem.allowRead` trong cài đặt user của bạn. Để tắt toàn bộ danh sách, hãy đặt `sandbox.credentials.preset` thành `"none"` (mặc định là `"standard"`; chỉ trong cài đặt user hoặc cài đặt được quản lý).
+- Một số phiên trong tab **Code** của Claude Desktop vẫn để những vị trí này đọc được, kể cả với `"standard"`. Ví dụ, từ v2.1.345, khi chỉ có `allowedWorkspaceFolders` của Claude Desktop bật sandbox, các lệnh trong sandbox ở đó lại có thể đọc các thông tin đăng nhập SSH và cloud đã lưu (changelog). Những phiên Desktop nào ẩn các vị trí này có thể thay đổi, nên trong `~/.claude/settings.json`, hãy thêm một mục `deny` vào `sandbox.credentials.files` cho mỗi vị trí bạn cần ẩn, và thêm mỗi vị trí bạn cần đọc được vào `sandbox.filesystem.allowRead` ([Hidden credentials in Claude Desktop](https://code.claude.com/docs/en/sandbox-reference#hidden-credentials-in-claude-desktop)).
 
 ### Che Giấu Thông Tin Xác Thực (v2.1.221, v2.1.224)
 
@@ -2345,7 +2378,10 @@ Từ v2.1.83, quản trị viên có thể triển khai nhiều file cài đặt
 | `workflowSizeGuideline` | (v2.1.219) Đặt [hướng dẫn kích thước workflow động](#workflow-động) mang tính tư vấn. Đọc được từ mọi file cài đặt, không chỉ cài đặt được quản lý; khi một file đặt nó, dòng **Dynamic workflow size** bị ẩn khỏi `/config` |
 | `wslInheritsWindowsSettings` | Chỉ Windows/WSL (v2.1.118+): khi `true`, Claude Code chạy trong WSL kế thừa cài đặt được quản lý từ host Windows, nên các chính sách doanh nghiệp triển khai qua Registry/MDM được áp dụng đồng nhất trên cả shell Windows và WSL |
 | `parentSettingsBehavior` | (v2.1.133+, cấp quản trị) Kiểm soát cách `managedSettings` của SDK gộp với cài đặt của tiến trình cha. `"first-wins"` giữ thứ tự ưu tiên hiện có (cài đặt trước thắng khi xung đột); `"merge"` gộp sâu các giá trị. |
+| `permissions.webFetchAllowRulesSkipAsk` | (v2.1.345) Claude truy cập (fetch) các trang web bạn cho phép mà không hỏi, kể cả khi một rule khiến nó phải hỏi với mọi trang khác (lấy từ changelog; tài liệu tham chiếu cài đặt chưa liệt kê nó) |
 | Chính sách tùy chỉnh | Chính sách quyền và công cụ riêng của tổ chức |
+
+> **Giá trị không hợp lệ trong khối `sandbox` được quản lý (thay đổi không tương thích ngược từ v2.1.283, được thông báo trong v2.1.345)**: Claude Code không còn bỏ qua chúng, nên chúng có thể hạn chế lệnh hoặc chặn việc khởi động; `claude doctor` liệt kê hầu hết các giá trị như vậy (changelog). Nó kiểm tra riêng từng trường: một giá trị `"true"` hoặc `"false"` đặt trong dấu ngoặc kép được tính là Boolean tương ứng, và `/status` yêu cầu bạn bỏ dấu ngoặc kép; mọi giá trị Boolean không hợp lệ khác ở trường bật sandbox hoặc một trong các hạn chế của nó, như `enabled`, được tính là `true`, còn ở trường nới lỏng nó, như `allowUnsandboxedCommands`, được tính là `false`; một `failIfUnavailable` không hợp lệ bị bỏ đi; trong một danh sách nằm ngoài `credentials`, như `excludedCommands`, mục không hợp lệ bị bỏ đi và phần còn lại của danh sách được giữ lại. Khi `network.deniedDomains` hoặc bất kỳ mục nào trong đó không hợp lệ, `network.allowedDomains` được quản lý không cấp quyền gì cả, và khi `filesystem.denyRead`, `filesystem.denyWrite`, hoặc bất kỳ mục nào trong hai danh sách đó không hợp lệ, cả `filesystem.allowRead` lẫn `filesystem.allowWrite` đều bị giữ lại cho đến khi bạn sửa danh sách chặn ([Invalid values inside `sandbox`](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)).
 
 ### Ví Dụ: macOS Plist
 
@@ -2368,6 +2404,8 @@ Từ v2.1.83, quản trị viên có thể triển khai nhiều file cài đặt
 </dict>
 </plist>
 ```
+
+> **Đặt các khóa ở đâu trong profile**: dùng cùng các khóa cấp cao nhất như trong `managed-settings.json`, đặt trong domain `com.anthropic.claudecode` ([tài liệu](https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy)). Từ v2.1.341, Claude Code cũng đọc các cài đặt lồng dưới một khóa `Settings`, nhưng từ v2.1.345 nó lại bỏ qua `cleanupPeriodDays` và `desktopSessionCleanupPeriodDays` ở đó, như trước v2.1.341; hãy đặt hai khóa này bên ngoài `Settings` (changelog).
 
 ---
 
@@ -2580,6 +2618,9 @@ export CLAUDE_CODE_WARN_DISK_FREE_GIB=10                    # (v2.1.304) Cảnh 
 export CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1            # (v2.1.304) Bắt Claude chờ kết quả của tác vụ MCP trong phiên tương tác
 export CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS=600000  # (v2.1.305) Khi có CLAUDE_CODE_RETRY_WATCHDOG, kiểm tra lại giới hạn sử dụng theo chu kỳ này (60000-10800000 ms) để tiếp tục sớm khi giới hạn được gỡ
 export CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK=1        # (v2.1.309) Cho phép `claude ultrareview` chạy trong thư mục chưa tin cậy mà nó không thể hỏi (CI); chỉ dùng khi bạn tin tưởng bản checkout
+
+# Các biến mới hơn (v2.1.333+)
+export CLAUDE_CODE_WEBFETCH_SILENCE_MS=30000                # (v2.1.333) Cho một lần WebFetch thất bại sau khoảng thời gian này nếu không có dữ liệu nào đến; mặc định 30000 từ v2.1.336, 0 tắt giới hạn này (với 0 hoặc trên 60000, một lần fetch vẫn có thể hết thời gian chờ sau 60 giây không có dữ liệu)
 ```
 
 > **v2.1.223 — `CLAUDE_CODE_DISABLE_1M_CONTEXT` được mở rộng**: biến này giờ giữ **mọi**
@@ -2792,8 +2833,8 @@ claude --teammate-mode in-process
 
 ---
 
-**Cập Nhật Lần Cuối**: Ngày 14 tháng 11 năm 2026
-**Phiên Bản Claude Code**: 2.1.325
+**Cập Nhật Lần Cuối**: Ngày 12 tháng 12 năm 2026
+**Phiên Bản Claude Code**: 2.1.346
 **Nguồn**:
 - https://code.claude.com/docs/en/permission-modes#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode
 - https://github.com/anthropics/claude-code/releases/tag/v2.1.314
@@ -2883,7 +2924,7 @@ claude --teammate-mode in-process
 - https://code.claude.com/docs/en/auto-mode-config#generate-environment-entries-with-auto-mode-setup
 - https://code.claude.com/docs/en/remote-control#requirements
 - https://code.claude.com/docs/en/cli-reference#cli-flags
-- https://code.claude.com/docs/en/scheduled-tasks#seven-day-expiry
+- https://code.claude.com/docs/en/scheduled-tasks#recurring-task-expiry
 - https://code.claude.com/docs/en/scheduled-tasks#jitter
 - https://code.claude.com/docs/en/scheduled-tasks#limitations
 - https://code.claude.com/docs/en/model-config#subagents-switch-or-fail-without-asking
@@ -2892,10 +2933,42 @@ claude --teammate-mode in-process
 - https://code.claude.com/docs/en/changelog#2-1-321
 - https://code.claude.com/docs/en/changelog#2-1-323
 - https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed
-- https://code.claude.com/docs/en/sandboxing#auto-allow-mode
+- https://code.claude.com/docs/en/sandbox-setup#choose-a-sandbox-mode
 - https://code.claude.com/docs/en/changelog#2-1-325
 - https://code.claude.com/docs/en/interactive-mode#prompt-suggestions
 - https://code.claude.com/docs/en/vs-code#use-or-turn-off-suggested-prompts
 - https://code.claude.com/docs/en/settings-reference#promptsuggestionenabled
 - https://code.claude.com/docs/en/remote-control#what-connected-devices-see
+- https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable
+- https://code.claude.com/docs/en/code-mode
+- https://code.claude.com/docs/en/changelog#2-1-327
+- https://code.claude.com/docs/en/scheduled-tasks#stop-a-loop
+- https://code.claude.com/docs/en/changelog#2-1-329
+- https://code.claude.com/docs/en/claude-code-on-the-web
+- https://code.claude.com/docs/en/changelog#2-1-330
+- https://code.claude.com/docs/en/code-mode#requirements
+- https://code.claude.com/docs/en/desktop#coming-from-the-cli
+- https://code.claude.com/docs/en/desktop-linux
+- https://code.claude.com/docs/en/changelog
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
+- https://code.claude.com/docs/en/permission-modes#server-side-classifier-review
+- https://code.claude.com/docs/en/statusline#context-window-fields
+- https://code.claude.com/docs/en/settings-reference#disableremotecontrol
+- https://code.claude.com/docs/en/remote-control#enable-remote-control-for-all-sessions
+- https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default
+- https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset
+- https://code.claude.com/docs/en/sandbox-setup
+- https://code.claude.com/docs/en/sandbox-troubleshooting#commands-run-unsandboxed-with-bash-sandboxing-on
+- https://code.claude.com/docs/en/sandbox-reference#hidden-credentials-in-claude-desktop
+- https://code.claude.com/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about
+- https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing
+- https://code.claude.com/docs/en/settings-reference#sandbox-allownewrepositories
+- https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath
+- https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
+- https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy
+- https://code.claude.com/docs/en/remote-control#limitations
+- https://code.claude.com/docs/en/fast-mode#use-fast-mode-in-cloud-sessions
+- https://code.claude.com/docs/en/changelog#2-1-345
+- https://code.claude.com/docs/en/changelog#2-1-346
 **Các Mô Hình Tương Thích**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
