@@ -1,6 +1,6 @@
 <!-- i18n-source: CATALOG.md -->
-<!-- i18n-source-sha: 5609e68 -->
-<!-- i18n-date: 2026-11-15 -->
+<!-- i18n-source-sha: c537d31 -->
+<!-- i18n-date: 2026-12-13 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/logos/claude-howto-logo-dark.svg">
@@ -24,9 +24,9 @@
 | **Skills** | 기본 제공 20개 | 6 | 26 | [03-skills/](03-skills/) |
 | **Plugins** | - | 3 | 3 | [07-plugins/](07-plugins/) |
 | **MCP Servers** | - | 4 | 4 | [05-mcp/](05-mcp/) |
-| **Hooks** | 이벤트 33개 | 11 | 44 | [06-hooks/](06-hooks/) |
+| **Hooks** | 이벤트 35개 | 11 | 46 | [06-hooks/](06-hooks/) |
 | **Memory** | 유형 7개 | 3 | 10 | [02-memory/](02-memory/) |
-| **합계** | **126** | **44** | **170** | |
+| **합계** | **128** | **44** | **172** | |
 
 ---
 
@@ -73,14 +73,14 @@
 | `/reload-plugins` | 설치된 플러그인 다시 로드. v2.1.221부터 대부분의 설치는 즉시 활성화되므로, 설치 요약에 `Run /reload-plugins to activate.`가 표시될 때만 필요합니다. v2.1.260+부터 헤드리스 세션에서도 사용할 수 있어 Claude Code Desktop과 SDK 명령어 목록에 표시됩니다 | 플러그인 관리 |
 | `/reload-skills` | 재시작 없이 스킬 디렉터리 다시 검색 (v2.1.152). v2.1.304부터 새로 추가되었거나 변경된 스킬만 Claude에게 보내며, 압축(compaction) 시에는 스킬 목록을 자동으로 다시 보냅니다 | 스킬 관리 |
 | `/workflows` | 실행 중 및 완료된 동적 워크플로 실행 내역 표시 (v2.1.154) | 멀티 에이전트 오케스트레이션 |
-| `/release-notes` | 릴리스 노트 표시 | 새로운 기능 확인 |
+| `/changelog` | 릴리스 노트 탐색 및 검색 (v2.1.345+; 별칭은 이전 이름인 `/release-notes`) | 새로운 기능 확인 |
 | `/remote-control` | 원격 제어 활성화 | 원격 접속 |
 | `/permissions` | 권한 관리 | 접근 권한 제어 |
 | `/auto-mode-setup` | 프로젝트와 최근 세션을 바탕으로 `autoMode.environment` 항목 초안을 만들고, 검토한 뒤 사용자 설정에 저장. Pro/Max/Ultra/Team은 v2.1.228+(네이티브 Windows는 v2.1.233+), Enterprise 또는 Console API 키는 v2.1.283+, Bedrock·Vertex·Foundry 및 원격 측정이 꺼진 세션은 v2.1.304+. 클라우드 세션에서는 사용 불가 | 자동 모드에 환경 정보 알려 주기 |
 | `/rename` | 현재 세션 이름 변경 | 세션 정리 |
 | `/resume` | 이전 세션 이어서 작업 | 작업 계속하기 |
 | `/restart` | Claude Code를 다시 시작하고 이 세션을 재개하여 설치된 업데이트 적용(별칭 `/update`). Pro/Max/Ultra 플랜, macOS 또는 Linux 네이티브 설치(WSL 제외), v2.1.288+ | 푸터에 업데이트가 설치되었다고 표시된 뒤 |
-| `/tui [default\|fullscreen]` | 터미널 UI 렌더러 설정(`fullscreen` = 깜빡임 없는 대체 화면). 인수 없는 `/tui`는 현재 렌더러를 출력 | 전체 화면/tmux에서 깜빡임 없는 렌더링 |
+| `/tui [classic\|fullscreen]` | 터미널 UI 렌더러 설정(`fullscreen` = 깜빡임 없는 대체 화면, `classic`(v2.1.327+) 또는 `default` = 클래식 렌더러). 인수 없는 `/tui`는 현재 렌더러를 출력 | 전체 화면/tmux에서 깜빡임 없는 렌더링 |
 | `/tasks` | 백그라운드 작업 표시 | 비동기 작업 모니터링 |
 | `/schedule [description]` | 일정, API 호출 또는 GitHub 이벤트에 따라 Anthropic 클라우드에서 실행되는 클라우드 예약 작업(이전 이름 routines)을 생성, 수정, 조회, 실행. 별칭: `/routines` | 내 컴퓨터 없이 실행되는 반복 자동화 |
 | `/copy` | 마지막 응답을 클립보드로 복사 | 출력물 빠르게 공유 |
@@ -374,6 +374,7 @@ Claude Code 이벤트 발생 시 셸 명령을 실행하는 이벤트 기반 자
 | `InstructionsLoaded` | 지침 로드 완료 | CLAUDE.md 또는 규칙 파일 로드 | 사용자 정의 지침 처리 |
 | `UserPromptSubmit` | 프롬프트 처리 전(v2.1.299부터는 스킬이나 사용자 정의 명령어가 확장되기 전에도) | 사용자가 메시지를 전송할 때 | 입력 검증 |
 | `UserPromptExpansion` | 입력한 슬래시 명령어(스킬, 사용자 정의 명령어, MCP 프롬프트)가 프롬프트로 확장됨 | `UserPromptSubmit` 이후, 확장된 프롬프트가 Claude에 전달되기 전 | `/command` 직접 사용 차단, 스킬별 컨텍스트 추가, 명령어 로깅 |
+| `PreSkillShellCommand` | 스킬이나 명령어가 로드될 때 주입된 셸 명령이 실행되기 전(v2.1.332) | 인라인 셸 명령이 있는 스킬이나 명령어가 로드될 때 | 주입된 명령 로깅 또는 차단 |
 | `PreToolUse` | 도구 실행 전 | 모든 도구 실행 전 | 검증, 로깅 |
 | `PermissionRequest` | 권한 요청 대화상자 표시 | 민감한 작업 전 | 사용자 정의 승인 절차 |
 | `PermissionDenied` | 사용자가 권한 요청을 거부 | 권한 거부 후 | 로깅, 분석, 정책 적용 |
@@ -386,6 +387,7 @@ Claude Code 이벤트 발생 시 셸 명령을 실행하는 이벤트 기반 자
 | `SubagentStop` | 서브에이전트 종료 | 서브에이전트 작업 완료 | 후속 작업 실행 |
 | `Stop` | Claude 응답 완료 | 응답 종료 | 정리 작업, 보고 |
 | `StopFailure` | API 오류로 턴 종료 | API 오류 발생 | 오류 복구, 로깅 |
+| `Interrupt` | `Esc` 같은 인터럽트로 주 대화의 턴이 끝남(v2.1.335) | 사람, 다른 세션 또는 시스템이 턴을 중지할 때 | 중단된 턴 이후 로깅 또는 정리 |
 | `TeammateIdle` | 팀원 에이전트 대기 상태 | 에이전트 팀 협업 중 | 작업 분배 |
 | `TaskCompleted` | 작업 완료 표시(todo 도구가 활성화된 경우에만 실행 — [Hooks](06-hooks/README.md#훅-이벤트) 참고) | 작업 완료 시 | 작업 후 처리 |
 | `TaskCreated` | TaskCreate를 통해 작업 생성(todo 도구가 활성화된 경우에만 실행 — [Hooks](06-hooks/README.md#훅-이벤트) 참고) | 새 작업 생성 시 | 작업 추적, 로깅 |
@@ -490,7 +492,7 @@ cp 02-memory/personal-CLAUDE.md ~/.claude/CLAUDE.md
 | **/focus** | 집중 보기를 전환하여 방해 요소 없이 출력 표시 (v2.1.110) | 긴 작업 중 시각적 방해를 줄이려면 `/focus` 실행 |
 | **/proactive** | `/loop`의 별칭으로 동일한 반복 작업 동작 제공 (v2.1.105) | `/loop` 대신 `/proactive` 사용 가능 |
 | **/recap** | 기존 세션으로 돌아왔을 때 작업 요약 표시 (v2.1.108) | 자리를 비운 뒤 `/recap` 실행 |
-| **/tui** | 터미널 UI 렌더러 설정: 깜빡임 없는 렌더링은 `/tui fullscreen`, 되돌리려면 `/tui default`. 인수 없는 `/tui`는 현재 렌더러를 출력 (v2.1.110) | 전체 화면 터미널 또는 tmux에서 `/tui fullscreen` 사용 |
+| **/tui** | 터미널 UI 렌더러 설정: 깜빡임 없는 렌더링은 `/tui fullscreen`, 되돌리려면 `/tui classic`(v2.1.327+) 또는 `/tui default`. 인수 없는 `/tui`는 현재 렌더러를 출력 (v2.1.110) | 전체 화면 터미널 또는 tmux에서 `/tui fullscreen` 사용 |
 | **/undo** | `/rewind`의 별칭 (v2.1.108) | `/undo`, `/checkpoint`, `/rewind`를 같은 용도로 사용 |
 | **Monitor Tool** | 폴링 대신 백그라운드 명령의 stdout 스트림을 감시하고 이벤트에 반응 (v2.1.98+) | [Advanced Features](09-advanced-features/)의 Monitor Tool 사용 |
 | **Output Styles** | 시스템 프롬프트를 통해 Claude의 역할, 어조, 기본 응답 형식 변경. 기본 제공: Default, Proactive, Explanatory, Learning, Concise | `/config` → Output style, `outputStyle` 설정, 또는 `/output-style` 실행(v2.1.91에서 제거된 뒤 v2.1.269에서 다시 추가). [Advanced Features](09-advanced-features/README.md#출력-스타일) 참고 |
@@ -596,8 +598,8 @@ chmod +x ~/.claude/hooks/*.sh
 
 ---
 
-**최종 업데이트**: 2026년 11월 14일
-**Claude Code 버전**: 2.1.325
+**최종 업데이트**: 2026년 12월 12일
+**Claude Code 버전**: 2.1.346
 **출처**:
 - https://code.claude.com/docs/en/sub-agents
 - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
@@ -644,4 +646,5 @@ chmod +x ~/.claude/hooks/*.sh
 - https://code.claude.com/docs/en/changelog#2-1-316
 - https://code.claude.com/docs/en/changelog#2-1-321
 - https://code.claude.com/docs/en/changelog#2-1-319
+- https://code.claude.com/docs/en/changelog#2-1-345
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
