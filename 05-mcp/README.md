@@ -1,6 +1,6 @@
 <!-- i18n-source: 05-mcp/README.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -186,6 +186,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 | Feature | Description |
 |---------|-------------|
 | **Interactive OAuth** | `/mcp`를 사용하여 브라우저 기반 OAuth 흐름을 트리거합니다. |
+| **Sign-in prompts** | 도구 호출 중에 서버나 claude.ai 커넥터가 인증을 요청하면 Claude Code가 로그인 프롬프트를 표시합니다(v2.1.349). Claude가 제공한 링크로 로그인을 마치면 Claude Code가 No가 선택된 상태로 확인을 요청하며, 확인을 요청할 수 없는 세션에서는 `/mcp`로 안내합니다(v2.1.353, changelog) |
 | **Pre-configured OAuth clients** | Notion, Stripe 등 일반 서비스용 내장 OAuth 클라이언트 (v2.1.30 이상) |
 | **Pre-configured credentials** | 자동 설정을 위한 `--client-id`, `--client-secret`, `--callback-port` 플래그. `--callback-port`를 지정하지 않으면 Claude Code는 OAuth 콜백에 사용 가능한 임의의 포트를 고릅니다. 서버가 미리 등록된 `http://localhost:PORT/callback` 리디렉션 URI를 요구하면 이 플래그를 설정하세요. v2.1.341에서 MCP 로그인이 로컬 포트를 고르는 방식이 바뀌었으므로, 사용하는 제공자가 포트 하나만 허용하는 경우에도 설정하세요(changelog) |
 | **Token storage** | 토큰은 시스템 키체인에 안전하게 저장됩니다. |
@@ -270,6 +271,7 @@ sequenceDiagram
 - **v2.1.121부터**, MCP는 일시적인 오류 발생 시 초기 연결을 최대 3번 재시도합니다.
 - **v2.1.128부터**, `/mcp`는 연결된 각 서버의 **도구 개수**를 표시하고 **0개 도구**를 보고하는 서버를 시각적으로 표시하여 잘못 구성된 서버를 한눈에 알아볼 수 있도록 합니다.
 - `/mcp reconnect`, `/mcp enable`, `/mcp disable`은 서버 이름이나 `all`을 받아 패널을 열지 않고 연결 상태를 바꿉니다. **v2.1.335부터**, 서버 이름 없이 `/mcp enable` 또는 `/mcp disable`을 실행하면 터미널에 MCP 화면이 열리며, 거기서 `all`을 입력하면 모든 서버를 바꿉니다(변경 로그 기준이며 명령어 레퍼런스에는 이름 없는 형식이 아직 설명되어 있지 않음).
+- **v2.1.352부터** `/mcp`는 승인 대기 중이거나 거부된 프로젝트 `.mcp.json` 서버도 각각 무엇을 해야 하는지와 함께 나열합니다(변경 로그 기준).
 
 ## MCP 도구 검색
 
@@ -310,6 +312,8 @@ sequenceDiagram
 ## 동적 도구 업데이트
 
 Claude Code는 MCP `list_changed` 알림을 지원합니다. MCP 서버가 사용 가능한 도구를 동적으로 추가, 제거 또는 수정하면 Claude Code는 업데이트를 수신하고 도구 목록을 자동으로 조정합니다. 재연결이나 다시 시작이 필요 없습니다.
+
+**MCP 이벤트 (공개 베타):** 서버는 빌드 완료 같은 이벤트도 제공할 수 있으며, Claude는 이를 구독하고 이벤트가 도착하면 그에 따라 행동합니다. Pro, Max 또는 Ultra 플랜의 claude.ai 로그인, 로컬 대화형 터미널 세션, 그리고 직접 추가한 서버가 필요합니다(claude.ai 커넥터는 아직 지원되지 않음). `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`로 Claude Code를 시작하고, 구독할 수 있는 이벤트를 Claude에게 물어본 뒤, `/tasks`에서 `x`로 구독을 중지하십시오. 이벤트의 텍스트에는 프롬프트 인젝션이 담길 수 있고 Claude는 사용자의 권한으로 그에 따라 행동하므로, 신뢰하는 서버만 구독하십시오. [MCP 문서](https://code.claude.com/docs/en/mcp#mcp-events)는 이벤트에 v2.1.345 이상이 필요하다고 하고, changelog v2.1.349는 이를 옵트인 베타로 발표합니다.
 
 ## MCP 앱
 
@@ -446,7 +450,7 @@ cat server.json | claude mcp add-json events-server -
 
 v2.1.238부터 `claude mcp list`와 `claude mcp get`은 비활성화된 서버를 상태 확인을 위해 연결하지 않고 `⊘ Disabled`로 표시합니다. 조직 정책이 거부한 서버는 두 명령어 모두에서 `✘ Blocked by enterprise managed policy`로 표시되며, 허용 목록, 거부 목록 또는 기타 관리형 MCP 제한으로 필터링된 서버는 목록에 표시되지 않고 숨겨집니다. v2.1.346부터 `claude mcp get`은 `Authorization` 토큰 같은 비밀 헤더 값과 환경 변수 값을 숨기므로, 이 값을 읽는 스크립트는 `[REDACTED]`를 받습니다 (변경 로그 기준).
 
-`claude mcp login <name>` / `claude mcp logout <name>`은 `/mcp` 메뉴의 OAuth 흐름과 상호 작용 없이 인증하거나 로그아웃하는 비대화형 방식입니다. `login`에 `--no-browser`를 추가하면 SSH 또는 헤드리스 세션에서 OAuth를 stdin을 통해 완료할 수 있습니다. `claude mcp remove`는 저장된 OAuth 토큰을 삭제하지만 폐기하지는 않습니다. 권한 부여 서버가 지원하는 경우 토큰을 폐기하려면 `claude mcp remove <name>` 전에 `claude mcp logout <name>`을 실행하세요.
+`claude mcp login <name>` / `claude mcp logout <name>`은 `/mcp` 메뉴의 OAuth 흐름과 상호 작용 없이 인증하거나 로그아웃하는 비대화형 방식입니다. `login`에 `--no-browser`를 추가하면 SSH 또는 헤드리스 세션에서 OAuth를 stdin을 통해 완료할 수 있습니다. `claude mcp remove`는 저장된 OAuth 토큰을 삭제하지만 폐기하지는 않습니다. 권한 부여 서버가 지원하는 경우 토큰을 폐기하려면 `claude mcp remove <name>` 전에 `claude mcp logout <name>`을 실행하세요. v2.1.347부터 `/logout`과 `claude auth logout`도 가능한 경우 MCP 서버에 최근 사용한 로그인의 폐기를 요청하며(일부 서버는 이때 다른 컴퓨터에서도 로그아웃시킵니다), 폐기하지 못한 로그인이 있으면 경고합니다(변경 로그 기준).
 
 ## 사용 가능한 MCP 서버 표
 
@@ -946,11 +950,11 @@ export CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=300000
 
 ### MCP 작업 (공개 베타, v2.1.304 이상)
 
-MCP tasks 확장을 지원하는 서버는 긴 작업을 직접 실행할 수 있습니다. 서버가 작업을 수락하는 즉시 Claude의 도구 호출이 반환되고, 하단에 `1 MCP task` 같은 개수가 표시되며, 작업이 끝나면 Claude가 결과를 받습니다. `/tasks`에서 `x`로 작업을 중지할 수 있습니다. 원격 서버의 작업은 종료한 뒤에도 계속 실행되며, 같은 세션을 재개하면 다시 추적할 수 있습니다. 작업을 사용하려면 프로토콜 리비전 2026-07-28과 터미널 CLI, Agent SDK 또는 GitHub Actions 세션이 필요하며, 기능 플래그 가져오기가 꺼져 있으면(예: Bedrock 또는 텔레메트리를 끈 환경) 대화형 터미널 세션에서만 사용할 수 있습니다. 비대화형 실행에서는 Agent SDK 또는 `claude -p --input-format stream-json`에서만 사용할 수 있으며, 둘 다 `CLAUDE_AUTO_BACKGROUND_TASKS=1`이 필요합니다(일반 `claude -p "<prompt>"`에서는 사용할 수 없음). v2.1.331부터는 기능 플래그를 가져오는 VS Code 세션과 로컬 데스크톱 앱 세션에서도 사용할 수 있으며, 기능 플래그를 가져오는 대화형 터미널 세션에서 주 대화가 시작한 포크가 아닌 서브에이전트의 호출도 작업이 될 수 있습니다. 단, 서버가 서브에이전트 자체 파일에 정의된 경우는 예외입니다. 이러한 VS Code 및 데스크톱 앱 세션에서 작업이 질문을 하면, 사용자가 거절하거나 양식 또는 프롬프트가 열리지 않을 때 Claude Code는 서버에 작업 취소를 요청합니다. 단, `Elicitation` 훅이 요청을 수락하면 취소를 요청하지 않습니다. VS Code는 v2.1.346 이상에서 양식을 열 수 있고, 데스크톱 앱은 Claude가 아직 응답하는 중에 작업이 질문하면 프롬프트를 열 수 있습니다(데스크톱 앱에서 claude.ai 커넥터의 작업은 대신 카드를 표시합니다) ([VS Code 및 데스크톱 앱의 MCP 작업](https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-the-desktop-app)). Claude가 작업 결과를 기다리게 하려면 `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1`을 설정하십시오(모든 MCP 호출을 기다리게 하려면 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=0`).
+MCP tasks 확장을 지원하는 서버는 긴 작업을 직접 실행할 수 있습니다. 서버가 작업을 수락하는 즉시 Claude의 도구 호출이 반환되고, 하단에 `1 MCP task` 같은 개수가 표시되며, 작업이 끝나면 Claude가 결과를 받습니다. `/tasks`에서 `x`로 작업을 중지할 수 있습니다. 원격 서버의 작업은 종료한 뒤에도 계속 실행되며, 같은 세션을 재개하면 다시 추적할 수 있습니다. 작업을 사용하려면 프로토콜 리비전 2026-07-28과 터미널 CLI, Agent SDK 또는 GitHub Actions 세션이 필요하며, 기능 플래그 가져오기가 꺼져 있으면(예: Bedrock 또는 텔레메트리를 끈 환경) 대화형 터미널 세션에서만 사용할 수 있습니다. 비대화형 실행에서는 Agent SDK 또는 `claude -p --input-format stream-json`에서만 사용할 수 있으며, 둘 다 `CLAUDE_AUTO_BACKGROUND_TASKS=1`이 필요합니다(일반 `claude -p "<prompt>"`에서는 사용할 수 없음). v2.1.331부터는 기능 플래그를 가져오는 VS Code 세션과 로컬 데스크톱 앱 세션에서도 사용할 수 있으며, 기능 플래그를 가져오는 대화형 터미널 세션에서 주 대화가 시작한 포크가 아닌 서브에이전트의 호출도 작업이 될 수 있습니다. 단, 서버가 서브에이전트 자체 파일에 정의된 경우는 예외입니다. 이러한 VS Code 및 데스크톱 앱 세션에서 작업이 질문을 하면, 사용자가 거절하거나 양식 또는 프롬프트가 열리지 않을 때 Claude Code는 서버에 작업 취소를 요청합니다. 단, `Elicitation` 훅이 요청을 수락하면 취소를 요청하지 않습니다. VS Code는 v2.1.346 이상에서 양식을 열 수 있고, 데스크톱 앱은 Claude가 아직 응답하는 중에 작업이 질문하면 프롬프트를 열 수 있습니다(데스크톱 앱에서 claude.ai 커넥터의 작업은 대신 카드를 표시합니다) ([VS Code 및 데스크톱 앱의 MCP 작업](https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-desktop)). Claude가 작업 결과를 기다리게 하려면 `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND=1`을 설정하십시오(모든 MCP 호출을 기다리게 하려면 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=0`). [MCP 문서](https://code.claude.com/docs/en/mcp#requirements-for-mcp-tasks)는 여전히 서브에이전트 호출을 대화형 터미널 세션의 포크가 아닌 서브에이전트로, 기능 플래그 가져오기가 꺼진 경우에는 대화형 터미널 세션으로 제한합니다. changelog v2.1.347에 따르면 이제 MCP 작업은 포크, VS Code 및 Claude Desktop의 서브에이전트, 그리고 Bedrock, Vertex, Foundry에서의 두 앱에서도 작동하며, `CLAUDE_CODE_DISABLE_MCP_TASKS=1`로 끌 수 있습니다.
 
-## MCP 서버의 스킬 (공개 베타)
+## MCP 서버의 스킬
 
-MCP 서버는 claude.ai 커넥터든, 직접 추가한 서버든, 플러그인의 서버든 도구와 함께 [스킬](../03-skills/README.md)을 제공할 수 있습니다. `/`를 입력하거나 `/skills`를 실행하면 찾을 수 있습니다. 스킬 이름은 `<server>:<skill>`이므로 `docs`라는 서버의 `pdf` 스킬은 `/docs:pdf report.pdf`로 실행하며, 커넥터 서버와 플러그인 서버는 `claude_ai_Docs:pdf`처럼 접두사를 붙입니다. 자동 모드에서는 분류기가 권한 프롬프트 없이 Claude가 MCP 스킬을 로드할지 결정하고, Manual 또는 `acceptEdits` 모드에서는 권한 프롬프트가 표시되며 여기서 **Allow this version**을 선택하면 서버가 스킬을 변경할 때까지 프롬프트를 건너뜁니다. `deny` 또는 `ask` 규칙에서 `Skill(mcp__docs__*)`는 `docs` 서버의 모든 스킬을, `Skill(docs:pdf)`는 스킬 하나를 대상으로 합니다.
+MCP 서버는 claude.ai 커넥터든, 직접 추가한 서버든, 플러그인의 서버든 도구와 함께 [스킬](../03-skills/README.md)을 제공할 수 있습니다. `/`를 입력하거나 `/skills`를 실행하면 찾을 수 있습니다. 스킬 이름은 `<server>:<skill>`이므로 `docs`라는 서버의 `pdf` 스킬은 `/docs:pdf report.pdf`로 실행하며, 커넥터 서버와 플러그인 서버는 `claude_ai_Docs:pdf`처럼 접두사를 붙입니다. 자동 모드에서는 분류기가 권한 프롬프트 없이 Claude가 MCP 스킬을 로드할지 결정하고, Manual 또는 `acceptEdits` 모드에서는 권한 프롬프트가 표시되며 여기서 **Allow this version**을 선택하면 서버가 스킬을 변경할 때까지 프롬프트를 건너뜁니다. `deny` 또는 `ask` 규칙에서 `Skill(mcp__docs__*)`는 `docs` 서버의 모든 스킬을, `Skill(docs:pdf)`는 스킬 하나를 대상으로 합니다. MCP 서버의 스킬은 v2.1.353부터 정식 출시(GA)되었습니다(changelog). v2.1.331 이상이 필요하며, claude.ai 커넥터의 스킬은 v2.1.347 이상이 필요합니다. Pro, Max 또는 Ultra 플랜으로 로그인하면 켜져 있습니다. Team 및 Enterprise 플랜에서는 조직이 켤 때까지 꺼져 있으며, 2027년 1월 21일에 이 플랜들에서 기본으로 켜집니다([MCP 스킬 기본값 변경](https://code.claude.com/docs/en/mcp#mcp-skills-default-change)). Amazon Bedrock, Google Cloud의 Agent Platform, Microsoft Foundry 및 기타 지원되는 클라우드 공급자에서는 관리자가 관리 설정에서 `disableDirectMcpSkills`를 `false`로 설정하여 켭니다(v2.1.347 이상)([클라우드 공급자의 MCP 스킬](https://code.claude.com/docs/en/mcp#mcp-skills-on-cloud-providers)).
 
 ## 코드 실행으로 컨텍스트 비대화 해결
 
@@ -1188,6 +1192,8 @@ MCPorter는 위에서 설명한 코드 실행 접근 방식을 보완하여 MCP 
 - 민감한 데이터를 로그에 캐시하지 마세요.
 - 인증 메커니즘을 비활성화하지 마세요.
 
+MCP 도구의 매개변수 값 하나를 차단하거나 확인받으려면, [권한 문서](https://code.claude.com/docs/en/permissions#match-by-input-parameter)는 설정 파일이 괄호가 있는 `mcp__` 규칙을 건너뛰므로 `--disallowedTools`로 deny 규칙을 전달하라고 안내합니다. changelog v2.1.352에 따르면 이제 설정 파일은 `mcp__github__create_pull_request(repo:acme*)`처럼 MCP 도구의 매개변수 하나에 대한 deny 및 ask 규칙을 받아들입니다. allow 규칙은 각 도구 고유의 문법을 그대로 따릅니다.
+
 ### 구성 모범 사례
 
 1.  **버전 관리**: `.mcp.json`은 Git에 보관하되, 비밀 정보에는 환경 변수를 사용하세요.
@@ -1376,8 +1382,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 
 ---
 
-**최종 업데이트**: 2026년 12월 12일
-**Claude Code 버전**: 2.1.346
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/mcp
 - https://code.claude.com/docs/en/managed-mcp
@@ -1395,15 +1401,14 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/sub-agents
 - https://code.claude.com/docs/en/changelog#2-1-304
 - https://code.claude.com/docs/en/changelog#2-1-305
-- https://code.claude.com/docs/en/mcp#tool-search-through-an-llm-gateway
+- https://code.claude.com/docs/en/mcp#tool-search-through-a-gateway
 - https://code.claude.com/docs/en/managed-mcp#how-allowlists-and-denylists-apply-to-the-managed-set
 - https://code.claude.com/docs/en/mcp#mcp-tasks-that-run-on-the-server
-- https://code.claude.com/docs/en/mcp#what-a-call-needs-to-become-an-mcp-task
 - https://code.claude.com/docs/en/mcp#make-claude-wait-for-the-result-of-an-mcp-task
 - https://code.claude.com/docs/en/mcp#automatic-backgrounding-of-long-tool-calls
 - https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls
 - https://code.claude.com/docs/en/changelog#2-1-307
-- https://code.claude.com/docs/en/mcp#mark-tools-that-are-safe-to-call-twice
+- https://code.claude.com/docs/en/mcp#tool-calls-pending-when-a-connection-closes
 - https://code.claude.com/docs/en/mcp#variables-set-to-an-empty-string
 - https://code.claude.com/docs/en/mcp#managing-your-servers
 - https://code.claude.com/docs/en/mcp#server-status
@@ -1418,7 +1423,15 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers
 - https://code.claude.com/docs/en/mcp#use-a-fixed-oauth-callback-port
 - https://code.claude.com/docs/en/changelog#2-1-341
-- https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-the-desktop-app
 - https://code.claude.com/docs/en/mcp#raise-the-limit-for-a-specific-tool
 - https://code.claude.com/docs/en/changelog#2-1-346
+- https://code.claude.com/docs/en/mcp#mcp-skills-default-change
+- https://code.claude.com/docs/en/mcp#mcp-skills-on-cloud-providers
+- https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills
+- https://code.claude.com/docs/en/changelog#2-1-353
+- https://code.claude.com/docs/en/changelog#2-1-347
+- https://code.claude.com/docs/en/mcp#mcp-events
+- https://code.claude.com/docs/en/changelog#2-1-349
+- https://code.claude.com/docs/en/changelog#2-1-352
+- https://code.claude.com/docs/en/permissions#match-by-input-parameter
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

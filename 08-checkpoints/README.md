@@ -1,6 +1,6 @@
 <!-- i18n-source: 08-checkpoints/README.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -281,6 +281,7 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 - 체크포인트 손상 여부 확인
 - 다른 체크포인트로 되감기 시도
 - `/branch` 이전의 체크포인트로 코드를 복원할 때 `No files were restored`가 표시되는 문제: v2.1.319에서 수정되었으므로 Claude Code를 업데이트하십시오
+- 재개한 세션에서 되감은 뒤 잘못된 텍스트가 복원되거나, 이전 대화에서만 편집한 파일이 덮어써지거나 삭제되는 문제: v2.1.348과 v2.1.353에서 수정되었으므로 Claude Code를 업데이트하십시오. v2.1.347부터 `/rewind`는 파일에 사용할 수 있는 백업이 없을 때도 알려 줍니다(changelog)
 
 ## Git과의 통합
 
@@ -355,8 +356,8 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 
 ---
 
-**최종 업데이트**: 2026년 11월 21일
-**Claude Code 버전**: 2.1.330
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/checkpointing
 - https://code.claude.com/docs/en/settings
@@ -374,4 +375,7 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 - https://code.claude.com/docs/en/errors#no-files-were-restored
 - https://code.claude.com/docs/en/changelog#2-1-319
 - https://code.claude.com/docs/en/changelog#2-1-326
+- https://code.claude.com/docs/en/changelog#2-1-348
+- https://code.claude.com/docs/en/changelog#2-1-353
+- https://code.claude.com/docs/en/changelog#2-1-347
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

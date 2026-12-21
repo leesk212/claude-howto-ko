@@ -1,6 +1,6 @@
 <!-- i18n-source: 03-skills/README.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -96,14 +96,17 @@ sequenceDiagram
 | **Personal** | `~/.claude/skills/<skill-name>/SKILL.md` | 개별 | 아니요 | 개인 워크플로 |
 | **Project** | `.claude/skills/<skill-name>/SKILL.md` | 팀 | 예 (git을 통해) | 팀 표준 |
 | **Plugin** | `<plugin>/skills/<skill-name>/SKILL.md` | 활성화된 경우 | 다름 | 플러그인과 번들됨 |
+| **MCP server** | 연결된 MCP 서버 또는 claude.ai 커넥터가 제공 | 서버가 연결된 곳 | 다름 | 서비스와 함께 제공되는 스킬 |
 
 스킬이 여러 수준에서 동일한 이름을 공유하는 경우, 우선순위가 높은 위치가 이깁니다: **엔터프라이즈 > 개인 > 프로젝트**. `~/.claude/skills/`와 `.claude/skills/`에 같은 이름의 스킬이 있으면 개인 스킬이 실행됩니다. 스킬의 우선순위가 아니라 표시 여부를 바꾸려면 `skillOverrides` 설정(v2.1.129+)을 사용합니다. [스킬 표시 여부 제어](#스킬-표시-여부-제어-skilloverrides)를 참조하세요. 플러그인 스킬은 `plugin-name:skill-name` 네임스페이스를 사용하므로 충돌하지 않습니다.
+
+MCP 서버의 스킬은 v2.1.353부터 정식 제공됩니다 (변경 로그 기준). v2.1.331 이상이 필요하며, claude.ai 커넥터의 경우 v2.1.347 이상이 필요합니다. Claude Code는 이러한 스킬에서 `allowed-tools`, `hooks`, `context`, `paths` 같은 로컬 전용 프런트매터를 무시합니다 ([스킬 문서](https://code.claude.com/docs/en/skills#skills-from-mcp-servers)). 설정 방법은 [MCP](../05-mcp/README.md)를 참조하세요.
 
 > **서브에이전트 스킬 검색 (v2.1.133+)**: 서브에이전트는 이제 주요 세션과 동일한 방식으로 Skill 도구를 통해 프로젝트, 사용자 및 플러그인 스킬을 검색합니다. 이전 버전은 서브에이전트를 자체 내장된 세트로 제한하여 스킬+서브에이전트 워크플로가 조용히 저하되었지만, v2.1.133부터는 동일한 스킬 카탈로그가 둘 다에게 표시됩니다.
 
 ### 자동 검색
 
-**중첩 디렉터리**: 하위 디렉터리에서 파일 작업을 할 때, Claude Code는 중첩된 `.claude/skills/` 디렉터리에서 스킬을 자동으로 검색합니다. 예를 들어, `packages/frontend/`의 파일을 편집하는 경우, Claude Code는 `packages/frontend/.claude/skills/`에서도 스킬을 찾습니다. 이는 패키지마다 자체 스킬을 갖는 모노레포 설정에 유용합니다. 중첩된 스킬이 저장소 루트 스킬과 이름이 같으면 **둘 다 로드됩니다**. 예를 들어 루트와 `apps/web/.claude/skills/`에 모두 `deploy` 스킬이 있으면 `/deploy`는 루트 스킬을, `/apps/web:deploy`는 중첩된 스킬을 실행합니다. 변경 로그에는 스킬 문서에 아직 나오지 않은 두 가지 예외가 추가되었습니다. Bash 샌드박스가 켜져 있으면(v2.1.319+) 시작 폴더 아래의 중첩된 `.claude/skills` 폴더에 있는 스킬은 Claude Code를 그 폴더에서 시작하거나 `/cd`로 그 폴더로 이동한 경우에만 로드됩니다. 또한 `~/.claude/plugins` 안의 `.claude/skills` 폴더는 Claude가 그곳의 파일을 작업할 때 더 이상 로드되지 않습니다(v2.1.321+).
+**중첩 디렉터리**: 하위 디렉터리에서 파일 작업을 할 때, Claude Code는 중첩된 `.claude/skills/` 디렉터리에서 스킬을 자동으로 검색합니다. 예를 들어, `packages/frontend/`의 파일을 편집하는 경우, Claude Code는 `packages/frontend/.claude/skills/`에서도 스킬을 찾습니다. 이는 패키지마다 자체 스킬을 갖는 모노레포 설정에 유용합니다. 중첩된 스킬이 저장소 루트 스킬과 이름이 같으면 **둘 다 로드됩니다**. 예를 들어 루트와 `apps/web/.claude/skills/`에 모두 `deploy` 스킬이 있으면 `/deploy`는 루트 스킬을, `/apps/web:deploy`는 중첩된 스킬을 실행합니다. 두 가지 예외가 있습니다. 샌드박스가 켜져 있으면(v2.1.319+), 그리고 샌드박스를 끈 뒤 다시 시작하기 전까지는, 시작 폴더 아래의 중첩된 `.claude/skills` 폴더에 있는 스킬은 Claude Code를 그 폴더에서 시작하거나 `/cd`로 그 폴더로 이동한 경우에만 로드됩니다 ([스킬 문서](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories)). 또한 `~/.claude/plugins` 안의 `.claude/skills` 폴더는 Claude가 그곳의 파일을 작업할 때 더 이상 로드되지 않습니다(v2.1.321+, 변경 로그 기준이며 스킬 문서에는 아직 나와 있지 않음).
 
 **`--add-dir` 디렉터리**: `--add-dir`을 통해 추가된 디렉터리의 스킬은 라이브 변경 감지와 함께 자동으로 로드됩니다. 해당 디렉터리의 스킬 파일에 대한 모든 편집 내용은 Claude Code를 다시 시작할 필요 없이 즉시 적용됩니다. 추가된 디렉터리의 스킬이 엔터프라이즈, 개인, 프로젝트 스킬 또는 먼저 추가된 디렉터리의 스킬과 이름이 같으면 접두사가 붙은 이름으로 실행됩니다. 예를 들어 `--add-dir ../cli`를 사용하고 두 곳 모두에 `verify` 스킬이 있으면 `/verify`는 프로젝트의 스킬을, `/cli:verify`는 `../cli`의 스킬을 실행합니다(v2.1.309+).
 
@@ -262,7 +265,7 @@ Deploy the application:
 | Variable | Description |
 |----------|-------------|
 | `$ARGUMENTS` | 스킬 호출 시 전달된 모든 인수 |
-| `$ARGUMENTS[N]` 또는 `$N` | 인덱스(0부터 시작)로 특정 인수에 접근 |
+| `$ARGUMENTS[N]` 또는 `$N` | 인덱스(0부터 시작)로 특정 인수에 접근. v2.1.347부터 `$N`은 한 자리 숫자(`$0`–`$9`)이므로 `$20` 같은 가격이 더 이상 인수로 덮어쓰이지 않습니다. 그 이후 인수에는 `$ARGUMENTS[10]` 이상을 사용하십시오. `ID$1`처럼 대문자 한두 개 바로 뒤에 쓴 `$N`은 쓴 그대로 남으므로, 그런 곳에는 `$ARGUMENTS[1]`을 사용하십시오 (변경 로그 기준, 스킬 문서에는 아직 나와 있지 않음) |
 | `${CLAUDE_SESSION_ID}` | 현재 세션 ID |
 | `${CLAUDE_SKILL_DIR}` | 스킬의 SKILL.md 파일이 포함된 디렉터리 |
 | `${CLAUDE_PROJECT_DIR}` | 프로젝트 루트의 절대 경로. 스킬 본문과 `allowed-tools`에서 사용할 수 있습니다 (v2.1.196) |
@@ -314,6 +317,8 @@ Summarize this pull request...
 ```
 
 명령은 즉시 실행되며, Claude는 최종 출력만 봅니다. 기본적으로 명령은 `bash`에서 실행됩니다. `shell: powershell`을 프런트매터에 설정하여 대신 PowerShell을 사용할 수 있습니다.
+
+> **참고 (v2.1.348)**: `claude -p`와 파이프 실행에서, 평범한 단어 하나를 넘는 파이프 인수를 사용하는 스킬이나 명령어의 `!` 줄은 스킬이 Claude에 도달하기 전에 실행되지 않고 Claude가 실행하도록 남겨집니다. 신뢰할 수 있는 인수는 대신 프롬프트로 전달하십시오 (변경 로그 기준).
 
 ## 서브에이전트에서 스킬 실행
 
@@ -814,6 +819,8 @@ Claude가 원하지 않을 때 스킬을 사용하는 경우:
 
 `disableSkillShellExecution`이 `true`인 경우, 스킬의 각 `` !`command` `` 마커는 실행되지 않고 `[shell command execution disabled by policy]`로 대체됩니다. 이는 스킬 자체를 비활성화하지 않고 스킬 수준 셸 주입 공격 표면을 제거합니다. 심층 방어를 위해 `allowedTools` 허용 목록과 함께 사용하는 것을 고려해 보세요.
 
+v2.1.353부터 사용자 설정에서 지정한 `disableSkillShellExecution`은 프로젝트의 `.claude/settings.json`보다 우선하지만 `.claude/settings.local.json`보다는 우선하지 않습니다 (변경 로그 기준, 설정 문서에는 아직 나와 있지 않음).
+
 ### 번들 스킬 숨기기 (`disableBundledSkills`)
 
 `disableBundledSkills` 설정(**v2.1.169**에 추가됨)은 Claude Code와 함께 제공되는 번들 스킬, 워크플로 및 명령을 모델에서 숨깁니다. 특정 프로젝트에 내장 스킬이 불필요하거나 모델의 스킬 표면을 줄이고 싶을 때 사용하세요.
@@ -857,7 +864,7 @@ Claude Code는 설치 없이 항상 사용할 수 있는 내장 스킬 세트와
 | `/loop [interval] [prompt]` | 지정된 간격으로 프롬프트를 반복 실행합니다 (예: `/loop 5m check the deploy`). |
 | `/run` | 이 프로젝트의 앱을 실행하여 변경 사항이 실행되는지 확인합니다. 프로젝트 스킬을 찾고, 그렇지 않으면 프로젝트 유형별 내장 패턴으로 폴백합니다. |
 | `/run-skill-generator` | 프로젝트별 스킬을 생성하여 `/run`/`/verify`가 특정 프로젝트를 처리하는 방법을 학습시킵니다. |
-| `/code-review [effort]` | 선택한 노력 수준에서 현재 diff의 정확성 버그를 검토합니다 (예: `/code-review high`). 대상을 지정하지 않으면 [로컬 코드 리뷰 문서](https://code.claude.com/docs/en/code-review-local#choose-what-to-review)에 따르면 업스트림 브랜치보다 앞선 브랜치의 커밋과 커밋하지 않은 변경 사항을 검토하며, 변경 로그 v2.1.329는 대부분의 모델에서 기본 브랜치를 기준으로 브랜치 전체를 검토한다고 기재합니다. `--comment`를 전달하여 발견 사항을 인라인 PR 댓글로 게시합니다. `/simplify`(품질/재사용 정리)와는 별개의 스킬이며, `/simplify`는 v2.1.154에서 다시 분리되었습니다. v2.1.246부터는 모든 환경에서 Claude가 스스로 시작할 수도 있습니다. v2.1.218부터 백그라운드 서브에이전트로 실행되므로 리뷰 작업이 대화를 채우지 않으며, 쌓인 슬래시 명령어도 계속 리뷰 대상으로 유지됩니다. |
+| `/code-review [effort]` | 선택한 노력 수준에서 현재 diff의 정확성 버그를 검토합니다 (예: `/code-review high`). 대상을 지정하지 않으면 `origin` 원격의 기본 브랜치보다 앞선 브랜치의 커밋과, 추적 중인 파일의 커밋하지 않은 변경 사항을 검토합니다. Graphite나 git-town으로 쌓은 브랜치는 부모 브랜치와 비교하며 (v2.1.347+), Claude Opus 5의 `medium` 또는 `high` 노력 수준에서는 브랜치의 업스트림과 비교합니다 ([로컬 코드 리뷰 문서](https://code.claude.com/docs/en/code-review-local#choose-what-to-review)). `--comment`를 전달하여 발견 사항을 인라인 PR 댓글로 게시합니다. `/simplify`(품질/재사용 정리)와는 별개의 스킬이며, `/simplify`는 v2.1.154에서 다시 분리되었습니다. v2.1.246부터는 모든 환경에서 Claude가 스스로 시작할 수도 있습니다. v2.1.218부터 백그라운드 서브에이전트로 실행되므로 리뷰 작업이 대화를 채우지 않으며, 쌓인 슬래시 명령어도 계속 리뷰 대상으로 유지됩니다. |
 | `/simplify` | 정리 전용 리뷰(재사용, 단순화, 효율성, 추상화 수준)를 수행하고 수정 사항을 적용합니다. v2.1.154에서 `/code-review`로부터 다시 분리됨 |
 | `/verify` | 앱을 빌드, 실행 및 관찰하여 수정 사항이 (테스트 통과뿐만 아니라) 작동하는지 확인합니다(v2.1.215부터 명시적 호출 전용 — Claude가 스스로 트리거하지 않음). |
 
@@ -910,8 +917,8 @@ chmod +x ~/.claude/skills/my-skill/scripts/*.py
 
 ---
 
-**최종 업데이트**: 2026년 12월 12일
-**Claude Code 버전**: 2.1.341
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/slash-commands
@@ -944,9 +951,15 @@ chmod +x ~/.claude/skills/my-skill/scripts/*.py
 - https://code.claude.com/docs/en/model-config#set-the-effort-level
 - https://code.claude.com/docs/en/skills#angle-brackets-in-a-skill-description
 - https://code.claude.com/docs/en/changelog#2-1-319
-- https://code.claude.com/docs/en/skills#load-skills-in-monorepos-and-subdirectories
+- https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories
 - https://code.claude.com/docs/en/changelog#2-1-321
 - https://code.claude.com/docs/en/changelog#2-1-330
 - https://code.claude.com/docs/en/changelog
 - https://code.claude.com/docs/en/changelog#2-1-340
+- https://code.claude.com/docs/en/code-review-local#choose-what-to-review
+- https://code.claude.com/docs/en/changelog#2-1-347
+- https://code.claude.com/docs/en/skills#pass-arguments-to-skills
+- https://code.claude.com/docs/en/skills#skills-from-mcp-servers
+- https://code.claude.com/docs/en/changelog#2-1-353
+- https://code.claude.com/docs/en/changelog#2-1-348
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

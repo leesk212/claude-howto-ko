@@ -1,6 +1,6 @@
 <!-- i18n-source: 06-hooks/README.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -67,7 +67,7 @@
 | `asyncRewake` | `true`이면 백그라운드에서 실행하고 종료 코드 2일 때 Claude를 깨웁니다. `async`를 포함합니다. v2.1.333부터 깨우기는 연속 8번 후에 멈추며, `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`으로 이 한도를 바꿀 수 있습니다(changelog). | `true` |
 | `shell` | `"bash"` 또는 `"powershell"`을 받습니다. 기본값은 `"bash"`이며, Git Bash가 설치되지 않은 Windows에서는 `"powershell"`입니다. PowerShell 훅의 종료 코드 2는 v2.1.309부터만 차단하므로, PowerShell 가드 훅에 의존하기 전에 업그레이드하십시오. | `"bash"` |
 | `statusMessage` | 훅이 실행되는 동안 표시할 사용자 정의 스피너 메시지 | `"Formatting…"` |
-| `onFailure` | command, HTTP 또는 `mcp_tool` 훅이 실패했을 때(시작 불가, 타임아웃, 예상하지 못한 종료 코드) 동작을 어떻게 처리할지 지정합니다: `"continue"`(기본값) 또는 `"block"`(v2.1.295+; `mcp_tool` 훅에서는 v2.1.328+). Agent SDK 훅 콜백에서는 이 값을 matcher에 설정합니다. TypeScript에서는 `onFailure: "block"`(Agent SDK v0.3.317+), Python에서는 `on_failure="block"`(v0.2.177+)을 지정하면 콜백이 실패했을 때 동작을 실행하지 않고 차단합니다. | `"block"` |
+| `onFailure` | command, HTTP 또는 `mcp_tool` 훅이 실패했을 때(시작 불가, 타임아웃, 예상하지 못한 종료 코드) 동작을 어떻게 처리할지 지정합니다: `"continue"`(기본값; 연결이 끊긴 `mcp_tool` 훅은 [MCP 도구 훅](#mcp-도구-훅) 참고) 또는 `"block"`(v2.1.295+; `mcp_tool` 훅에서는 v2.1.328+). Agent SDK 훅 콜백에서는 이 값을 matcher에 설정합니다. TypeScript에서는 `onFailure: "block"`(Agent SDK v0.3.317+), Python에서는 `on_failure="block"`(v0.2.177+)을 지정하면 콜백이 실패했을 때 동작을 실행하지 않고 차단합니다. | `"block"` |
 
 > **참고**: 일부 이벤트는 기본 타임아웃을 낮춥니다. `UserPromptSubmit`은 `command`, `http`, `mcp_tool`의 기본값을 30초로, `MessageDisplay`는 10초로 낮춥니다. `SessionEnd` 훅은 1.5초 예산을 공유하며, 설정에서 훅별 `timeout`을 더 길게 지정하면 Claude Code가 그에 맞춰 예산을 최대 60초까지 늘립니다. `claude -p` 및 Agent SDK 세션에서는 훅이 오래 실행되는 동안 Claude Code가 30초마다 진행 상황 하트비트를 보내므로(v2.1.323), Claude Desktop 같은 호스트가 이 버전을 포함하게 되면 턴을 멈춘 것으로 보고 종료하지 않습니다.
 
@@ -231,7 +231,7 @@ LLM이 프롬프트를 평가하고 구조화된 결정을 반환합니다(자�
 - `"tool"` -- 해당 서버에서 호출할 도구 이름
 - `"input"` -- 도구에 전달할 선택적 인수입니다. 문자열 값은 `"${tool_input.file_path}"`처럼 훅의 JSON 입력에서 가져오는 `${path}` 치환을 지원합니다
 
-도구의 인수는 훅 입력에서 직접 오는 것이 아니라 `input`(`${path}` 치환 포함)에서 옵니다. MCP 서버 구성 방법은 [MCP 서버 설정](../05-mcp/README.md)을 참고하십시오. Claude Code가 도구의 응답을 읽을 수 없으면(예: stdio 또는 HTTP 서버가 16 MiB를 넘는 응답을 보낸 경우) `PreToolUse` `mcp_tool` 훅은 판정을 내리지 않으며 도구 호출이 거부됩니다(v2.1.321, 이전 버전에서는 훅을 건너뛰었습니다).
+도구의 인수는 훅 입력에서 직접 오는 것이 아니라 `input`(`${path}` 치환 포함)에서 옵니다. MCP 서버 구성 방법은 [MCP 서버 설정](../05-mcp/README.md)을 참고하십시오. Claude Code가 도구의 응답을 읽을 수 없으면(예: stdio 또는 HTTP 서버가 16 MiB를 넘는 응답을 보낸 경우) `PreToolUse` `mcp_tool` 훅은 판정을 내리지 않으며 도구 호출이 거부됩니다(v2.1.321, 이전 버전에서는 훅을 건너뛰었습니다). 훅의 서버가 연결되어 있지 않으면 [훅 문서](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)는 이를 훅 실패로 간주하며, `onFailure`가 `"block"`이 아닌 한 동작이 진행됩니다. changelog v2.1.353에 따르면 이제 `mcp_tool` 훅은 서버의 연결이나 세션이 끊기면 일부 경우에 자신이 보호하는 동작을 차단하며, 훅에 `"onFailure": "continue"`를 설정하면 동작이 진행됩니다.
 
 ### 에이전트 훅
 
@@ -340,14 +340,14 @@ Claude가 도구 매개변수를 만든 뒤, 처리하기 전에 실행됩니다
   - `"allow"`는 권한 프롬프트를 건너뜁니다(사용자 상호 작용이 필요한 도구와 조직에서 `ask`로 설정한 커넥터 도구는 제외). v2.1.345부터 자동 모드는 스킬, 명령어 또는 서브에이전트에 있는 `PreToolUse` 또는 `PermissionRequest` 훅의 `"allow"`를 무시합니다. 이런 훅도 호출을 거부할 수는 있으며, `updatedInput`이 포함된 `"allow"`는 `AskUserQuestion`과 `ExitPlanMode`에서 계속 작동합니다. 신뢰하는 훅에 대해 이 제한을 해제하려면 해당 훅을 설정 파일로 옮기십시오([자동 모드에서의 훅 승인](https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode))
   - `"deny"`는 도구 호출을 막습니다
   - `"ask"`는 사용자에게 확인을 요청하며, 프롬프트에 훅이 속한 플러그인이나 스킬의 이름이 표시됩니다(v2.1.301). 자동 모드에서는 호출이 분류기 대신 프롬프트로 전달됩니다. 다만 Claude Code 자체 검사가 표시한 호출(보호된 경로, 샌드박스 없는 재시도)은 분류기가 여전히 거부할 수 있으며, `SubagentHandback` 호출은 프롬프트 없이 실행되므로 이를 막으려면 `"deny"`를 반환하세요
-  - `"defer"`는 나중에 도구를 재개할 수 있도록 턴을 종료하며, `-p`를 사용한 비대화형 모드에서, 그리고 Claude가 해당 턴에서 도구를 하나만 호출할 때만 동작합니다(대화형 세션에서는 경고를 기록하고 무시합니다). 결과에는 `stop_reason: "tool_deferred"`가 포함됩니다. 이 값에서는 `permissionDecisionReason`, `updatedInput`, `additionalContext`가 모두 무시됩니다. 적용할 수 없는 `defer`가 더 이상 다른 훅의 `ask`를 버리지 않습니다(v2.1.321). 재개할 때 지연된 호출의 도구가 없으면(`stop_reason: "tool_deferred_unavailable"`) 호출은 보류 상태로 남고 실행은 종료 코드 1로 끝납니다(v2.1.319). 이 호출을 버리려면 프롬프트와 함께 `CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL=1`을 설정해 재개하십시오.
+  - `"defer"`는 나중에 도구를 재개할 수 있도록 턴을 종료하며, `-p`를 사용한 비대화형 모드에서만 동작합니다(대화형 세션에서는 경고를 기록하고 무시합니다). 결과에는 `stop_reason: "tool_deferred"`가 포함됩니다. 훅이 한 응답의 여러 도구 호출을 defer하면 첫 번째 호출만 대기 상태로 남습니다. v2.1.349부터 Claude Code는 나머지 호출을 거부하고 Claude에게 다시 호출하라고 알리며, 훅은 다시 이루어진 각 호출에서 실행됩니다(그 전에는 defer된 호출 하나만 유지하고 나머지는 실행하지 않았습니다)([Defer a tool call for later](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later)). 이 값에서는 `permissionDecisionReason`, `updatedInput`, `additionalContext`가 모두 무시됩니다. 적용할 수 없는 `defer`가 더 이상 다른 훅의 `ask`를 버리지 않습니다(v2.1.321). 재개할 때 지연된 호출의 도구가 없으면(`stop_reason: "tool_deferred_unavailable"`) 호출은 보류 상태로 남고 실행은 종료 코드 1로 끝납니다(v2.1.319). 이 호출을 버리려면 프롬프트와 함께 `CLAUDE_CODE_DROP_UNAVAILABLE_DEFERRED_TOOL=1`을 설정해 재개하십시오.
   - 훅이 무엇을 반환하든 deny 및 ask 규칙은 여전히 평가됩니다. 여러 `PreToolUse` 훅의 결정이 다르면 우선순위는 `deny` > `defer` > `ask` > `allow`입니다
 - `permissionDecisionReason`: 결정에 대한 설명입니다. `"ask"`에서는 (Claude가 아닌) 사용자에게, `"deny"`에서는 Claude에게 표시되며, `"allow"`와 `"defer"`에서는 디버그 로그에만 기록됩니다
 - `updatedInput`: 대체할 도구 입력입니다(입력 객체 전체를 대체). v2.1.300부터 Claude 자신의 입력처럼 검증되어, 알 수 없는 키는 제거되고 도구가 거부하는 입력은 호출을 거부합니다. 같은 호출에 대해 여러 `PreToolUse` 훅이 `updatedInput`을 반환하면 Claude Code는 재작성 내용을 병합하지 않으며 어떤 입력으로 도구가 실행될지 보장하지 않으므로, 특정 도구의 입력은 하나의 훅만 재작성하도록 하십시오.
 
 ### PostToolUse
 
-도구가 완료된 직후 실행됩니다. v2.1.319부터는 도구가 실행 중일 때 `Ctrl+Enter`로 보낸 메시지가 턴을 끝내고 그 뒤 도구가 완료되더라도, `PostToolUse` 훅이 그 결과에 대해 여전히 실행되며 10초 안에 끝나야 합니다(더 오래 걸리는 작업에는 `async: true`를 사용하십시오). `Esc`를 누르면 이 훅이 취소됩니다. 검증, 로깅, Claude에게 컨텍스트를 다시 제공하는 용도로 사용합니다.
+도구가 완료된 직후 실행됩니다. v2.1.319부터는 도구가 실행 중일 때 `Ctrl+Enter`로 보낸 메시지가 턴을 끝내고 그 뒤 도구가 완료되더라도, `PostToolUse` 훅이 그 결과에 대해 여전히 실행되며 10초 안에 끝나야 합니다(더 오래 걸리는 작업에는 `async: true`를 사용하십시오). `Esc`를 누르면 이 훅이 취소됩니다. 검증, 로깅, Claude에게 컨텍스트를 다시 제공하는 용도로 사용합니다. 긴 `sleep`이 포함된 명령어(v2.1.349)나, Bedrock, Vertex, Foundry 또는 텔레메트리를 끈 환경에서 서브에이전트에 메시지가 있을 때 1분 넘게 실행된 명령어(v2.1.352)처럼 Bash 명령어가 백그라운드로 옮겨지면, `PostToolUse` 훅은 출력이 거의 또는 전혀 없는 빈 성공 결과를 받습니다. `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`로 이를 피할 수 있지만 모든 백그라운드 작업이 꺼집니다(changelog).
 
 **구성:**
 ```json
@@ -430,11 +430,15 @@ Claude가 도구 매개변수를 만든 뒤, 처리하기 전에 실행됩니다
 - `reason`: 차단된 경우의 설명
 - `additionalContext`: 프롬프트에 추가되는 컨텍스트
 
+**입력 (v2.1.348+):** 훅은 프롬프트 텍스트 외에도 프롬프트와 함께 보낸 이미지와 문서를 나열하는 `attachments` 배열을 받습니다. 각 항목에는 `type`(`image` 또는 `document`)이 있으며, `media_type`과, 저장된 이미지의 경우 `file_path`가 있을 수 있습니다([UserPromptSubmit 입력](https://code.claude.com/docs/en/hooks#userpromptsubmit-input)).
+
 ### Stop 및 SubagentStop
 
 Claude가 응답을 마칠 때(Stop) 또는 서브에이전트가 완료될 때(SubagentStop) 실행됩니다. 작업 완료 여부를 지능적으로 확인하기 위한 프롬프트 기반 평가를 지원합니다.
 
 **추가 입력 필드:** `Stop`과 `SubagentStop` 훅은 모두 JSON 입력에서 `last_assistant_message` 필드를 받으며, 여기에는 멈추기 전 Claude 또는 서브에이전트의 마지막 메시지가 들어 있습니다. 작업 완료를 평가할 때 유용합니다.
+
+`SubagentHandback` 도구로 보고하는 서브에이전트의 경우, [훅 문서](https://code.claude.com/docs/en/hooks#subagentstop-input)에 따르면 `last_assistant_message`에는 전달된 보고서가 아니라 서브에이전트의 마무리 텍스트가 들어 있으며, 보고서는 `SubagentHandback`에 매칭된 `PreToolUse` 또는 `PostToolUse` 훅이 `tool_input.message`로 받습니다. changelog v2.1.353에 따르면 이제 `last_assistant_message`에 그 보고서가 들어 있고, `SubagentStop` 훅이 이러한 서브에이전트를 차단할 수 있습니다(최대 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`회).
 
 두 훅은 `background_tasks`와 `session_crons` 배열도 받으므로, 훅은 끝난 세션과 백그라운드 작업이나 예약된 작업이 깨워 주기를 기다리는 세션을 구분할 수 있습니다. 각 `background_tasks` 항목에는 `shell`, `subagent`, `monitor`, `workflow`, `MCP task` 같은 `type` 레이블이 있으며, v2.1.329부터 Monitor의 스크립트는 `shell`이 아니라 `monitor`로 표시됩니다(changelog).
 
@@ -1496,6 +1500,7 @@ MCP 도구는 `mcp__<server>__<tool>` 패턴을 따릅니다.
 - **상태 줄 터미널 크기(v2.1.153):** 상태 줄 명령어 스크립트는 이제 `COLUMNS` 및 `LINES` 환경 변수를 받으므로, 터미널 너비/높이에 맞게 출력을 조정할 수 있습니다(예: `[ "$COLUMNS" -lt 80 ] && short_output`).
 - **HTTP 훅과 환경 변수:** HTTP 훅에서 헤더 값에 환경 변수를 보간하려면 명시적인 `allowedEnvVars` 목록이 필요합니다. 이를 통해 민감한 환경 변수가 원격 엔드포인트로 실수로 유출되는 것을 방지합니다.
 - **관리형 설정 계층 구조:** 이제 `disableAllHooks` 설정은 관리형 설정 계층 구조를 따르므로, 조직 수준 설정으로 개별 사용자가 재정의할 수 없는 훅 비활성화를 강제할 수 있습니다.
+- **사용자 수준 `disableAllHooks`:** [훅 문서](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks)에 따르면 프로젝트의 `.claude/settings.json`에 있는 `"disableAllHooks": false`는 사용자 설정의 `true`를 재정의하며, `--settings '{"disableAllHooks": true}'`는 프로젝트 설정과 관계없이 한 번의 실행 동안 훅을 끕니다. changelog v2.1.353에 따르면 이제 사용자 설정의 `disableAllHooks`가 프로젝트의 `.claude/settings.json`보다 우선하지만, `settings.local.json`보다는 우선하지 않습니다.
 - **PowerShell 자동 승인(v2.1.119):** PowerShell 도구 명령어도 Bash와 마찬가지로 권한 모드에서 자동 승인될 수 있습니다. PowerShell 기반 셸 도구로 Claude Code를 실행하는 Windows 사용자도 동일한 동작을 얻습니다.
 - **Bash 단순 환경 변수 자동 승인 차단(v2.1.145):** v2.1.145 이전에는 `FOO=bar somecommand` 형태의 Bash 명령어(허용 목록에 없는 명령어 앞에 단순 변수 할당을 붙인 형태)가, 허용 목록에 `FOO=bar`만 있어도 자동 승인될 수 있었습니다. v2.1.145에서 이 문제가 수정되어 이런 명령어는 이제 권한 프롬프트를 거칩니다. 암묵적 허용에 의존하던 스크립트는 프롬프트가 표시되기 시작하므로, 변수 할당만이 아니라 전체 명령어를 포함하는 `Bash(...)` 권한 규칙으로 명시적으로 다시 허용하십시오.
 
@@ -1666,8 +1671,8 @@ chmod +x ~/.claude/hooks/*.sh
 
 ---
 
-**최종 업데이트**: 2026년 12월 12일
-**Claude Code 버전**: 2.1.346
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/hooks
 - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
@@ -1716,4 +1721,11 @@ chmod +x ~/.claude/hooks/*.sh
 - https://code.claude.com/docs/en/changelog#2-1-339
 - https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode
 - https://code.claude.com/docs/en/changelog#2-1-345
+- https://code.claude.com/docs/en/changelog#2-1-349
+- https://code.claude.com/docs/en/changelog#2-1-353
+- https://code.claude.com/docs/en/hooks#subagentstop-input
+- https://code.claude.com/docs/en/hooks#disable-or-remove-hooks
+- https://code.claude.com/docs/en/settings-reference#disableallhooks
+- https://code.claude.com/docs/en/changelog#2-1-348
+- https://code.claude.com/docs/en/changelog#2-1-352
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

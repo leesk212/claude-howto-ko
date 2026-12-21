@@ -1,6 +1,6 @@
 <!-- i18n-source: 09-advanced-features/README.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -263,7 +263,7 @@ claude --effort high "complex architectural review"
 /effort high
 ```
 
-> **참고:** 프롬프트의 "ultrathink" 키워드는 심층 추론 모드를 활성화합니다. v2.1.311부터 대화형 터미널에서 이 키워드를 입력하면 Anthropic API를 통해 Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2(v2.1.321+), Fable 5.1에서 해당 턴을 `xhigh` 노력 수준으로 실행합니다(적용 가능하면 단어가 무지개색으로 바뀌며, Claude가 작업하는 중에 입력하면 그 턴의 나머지 부분의 노력 수준을 높입니다. VS Code는 v2.1.316부터 지원). Bedrock이나 다른 모델에서는 대신 노력 수준을 설정하십시오. `CLAUDE_CODE_DISABLE_ULTRATHINK=1`(v2.1.316)로 이 키워드를 끌 수 있습니다. 노력 수준 `low`, `medium`, `high`, `max`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 4.6에서 지원됩니다 (Haiku 4.5는 지원하지 않음). `xhigh`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7에서 사용할 수 있습니다. 기본 노력 수준은 Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5에서 `medium`이고, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8 (및 Opus 4.6 / Sonnet 4.6)에서 `high`이며, Opus 4.7에서 `xhigh`입니다. 첫 실행 시 기본 노력 수준을 고정하는 Opus 4.8 및 Opus 4.7과 달리 Opus 5에는 그런 고정이 없으므로, 이전에 설정한 수준이 그대로 유지됩니다. `/effort` 슬라이더에는 **Ultracode** 토글(Tab 또는 `/effort ultracode [on|off]`)도 있는데, 이는 모델 노력 수준이 **아니며** 세션이 실행 중인 노력 수준에서 Claude가 동적 워크플로를 조율하도록 합니다. v2.1.284부터는 더 이상 `xhigh`를 강제하지 않고 수준을 바꿔도 켜진 상태로 유지됩니다. `--effort ultracode`와 Agent SDK의 `effortLevel: "ultracode"`는 여전히 `xhigh`를 설정합니다.
+> **참고:** 프롬프트의 "ultrathink" 키워드는 심층 추론 모드를 활성화합니다. v2.1.311부터 대화형 터미널에서 이 키워드를 입력하면 Anthropic API를 통해 Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2(v2.1.321+), Fable 5.1에서 해당 턴을 `xhigh` 노력 수준으로 실행합니다(적용 가능하면 단어가 무지개색으로 바뀌며, Claude가 작업하는 중에 입력하면 그 턴의 나머지 부분의 노력 수준을 높입니다. VS Code는 v2.1.316부터 지원). Bedrock이나 다른 모델에서는 대신 노력 수준을 설정하십시오. [모델 구성 문서](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning)는 Amazon Bedrock, Google Cloud's Agent Platform, Claude apps gateway에서는 이 단어가 턴의 노력 수준을 높일 수 없다고 설명하지만, 변경 로그 v2.1.347은 이제 그곳에서도 최신 모델에서는 `ultrathink`가 해당 턴을 xhigh로 실행한다고 기재합니다. `CLAUDE_CODE_DISABLE_ULTRATHINK=1`(v2.1.316)로 이 키워드를 끌 수 있습니다. 노력 수준 `low`, `medium`, `high`, `max`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 4.6에서 지원됩니다 (Haiku 4.5는 지원하지 않음). `xhigh`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7에서 사용할 수 있습니다. 기본 노력 수준은 Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5에서 `medium`이고, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8 (및 Opus 4.6 / Sonnet 4.6)에서 `high`이며, Opus 4.7에서 `xhigh`입니다. 첫 실행 시 기본 노력 수준을 고정하는 Opus 4.8 및 Opus 4.7과 달리 Opus 5에는 그런 고정이 없으므로, 이전에 설정한 수준이 그대로 유지됩니다. `/effort` 슬라이더에는 **Ultracode** 토글(Tab 또는 `/effort ultracode [on|off]`)도 있는데, 이는 모델 노력 수준이 **아니며** 세션이 실행 중인 노력 수준에서 Claude가 동적 워크플로를 조율하도록 합니다. v2.1.284부터는 더 이상 `xhigh`를 강제하지 않고 수준을 바꿔도 켜진 상태로 유지됩니다. `--effort ultracode`와 Agent SDK의 `effortLevel: "ultracode"`는 여전히 `xhigh`를 설정합니다.
 
 ### Opus 5의 안전 분류기 대체 동작
 
@@ -380,7 +380,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=high
 
 ## 자동 모드
 
-자동 모드는 백그라운드 안전 분류기를 사용하여 각 작업을 실행하기 전에 검토하는 권한 모드입니다. Claude가 자율적으로 작업하면서 위험한 작업을 차단할 수 있도록 합니다. 모든 플랜에서 사용할 수 있지만 적격한 모델이 필요합니다(Anthropic API, Claude Platform on AWS 및 Claude Models on Google Cloud (Anthropic managed)에서는 Claude Opus 4.6 이상, Sonnet 4.6 이상, Haiku 5.5 또는 Fable 모델, Bedrock, Vertex, Foundry 및 로그인된 Claude apps gateway 세션에서는 Sonnet 5 이상, Opus 4.7 이상, Haiku 5.5 또는 Fable 모델(문서 기준). 변경 로그 v2.1.328은 이 제공자들에 Opus 4.6과 Sonnet 4.6을 추가합니다. [요구 사항](#요구-사항) 참조). `ANTHROPIC_BASE_URL`의 게이트웨이 뒤에서는 자동 모드가 게이트웨이 이름에 "haiku"가 포함된 모델을 `claude-haiku-5-5`를 제외하고 Haiku 4.5와 마찬가지로 거부합니다(v2.1.323). Team 및 Enterprise에서는 기본적으로 켜져 있으며, 관리자는 관리형 설정에서 조직 전체에 대해 끌 수 있습니다.
+자동 모드는 백그라운드 안전 분류기를 사용하여 각 작업을 실행하기 전에 검토하는 권한 모드입니다. Claude가 자율적으로 작업하면서 위험한 작업을 차단할 수 있도록 합니다. 모든 플랜에서 사용할 수 있지만 적격한 모델이 필요합니다(모든 제공자에서 Claude Opus 4.6 이상, Sonnet 4.6 이상, Haiku 5.5 또는 Fable 모델. Bedrock, Vertex, Foundry 및 로그인된 Claude apps gateway 세션에서는 Opus 4.6과 Sonnet 4.6에 v2.1.328 이상, Haiku 5.5에 v2.1.293 이상이 필요합니다. [요구 사항](#요구-사항) 참조). `ANTHROPIC_BASE_URL`의 게이트웨이 뒤에서는 자동 모드가 게이트웨이 이름에 "haiku"가 포함된 모델을 `claude-haiku-5-5`를 제외하고 Haiku 4.5와 마찬가지로 거부합니다(v2.1.323). Team 및 Enterprise에서는 기본적으로 켜져 있으며, 관리자는 관리형 설정에서 조직 전체에 대해 끌 수 있습니다.
 
 ### 요구 사항
 
@@ -388,11 +388,11 @@ export CLAUDE_CODE_EFFORT_LEVEL=high
 
 - **플랜**: 모든 플랜.
 - **조직**: Team 및 Enterprise에서는 자동 모드를 기본적으로 사용할 수 있습니다. 관리자는 관리형 설정에서 `permissions.disableAutoMode`를 `"disable"`로 설정하여 조직 전체에 대해 끌 수 있습니다.
-- **모델**: Anthropic API, Claude Platform on AWS 및 Claude Models on Google Cloud (Anthropic managed)에서는 Claude Opus 4.6 이상, Sonnet 4.6 이상, Haiku 5.5 또는 Fable 모델. Amazon Bedrock, Google Cloud's Agent Platform(Vertex AI), Microsoft Foundry 및 로그인된 Claude apps gateway 세션에서는 Claude Sonnet 5 이상, Opus 4.7 이상, Haiku 5.5(v2.1.293+), Fable 모델만 해당한다고 [권한 모드 문서](https://code.claude.com/docs/en/permission-modes#auto-mode-on-bedrock-agent-platform-or-foundry)는 설명합니다. 변경 로그 v2.1.328은 Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry 및 Claude apps gateway에서 Claude Opus 4.6과 Sonnet 4.6용 자동 모드를 추가했다고 기재합니다. 이전 모델 — Sonnet 4.5, Opus 4.5, Haiku 4.5 및 claude-3 모델 — 은 어떤 제공자에서도 지원되지 않습니다.
+- **모델**: 모든 제공자에서 Claude Opus 4.6 이상, Sonnet 4.6 이상, Haiku 5.5 또는 Fable 모델. Amazon Bedrock, Google Cloud's Agent Platform(Vertex AI), Microsoft Foundry 및 로그인된 Claude apps gateway 세션에서는 Opus 4.6과 Sonnet 4.6에 v2.1.328 이상, Haiku 5.5에 v2.1.293 이상이 필요합니다([권한 모드 문서](https://code.claude.com/docs/en/permission-modes#enable-auto-mode-on-bedrock-agent-platform-or-foundry)). 이전 모델 — Sonnet 4.5, Opus 4.5, Haiku 4.5 및 claude-3 모델 — 은 어떤 제공자에서도 지원되지 않습니다.
 - **제공자**: Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon Bedrock, Google Cloud's Agent Platform(Vertex AI), Microsoft Foundry 및 로그인된 Claude apps gateway 세션에서 기본적으로 사용할 수 있습니다. v2.1.158부터 v2.1.206까지는 Anthropic API와 Claude Platform on AWS를 제외한 모든 제공자에서 `CLAUDE_CODE_ENABLE_AUTO_MODE=1`을 설정하기 전까지 자동 모드가 꺼져 있었으며, v2.1.207에서 이 요구 사항이 제거되었습니다. 이 변수는 호환성을 위해 여전히 허용되지만 v2.1.207부터는 효과가 없습니다.
 - **분류기**: 추가 토큰 비용이 발생합니다. 단, Enterprise 플랜과 Claude API 계정에서는 v2.1.278+부터 검사를 서버 측에서 무료로 실행합니다
 
-> **내장 검사 종료 예정 (v2.1.339, 변경 로그 기준)**: Anthropic에 직접 또는 게이트웨이를 통해 연결하면서 이를 대체하는 서버 측 검사를 받지 않는 세션에서는, 이제 Claude Code가 자동 모드의 내장 안전 검사가 종료될 예정이라고 경고합니다. Anthropic에 직접 또는 게이트웨이를 통해 연결하는 세션에서는 종료된 뒤 도구 입력을 수정하는 훅에 무엇이 달라지는지도 경고합니다. 권한 모드 문서에는 서버가 세션을 검토하지 않을 때 Claude Code가 자체 분류기 요청으로 대체할 수 있다고 여전히 나와 있습니다.
+> **내장 검사 종료 예정 (v2.1.339, 변경 로그 기준)**: Anthropic에 직접 또는 게이트웨이를 통해 연결하면서 이를 대체하는 서버 측 검사를 받지 않는 세션에서는, 이제 Claude Code가 자동 모드의 내장 안전 검사가 종료될 예정이라고 경고합니다. Anthropic에 직접 또는 게이트웨이를 통해 연결하는 세션에서는 종료된 뒤 도구 입력을 수정하는 훅에 무엇이 달라지는지도 경고합니다. 이제 문서는 이 대체 동작의 종료 날짜를 명시합니다. 2027년 2월 16일 18:00 UTC부터 Claude Code는 더 이상 자체 분류기 요청을 보내지 않으며, 자동 모드에는 [서버 측 분류기 검토](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review)와 Claude Code v2.1.345 이상이 필요합니다. Claude가 아닌 모델이나 검사를 전달하지 않는 게이트웨이처럼 서버 검사가 없는 세션에서는, 그때부터 자동 모드가 검사했을 작업을 직접 승인해야 하며 그렇지 않으면 Claude Code가 거부합니다. 대비하려면 v2.1.345 이상으로 업데이트하고 세션이 서버 검토를 받는지 확인하십시오([When Claude Code's own classifier requests end](https://code.claude.com/docs/en/auto-mode-classifier-billing#when-the-fallback-ends)).
 
 ### 자동 모드 활성화
 
@@ -435,6 +435,8 @@ claude --permission-mode auto
 4. **대체** -- 3회 연속 또는 총 20회 차단 후 프롬프트로 대체됩니다.
 
 > **자동 모드에서는 광범위한 허용 규칙이 보류됩니다**: 자동 모드에 들어가면 Claude Code는 임의 코드 실행을 허용하는 허용 규칙을 제외합니다. 예를 들어 포괄적인 `Bash(*)`, `Bash(python*)` 같은 와일드카드 인터프리터, 와일드카드로 시작하는 셸 규칙, `Bash($HOME/bin/*)` 같은 일부 와일드카드 경로, 패키지 관리자 run 명령어, `Agent` 및 `Monitor` 허용 규칙이 해당합니다. `Bash(npm test)` 같은 좁은 규칙은 계속 적용되며, 제외된 규칙은 자동 모드를 벗어나면 돌아옵니다. 변경 로그는 이 목록을 넓힙니다. v2.1.326은 프로그램 이름이 없는 규칙 등 일부 와일드카드 셸 규칙도 무시하고, v2.1.327은 `Bash(pnpm dlx *)`처럼 임의의 패키지를 실행하는 규칙과 이미 무시하던 규칙의 경로 또는 버전 형식(`/usr/bin/npm run:*`)도 무시합니다. 이러한 명령어는 대신 안전 검사가 결정합니다.
+
+> **v2.1.352 및 v2.1.353의 변경 사항 (변경 로그 기준)**: 이제 자동 모드는 모든 제공자에서 설정의 차단 규칙(`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`)을 Claude에게 보여 주므로, Claude가 이 규칙에 걸리는 일이 줄어듭니다 (v2.1.353). 안전 검사가 표시한 재귀 삭제는 ask 규칙이 적용되더라도 차단됩니다. 차단 프롬프트에서 재시도를 허용하면 그 규칙 자체의 프롬프트가 열립니다 (v2.1.352).
 
 ### 기본 차단 작업
 
@@ -548,6 +550,8 @@ v2.1.118부터 `autoMode.allow`, `autoMode.soft_deny`, `autoMode.environment`는
 - 세션에서 **총 20회** 분류기 차단 후
 
 이를 통해 분류기가 작업을 확신을 갖고 승인할 수 없을 때 사용자가 항상 제어권을 유지합니다.
+
+> **프롬프트에서 차단된 작업 허용 (v2.1.347+)**: 의도한 작업을 자동 모드가 차단해 Claude가 멈추면, `Blocked by auto mode` 프롬프트에서 그 작업을 허용해 Claude가 다시 시도하게 할 수 있습니다. 터미널 명령어라면 `Ctrl+X Y`로 항상 허용하거나 `Ctrl+X O`로 한 번만 허용합니다. v2.1.348부터 파이프나 `&&`가 있는 명령어도 세션 동안 허용할 수 있고, v2.1.353부터 `Ctrl+X D`는 거부하고 다음 프롬프트로 넘어갑니다(변경 로그 기준). [키 바인딩 문서](https://code.claude.com/docs/en/keybindings)는 `Ctrl+X Y`와 `Ctrl+X O`를 v2.1.345부터 나열합니다. 프롬프트가 보이지 않으면 `/permissions`의 **Recently blocked** 탭을 사용하십시오([Review denials](https://code.claude.com/docs/en/auto-mode-config#review-denials)).
 
 ### 자동 모드에 준하는 권한 시드
 
@@ -676,9 +680,9 @@ Claude: [bg-5002의 린터 출력을 보여줍니다]
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 ```
 
-동시 실행 수도 백그라운드 작업 설정이 아닙니다. 한 번에 실행되는 에이전트 수는 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`(기본값 `20`)가 결정합니다.
+동시 실행 수도 백그라운드 작업 설정이 아닙니다. 한 번에 실행되는 에이전트 수는 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`(v2.1.349부터 기본값 `64`, 메모리가 4GB 이하이면 `32`. 그 이전에는 `20`까지 낮을 수 있었음)가 결정합니다.
 
-백그라운드 Bash 및 PowerShell 명령어는 무인 세션에서만 시간 제한이 있습니다(v2.1.288). `-p` 실행, Agent SDK 세션, CI 또는 클라우드 세션에서 `run_in_background`로 시작한 명령어는 `timeout`(기본 30분, 프롬프트를 `--input-format stream-json` 대신 텍스트로 전달하는 `-p` 실행에서는 10분, 최대 2시간) 후 중지되며, 중지되면 Claude에 알림이 갑니다. 터미널, 데스크톱 앱 또는 VS Code 세션의 백그라운드 명령어에는 시간 제한이 없습니다(v2.1.285–v2.1.287에서는 모든 세션에 제한이 적용되었습니다).
+백그라운드 Bash 및 PowerShell 명령어는 무인 세션에서만 시간 제한이 있습니다(v2.1.288). `-p` 실행, Agent SDK 세션, CI 또는 클라우드 세션에서 `run_in_background`로 시작한 명령어는 `timeout`(기본 30분, 프롬프트를 `--input-format stream-json` 대신 텍스트로 전달하는 `-p` 실행에서는 10분, 최대 2시간) 후 중지되며, 중지되면 Claude에 알림이 갑니다. 터미널, 데스크톱 앱 또는 VS Code 세션의 백그라운드 명령어에는 시간 제한이 없습니다(v2.1.285–v2.1.287에서는 모든 세션에 제한이 적용되었습니다). v2.1.349부터 모든 제공자에서 긴 `sleep`이 있는 명령어는 차단되지 않고 실행되며, 시간 초과에 도달하거나 메시지를 보내면 백그라운드로 이동합니다. 클라우드, `-p` 또는 Agent SDK 세션에서 백그라운드 명령어가 2시간 제한에 도달하거나 메모리 부족으로 중지되면, Claude는 계속 기다리기 위해 명령어를 다시 시작하거나 작업을 재개할 수 있습니다(변경 로그 기준).
 
 ---
 
@@ -746,7 +750,7 @@ v2.1.219부터 동적 워크플로의 기본값은 **중간 크기 지침(에이
 ### 실행 및 보기
 
 - **실행**: Claude에게 작업을 위한 워크플로를 생성하도록 요청합니다 (예: "`src/`의 모든 파일을 검토하는 워크플로를 실행해 줘"). Claude는 오케스트레이션 스크립트를 작성하고 백그라운드에서 실행합니다.
-- **보기**: `/workflows` 명령어는 라이브 진행 상황과 함께 실행 중이거나 완료된 워크플로 실행을 표시합니다. [워크플로 문서](https://code.claude.com/docs/en/workflows#resume-after-a-pause)에 따르면 일시 중지된 실행은 여기서 선택한 뒤 `p`를 눌러 재개하고, 중지한 실행은 Claude에게 요청해 다시 시작합니다. 변경 로그 v2.1.345는 `p`로 실패했거나 중지한 워크플로도 재개할 수 있으며, 이미 완료된 에이전트는 다시 실행되지 않는다고 기재합니다.
+- **보기**: `/workflows` 명령어는 라이브 진행 상황과 함께 실행 중이거나 완료된 워크플로 실행을 표시합니다. 일시 중지되었거나 중지되었거나 실패한 실행을 재개하려면 `/workflows`에서 해당 실행을 열고 `p`를 누르십시오. 이미 완료된 에이전트는 다시 실행되지 않습니다. 푸터에 `p`가 표시되지 않으면 같은 스크립트로 워크플로를 다시 시작하도록 Claude에게 요청하십시오. Claude Code는 실행의 에이전트가 모두 종료될 때까지 재개를 거부합니다([워크플로 문서](https://code.claude.com/docs/en/workflows#resume-after-a-pause)). v2.1.352부터 워크플로 에이전트는 사용량 한도가 초기화된 뒤나 재개할 때 멈춘 지점부터 이어서 진행하며, v2.1.353부터 클라우드 및 원격 제어 세션의 워크플로는 재시작 후 스스로 이어서 진행합니다(변경 로그 기준).
 - **`ultracode`**: `/effort` 슬라이더의 Ultracode 토글(Tab) 또는 `/effort ultracode [on|off]`로 켭니다. 그러면 Claude가 세션이 실행 중인 노력 수준에서 기본적으로 동적 워크플로를 조율합니다. v2.1.284부터 이 토글은 노력 수준을 바꾸지 않습니다(이전에는 `xhigh`를 강제했습니다). `--effort ultracode`와 Agent SDK의 `effortLevel: "ultracode"`는 여전히 `xhigh`를 설정합니다. `/effort ultracode`는 세션 동안 유지되며, 모든 세션을 이 기능과 함께 시작하려면 설정에서 `ultracode` 키를 설정하십시오(`effortLevel`과 `CLAUDE_CODE_EFFORT_LEVEL`은 `ultracode`를 허용하지 않습니다). (v2.1.160부터 트리거 키워드는 `ultracode`이며, "workflow" 단어만으로는 더 이상 실행되지 않습니다.)
 
 워크플로는 서브에이전트 모델을 기반으로 구축됩니다. 개별 에이전트가 정의되고 범위가 지정되는 방법은 [서브에이전트](../04-subagents/README.md)를 참조하십시오.
@@ -847,7 +851,7 @@ export CLAUDE_CODE_DISABLE_CRON=1
 | `manual` | 파일만 읽음; 다른 모든 작업에 대해 프롬프트를 표시. v2.1.200에서 `default`에서 이름이 바뀌었으며, `default`는 여전히 별칭으로 허용됩니다 |
 | `acceptEdits` | 파일 읽기 및 편집. [권한 모드 문서](https://code.claude.com/docs/en/permission-modes#auto-approve-file-edits-with-acceptedits-mode)에 따르면 일반적인 파일 시스템 명령어(`mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`)도 자동 승인하고 그 밖의 명령어에 대해서는 프롬프트를 표시합니다. 변경 로그 v2.1.340은 모든 `mv` 전에 확인을 요청하며, 이 모드의 헤드리스, 백그라운드 및 예약 실행에는 `Bash(mv *)` 같은 허용 규칙이 필요하다고 기재합니다 |
 | `plan` | 파일만 읽음 (연구 모드, 편집 불가) |
-| `auto` | 백그라운드 안전 분류기 검사를 거쳐 모든 작업 수행. 적격한 모델(모든 제공자에서 Sonnet 5 이상, Opus 4.7 이상, Haiku 5.5 또는 Fable 모델. Anthropic API, Claude Platform on AWS 및 Claude Models on Google Cloud (Anthropic managed)에서는 Opus 4.6과 Sonnet 4.6도 해당(문서 기준). 변경 로그 v2.1.328은 Bedrock, Agent Platform, Foundry 및 Claude apps gateway에도 이를 추가)과 제공자가 필요합니다. 모든 플랜에서 사용 가능하며, [자동 모드](#자동-모드)를 참조하십시오 |
+| `auto` | 백그라운드 안전 분류기 검사를 거쳐 모든 작업 수행. 적격한 모델(모든 제공자에서 Opus 4.6 이상, Sonnet 4.6 이상, Haiku 5.5 또는 Fable 모델. Bedrock, Agent Platform, Foundry 및 Claude apps gateway에서는 Opus 4.6과 Sonnet 4.6에 v2.1.328 이상 필요)과 제공자가 필요합니다. 모든 플랜에서 사용 가능하며, [자동 모드](#자동-모드)를 참조하십시오 |
 | `bypassPermissions` | 프롬프트 없이 모든 작업 수행. 단, 중요 경로 `rm` 삭제처럼 어떤 모드도 자동 승인하지 않는 작업은 제외 (위험) |
 | `dontAsk` | 미리 승인된 도구만 실행; 다른 모든 것은 거부 |
 
@@ -855,11 +859,13 @@ export CLAUDE_CODE_DISABLE_CRON=1
 
 CLI에서 `Shift+Tab`으로 모드를 순환할 수 있습니다. `--permission-mode` 플래그 또는 `permissions.defaultMode` 설정으로 기본값을 설정합니다. 권한 모드가 구성되지 않은 경우, v2.1.284부터 모든 플랜과 제공자에서 대화형 터미널 및 VS Code 세션은 자동 모드로 시작합니다(v2.1.283에서는 Bedrock, Google Cloud's Agent Platform, Foundry 같은 서드파티 제공자나 텔레메트리가 꺼진 경우에만 그랬습니다). `permissions.defaultMode`가 여전히 이를 재정의합니다. `--permission-mode` 플래그, 설정 파일 또는 이 기본값이 `auto`를 선택했지만 세션에서 자동 모드를 사용할 수 없는 경우, 세션은 먼저 묻는 Manual 모드로 시작합니다. v2.1.323에서는 `--permission-mode auto`와 설정의 `defaultMode: auto`가 이런 세션을 더 많은 것을 허용할 수 있는 모드로 시작하던 문제가 수정되었습니다. v2.1.302부터 권한 모드가 설정되지 않은 `claude -p` 또는 Agent SDK 실행은 Manual 모드(구성 값 `default`)로 시작하며 승인이 필요한 도구 호출을 거부합니다. `--permission-mode`(예: `auto` 또는 `acceptEdits`)나 `--allowedTools`를 전달하십시오.
 
-> **계획 모드는 셸 명령어를 분류기에 맡깁니다 (v2.1.218)**: [자동 모드](#자동-모드)를 사용할 수 있고 `useAutoModeDuringPlan` 설정이 켜져 있으면(기본값), 계획 중에 분류기가 프롬프트 대신 셸 명령어를 검토합니다. 승인된 명령어는 실행되고 거부된 명령어는 차단됩니다. 계획 모드는 여전히 파일 쓰기를 무조건 차단합니다.
+> **계획 모드는 셸 명령어를 분류기에 맡깁니다 (v2.1.218)**: [자동 모드](#자동-모드)를 사용할 수 있고 `useAutoModeDuringPlan` 설정이 켜져 있으면(기본값), 계획 중에 분류기가 프롬프트 대신 셸 명령어를 검토합니다. 승인된 명령어는 실행되고 거부된 명령어는 차단됩니다. 계획 모드는 여전히 파일 쓰기를 무조건 차단합니다. 2027년 2월 16일부터 v2.1.348 이상에서는 Bedrock 같은 클라우드 제공자, Claude apps gateway, 기능 플래그 가져오기를 끈 경우, 원격 분석을 끈 VS Code에서 이 검토 대신 권한 프롬프트가 표시될 수 있습니다. 읽기 전용 명령어와 허용 규칙이 승인하는 명령어는 여전히 묻지 않고 실행되며, 자동 모드에서 바로 계획 모드로 들어가는 경우에는 영향이 없습니다([Permission prompts in plan mode](https://code.claude.com/docs/en/permission-modes#permission-prompts-in-plan-mode)). v2.1.347부터 계획 모드는 원하는 바가 불분명할 때 계획하기 전에 더 자주 묻습니다(변경 로그 기준).
 
 v2.1.160부터 `acceptEdits` 모드에서도 셸 시작 파일 (`.zshenv`, `.zlogin`, `.bash_login`, `~/.config/git/`) 및 코드 실행 빌드 구성 (`.npmrc`, `.yarnrc*`, `bunfig.toml`, `.bazelrc`, `.pre-commit-config.yaml`, `.devcontainer/`, …)을 작성하기 전에 프롬프트를 표시합니다. 그렇지 않으면 의도치 않은 명령어 실행으로 이어질 수 있기 때문입니다.
 
 > **`--dangerously-skip-permissions` 확장 경로 범위 (v2.1.121, v2.1.126)**: `--dangerously-skip-permissions` CLI 플래그 (및 동등한 `bypassPermissions` 모드)는 이제 훨씬 더 광범위한 허용 목록 (`.claude/skills/`, `.claude/agents/`, `.claude/commands/`, `.claude/`, `.git/`, `.vscode/`, 셸 구성 파일)에 대한 쓰기 프롬프트를 우회합니다. 재앙적인 삭제 명령어 (`rm -rf /` 등)는 이 모드에서도 여전히 프롬프트를 표시합니다. v2.1.281부터 터미널 프롬프트는 2분간 기다린 후 재작성 힌트와 함께 명령어를 거부하여 무인 세션이 계속 진행되도록 하며, v2.1.309부터 데스크톱 앱과 VS Code는 `PermissionRequest` 훅이 허용하지 않는 한 같은 힌트와 함께 즉시 거부합니다(`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT=1`로 터미널 타임아웃을 끄고 VS Code 패널이 대신 묻게 할 수 있습니다). 자동 모드도 이러한 중요 경로 삭제를 같은 방식으로 처리하며(터미널에서는 2분 프롬프트, 그 외에서는 즉시 거부), 해당 변수가 설정된 경우에만 분류기로 보냅니다. `Dangerous rm operation not ruled out`으로 표시된 명령어(셸이 파싱된 것과 다르게 읽을 수 있는 명령어)도 같은 방식으로 처리되며, `Bash(*)` 허용 규칙, 샌드박스 자동 허용, `PreToolUse` `"allow"`로도 승인되지 않습니다. v2.1.311부터는 실행 환경에 `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1`을 설정하고 Claude Code를 시작하면(설정의 `env` 블록에서는 무시됨) `bypassPermissions` 모드 자체에서 이러한 삭제가 프롬프트 없이 실행됩니다. 단, 계획 모드, VS Code 패널, 데스크톱에서는 적용되지 않으며, `PermissionRequest` 훅, Bash·Edit·Read에 대한 deny 또는 ask 규칙, `--permission-prompt-tool`이 적용되는 동안에도 적용되지 않습니다. v2.1.304부터 `/Volumes/USB`나 WSL의 `/mnt/c/Users` 같은 마운트된 드라이브 경로에 대한 재귀 `rm`은 `rm` 허용 규칙이 있더라도 같은 처리를 받습니다. 이 프롬프트를 끄려면 `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT=1`로 Claude Code를 시작하십시오(설정의 `env` 블록은 무시됩니다). 이 플래그는 이전보다 더 날카로운 도구로 취급하십시오. 일회용 샌드박스에서만 사용하십시오.
+
+> **`rm` 강제 거부 (v2.1.347, 변경 로그 기준)**: macOS, Linux, WSL에서 Claude Code는 이제 스크립트 안에서라도 홈 폴더, 디스크 전체 또는 최상위 시스템 폴더에 대한 `rm`을 거부합니다(자체 호스팅 러너나 임시 구성 폴더를 쓰는 경우는 제외). Windows에서는 v2.1.348부터 Git Bash 명령어에 직접 입력한 홈 폴더 `rm`을 거부합니다. 이 검사는 Claude의 `PATH`를 바꿉니다. 사용자와 Claude가 번갈아 작업할 때 Bazel 8 이하가 다시 빌드된다면 구성에 `--action_env=PATH=<your PATH>`와 `--host_action_env=PATH=<your PATH>`를 설정하십시오. [중요 경로 문서](https://code.claude.com/docs/en/permission-modes#critical-paths)에는 이 거부가 아직 설명되어 있지 않습니다.
 
 > **Windows 셸 감지 (v2.1.120, v2.1.126)**: Git for Windows / Git Bash는 더 이상 필수가 아닙니다. Git Bash가 없으면 Claude Code는 PowerShell을 셸 도구로 사용합니다. v2.1.126부터 PowerShell 도구가 활성화되면 PowerShell이 *기본* 셸이며, Microsoft Store, PATH가 없는 MSI, 또는 `.NET 전역 도구`를 통해 설치된 PowerShell 7도 감지합니다.
 
@@ -1654,6 +1660,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude  # 전체 화면으로 직접 시작
 | 설정 | 설명 | 기본값 |
 |---------|-------------|---------|
 | `autoScrollEnabled` | 최신 메시지로 자동 스크롤 | `true` |
+| `wheelScrollAccelerationEnabled` | 마우스 휠을 빠르게 돌리면 스크롤 속도를 높입니다. `false`는 휠 한 칸마다 일정한 속도를 유지합니다(v2.1.174+). [설정 참조](https://code.claude.com/docs/en/settings-reference#wheelscrollaccelerationenabled)는 기본값을 `true`로 제시합니다. 변경 로그 v2.1.352는 Terminal.app, Ghostty, Rex에서 가속이 이제 기본적으로 꺼져 있으며 `true`로 다시 켤 수 있다고 기재합니다 | `true` (참고 확인) |
 
 `/config` 또는 `settings.json`을 통해 자동 스크롤을 비활성화합니다:
 
@@ -1662,6 +1669,8 @@ CLAUDE_CODE_NO_FLICKER=1 claude  # 전체 화면으로 직접 시작
   "autoScrollEnabled": false
 }
 ```
+
+전체 화면에서 빈 프롬프트에서 `Shift+Left`를 누르면 대화에서 텍스트를 선택할 수 있는 커서가 표시되고, `Ctrl+]`는 커서 아래의 링크를 엽니다(v2.1.348+, [키 바인딩](https://code.claude.com/docs/en/keybindings#scroll-actions)). v2.1.353부터 서드파티 제공자를 제외하면 전체 화면은 Ghostty와 kitty에서 이미지 썸네일도 표시하고(`CLAUDE_CODE_IMAGE_THUMBNAILS=0`으로 끔), `/model` 같은 대화 상자 뒤의 대본을 어둡게 하며(`CLAUDE_CODE_DIM_BEHIND_DIALOGS=0`), 보이지 않는 문자를 `U+` 코드로 표시하고 복사한 텍스트에도 포함합니다(`CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0`)(변경 로그 기준).
 
 ### 포커스 보기
 
@@ -1820,8 +1829,10 @@ claude remote-control --name "Auth Refactor"
 
 ```
 /remote-control
-/remote-control "Auth Refactor"
+/rename Auth Refactor
 ```
+
+> **세션 이름인가, 첫 메시지인가?** [원격 제어 문서](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session)는 `/remote-control`에 인수를 주면 `/remote-control My Project`처럼 세션 제목이 설정되고, 연결을 끊으려면 `/remote-control`을 다시 실행한다고 설명합니다. 변경 로그 v2.1.347은 `/remote-control <message>`가 원격 제어를 켜고 메시지를 Claude에게 보내며, 세션 이름은 `/rename`으로 지정하고, `/remote-control off`로 원격 제어를 끈다고 기재합니다.
 
 **사용 가능한 플래그**:
 
@@ -1966,7 +1977,7 @@ Claude Code 데스크톱 앱은 시각적 차이 검토, 병렬 세션 및 통�
 /desktop
 ```
 
-`/desktop`과 셸에서 실행하는 `claude --desktop`은 Claude 구독이 필요하며 macOS, Windows, 그리고 WSL 외부의 Linux에서 작동합니다. Arm64 Windows에는 v2.1.334+가, Linux에는 v2.1.335+와 그래픽 데스크톱이 필요하며, Linux에서는 Docker 안, SSH 경유, 백그라운드 세션에서 사용할 수 없습니다. 둘 다 API 키 인증이나 Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry에서는 작동하지 않습니다.
+`/desktop`과 셸에서 실행하는 `claude --desktop`은 Claude 구독이 필요하며 macOS, Windows, 그리고 WSL 외부의 Linux에서 작동합니다. Arm64 Windows에는 v2.1.334+가, Linux에는 v2.1.335+와 그래픽 데스크톱이 필요하며, Linux에서는 Docker 안, SSH 경유, 백그라운드 세션에서 사용할 수 없습니다. 둘 다 Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry에서는 작동하지 않습니다. [데스크톱 문서](https://code.claude.com/docs/en/desktop#coming-from-the-cli)는 둘 다 API 키 인증에서 작동하지 않는다고 설명합니다. 변경 로그 v2.1.347은 API 키나 Console 계정으로 로그인한 사용자를 위해 `/desktop`과 `claude --desktop`을 추가했으며, `/desktop`은 세션을 Claude Desktop으로 복사하기 전에 묻는다고 기재합니다.
 
 ### 핵심 기능
 
@@ -2201,14 +2212,15 @@ claude --settings '{"sandbox": {"enabled": true}}'
 | 설정 | 설명 |
 |---------|-------------|
 | `sandbox.enabled` | 샌드박싱 활성화 또는 비활성화 |
-| `sandbox.failIfUnavailable` | 샌드박스를 시작할 수 없을 때 샌드박스 없이 실행하는 대신 시작을 거부합니다. 단, Anthropic이 호스팅하는 환경에서는 세션이 그래도 시작될 수 있습니다(설정 참조). 웹의 Claude Code, 클라우드 예약 작업, Cowork 클라우드 세션은 이 설정이 있어도 시작됩니다(v2.1.325). 호스팅된 컨테이너에는 명령어 샌드박스가 없기 때문입니다. [설정 참조](https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable)에 따르면 이 키가 없을 때 Claude Code는 샌드박스 없이 명령어를 실행합니다. 변경 로그 v2.1.328은 다음 샌드박스 Bash 명령어가 거부되고 해당 세션에서 샌드박스가 꺼져 있다고 알려 준다고 기재합니다 |
-| `sandbox.autoAllowBashIfSandboxed` | 권한 프롬프트 없이 샌드박스 처리된 Bash 명령어를 실행합니다(자동 허용 모드). 설정 참조 기준 v2.1.324부터 기본값 `false`(변경 로그는 v2.1.325에 기재)이므로, 샌드박스 처리된 명령어는 허용 규칙과 권한 모드를 거칩니다. `true`일 때도 여전히 확인을 요청하는 경우는 위의 참고를 확인하십시오. v2.1.345부터는 자동 모드에서 명령어를 승인하지 않습니다 |
+| `sandbox.failIfUnavailable` | 샌드박스를 시작할 수 없을 때 샌드박스 없이 실행하는 대신 시작을 거부합니다. 단, Anthropic이 호스팅하는 환경에서는 세션이 그래도 시작될 수 있습니다(설정 참조). 웹의 Claude Code, 클라우드 예약 작업, Cowork 클라우드 세션은 이 설정이 있어도 시작됩니다(v2.1.325). 호스팅된 컨테이너에는 명령어 샌드박스가 없기 때문입니다. 이 키가 없으면 샌드박스가 시작되지 못할 때 Claude Code는 Claude가 실행하려던 명령어를 거부하고, `Sandboxing is disabled for the rest of this session` 메시지와 함께 샌드박스를 끈 뒤, 그 세션에서 Claude의 이후 명령어를 샌드박스 없이 실행합니다([샌드박스 문제 해결](https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-is-enabled-but-failed-to-initialize)). 샌드박스를 다시 시도하려면 Claude Code를 다시 시작하십시오 |
+| `sandbox.autoAllowBashIfSandboxed` | 권한 프롬프트 없이 샌드박스 처리된 Bash 명령어를 실행합니다(자동 허용 모드). 설정 참조 기준 v2.1.324부터 기본값 `false`(변경 로그는 v2.1.325에 기재)이므로, 샌드박스 처리된 명령어는 허용 규칙과 권한 모드를 거칩니다. `true`일 때도 여전히 확인을 요청하는 경우는 위의 참고를 확인하십시오. v2.1.345부터는 자동 모드에서 명령어를 승인하지 않습니다. v2.1.353부터는 게이트웨이의 관리형 설정이 이 옵션을 켜면 Claude Code가 승인을 요청합니다(변경 로그 기준). |
 | `sandbox.filesystem.allowWrite` | 쓰기 액세스 허용 경로 |
 | `sandbox.filesystem.allowRead` | 읽기 액세스 허용 경로 |
 | `sandbox.filesystem.denyRead` | 읽기 액세스 거부 경로 |
 | `sandbox.network.allowedDomains` | Bash로 시작된 프로세스가 도달할 수 있는 도메인 ( `*.` 와일드카드 지원) |
 | `sandbox.network.deniedDomains` | `allowedDomains` 와일드카드가 허용하더라도 차단할 도메인 (v2.1.113+) |
 | `sandbox.network.strictAllowlist` | (v2.1.219) 샌드박스 명령어에 대해 허용 목록에 없는 호스트를 프롬프트 없이 거부 |
+| `sandbox.network.allowLocalPorts` | (v2.1.352, macOS) 샌드박스 명령어가 특정 localhost 포트에 연결하도록 허용 (변경 로그 기준이며 설정 참조 문서에는 아직 나와 있지 않음) |
 | `sandbox.enableWeakerNetworkIsolation` | macOS에서 약한 네트워크 격리 활성화 |
 | `sandbox.bwrapPath` | (v2.1.133+, Linux/WSL) `bubblewrap` 바이너리 경로. 관리형 설정 전용이며, Claude Code는 상대 경로를 버리므로 절대 경로를 사용하십시오. 기본값: 설정되지 않음, 따라서 Claude Code가 `PATH`에서 `bwrap`을 찾습니다([설정 참조](https://code.claude.com/docs/en/settings-reference#sandbox-bwrappath)). 변경 로그 v2.1.346은 이제 Linux의 샌드박스가 `PATH`에 다른 것이 먼저 있어도 시스템의 `bwrap`을 시작하며, 이 관리형 설정으로 다른 것을 지정한다고 기재합니다. |
 | `sandbox.socatPath` | (v2.1.133+, Linux/WSL) `socat` 바이너리 경로. 관리형 설정 전용이며, Claude Code는 상대 경로를 버리므로 절대 경로를 사용하십시오. 기본값: 설정되지 않음, 따라서 Claude Code가 `PATH`에서 `socat`을 찾습니다([설정 참조](https://code.claude.com/docs/en/settings-reference#sandbox-socatpath)). 변경 로그 v2.1.346은 이제 Linux의 샌드박스가 `PATH`에 다른 것이 먼저 있어도 시스템의 `socat`을 시작하며, 이 관리형 설정으로 다른 것을 지정한다고 기재합니다. |
@@ -2235,6 +2247,8 @@ claude --settings '{"sandbox": {"enabled": true}}'
 
 > **v2.1.345 및 v2.1.346의 샌드박스 변경 사항 (변경 로그 기준)**: macOS와 Linux에서 샌드박스는 Claude Code 자체 프로그램을 읽기 전용으로 유지하므로, 프로젝트가 Claude Code나 Agent SDK를 설치한다면 `npm ci` 실행이나 해당 패키지 업데이트는 샌드박스 밖에서 하십시오 (v2.1.346). 또한 샌드박스는 `PATH`에서 `@anthropic-ai/sandbox-runtime`을 찾습니다. Java 도구의 네트워크 연결이 끊기면 이 패키지를 `--prefix ~/.npm-global`로 다시 설치하십시오 (v2.1.345).
 
+> **v2.1.349–v2.1.353의 샌드박스 변경 사항 (변경 로그 기준)**: macOS와 Linux에서 샌드박스 세션은 셸 시작 파일을 빈 폴더에서 실행하므로 프로젝트 전용 별칭과 함수가 로드되지 않으며(Claude Desktop에서는 설정의 `env`로 변수를 지정하십시오), 큰따옴표로 감싼 별칭 안의 `$PWD`는 그 빈 폴더가 됩니다. 현재 폴더를 쓰려면 작은따옴표를 사용하십시오 (v2.1.349). 셸이 모든 명령어마다 `.zshenv` 같은 시작 파일을 읽는다면, 변수를 설정하는 Bash 명령어는 샌드박스 밖에서 실행하기 전에 묻거나 `claude -p`에서는 거부됩니다 (v2.1.349). 공백으로 끝나는 `allowRead` 및 `allowWrite` 경로는 이제 정확히 그 이름만 열므로, 불필요한 공백을 제거하십시오 (v2.1.349). `/background`는 실행 중인 샌드박스 명령어가 네트워크 접근을 잃게 될 때 먼저 묻습니다 (v2.1.353).
+
 광범위한 와일드카드를 재정의하는 `deniedDomains`의 예시 (v2.1.113+):
 
 ```json
@@ -2251,6 +2265,8 @@ claude --settings '{"sandbox": {"enabled": true}}'
 와일드카드는 `example.com`의 모든 것을 허용하지만, `deniedDomains`는 특정 이름의 호스트를 여전히 차단합니다.
 
 > **참고** (v2.1.243): 샌드박스 Bash 도구의 권한 프롬프트는 **더 이상 허용된 네트워크 호스트를 나열하지 않습니다**. Claude는 그냥 요청을 시도하고, 새 호스트가 나타날 때마다 사용자가 승인합니다. 따라서 프롬프트가 허용 목록을 미리 보여 줄 것이라고 기대하지 마십시오. 같은 릴리스에서 차단된 명령어가 `0`으로 종료되는 경우에도 네트워크 위반 세부 정보가 더 이상 누락되지 않으므로, 조용해 보이는 성공도 무엇이 차단되었는지 보고합니다.
+
+> **차단된 사이트 승인 (v2.1.349, v2.1.353)**: [샌드박스 문서](https://code.claude.com/docs/en/sandbox-reference#hosts-outside-your-allowed-domains)는 Manual 및 `acceptEdits` 모드에서 허용하지 않은 호스트에 대해 묻고, **Network request outside of sandbox** 프롬프트의 **Yes**가 해당 세션 동안 그 호스트를 허용한다고 설명합니다. 변경 로그 v2.1.349는 허용하지 않은 사이트로 향하는 명령어가 이제 즉시 실패하고 턴이 끝난 뒤 카드가 묻는다고 기재합니다. `Ctrl+X O`는 이 세션 동안 사이트를 허용하고, `Ctrl+X Y`는 항상 허용하며, Claude가 다시 시도합니다. 변경 로그 v2.1.353은 그 카드를 차단된 호출 아래 두 줄로 줄이고, 거부하고 다음 프롬프트로 넘어가는 `Ctrl+X D`를 추가했으며, `/permissions`에서 사이트의 규칙을 삭제하는 즉시 그 사이트의 "always allow"가 끝나도록 했습니다.
 
 ### 기본적으로 숨겨지는 자격 증명 (v2.1.341)
 
@@ -2368,6 +2384,9 @@ v2.1.83부터 관리자는 `managed-settings.d/` 디렉터리에 여러 관리�
 | `wslInheritsWindowsSettings` | Windows/WSL 전용 (v2.1.118+): `true`인 경우, WSL 내에서 실행되는 Claude Code는 Windows 호스트의 관리형 설정을 상속하므로 레지스트리/MDM을 통해 배포된 엔터프라이즈 정책이 Windows 및 WSL 셸 전체에 균일하게 적용됩니다 |
 | `parentSettingsBehavior` | (v2.1.133+, 관리자 계층) SDK의 `managedSettings`가 부모 프로세스 설정과 병합되는 방식을 제어합니다. `"first-wins"`는 기존 우선순위를 유지하고 (충돌 시 먼저 설정된 것이 우선), `"merge"`는 값을 깊이 병합합니다. |
 | `permissions.webFetchAllowRulesSkipAsk` | (v2.1.345) 다른 모든 사이트에 대해 확인을 요청하게 하는 규칙이 있더라도, 사용자가 허용한 사이트는 Claude가 묻지 않고 가져옵니다 (변경 로그 기준이며 설정 참조 문서에는 아직 나와 있지 않음) |
+| `inferenceIdpOidc` | (v2.1.347) `ANTHROPIC_BASE_URL`과 함께 사용하면 개발자가 `apiKeyHelper` 스크립트 없이 회사 ID 공급자를 통해 LLM 게이트웨이에 로그인할 수 있습니다([설정 참조](https://code.claude.com/docs/en/settings-reference#inferenceidpoidc)) |
+| `disableDirectMcpSkills` | (v2.1.347) Bedrock, Vertex, Foundry 및 기타 클라우드에서 MCP 서버의 스킬을 켜려면 `false`로 설정합니다. 단, `claude -p`에서는 적용되지 않습니다([설정 참조](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills)) |
+| `pluginRedirects` | (v2.1.352) 사용자를 특정 플러그인에서 직접 관리하는 마켓플레이스의 검증된 사본으로 옮기며, 활성화 상태와 시크릿이 아닌 옵션은 유지합니다 (변경 로그 기준이며 설정 참조 문서에는 아직 나와 있지 않음) |
 | 사용자 지정 정책 | 조직별 권한 및 도구 정책 |
 
 > **관리형 `sandbox` 블록의 잘못된 값 (v2.1.283부터 호환성을 깨는 변경, v2.1.345에서 발표)**: Claude Code는 더 이상 이런 값을 무시하지 않으므로, 잘못된 값이 명령어를 제한하거나 시작을 막을 수 있습니다. `claude doctor`는 이러한 값 대부분을 나열합니다 (변경 로그 기준). Claude Code는 각 필드를 따로 검사합니다. 따옴표로 감싼 `"true"`나 `"false"`는 해당 부울 값으로 간주되며, `/status`가 따옴표를 제거하라고 안내합니다. 그 밖의 잘못된 부울 값 중 `enabled`처럼 샌드박스나 그 제한 중 하나를 켜는 값은 `true`로, `allowUnsandboxedCommands`처럼 샌드박스를 완화하는 값은 `false`로 간주됩니다. 잘못된 `failIfUnavailable`은 버려지며, `excludedCommands`처럼 `credentials` 밖에 있는 목록에서는 잘못된 항목만 버려지고 목록의 나머지는 유지됩니다. `network.deniedDomains`나 그 안의 항목이 하나라도 잘못되어 있는 동안에는 관리형 `network.allowedDomains`가 아무것도 허용하지 않으며, `filesystem.denyRead`, `filesystem.denyWrite`, 또는 둘 중 어느 쪽의 항목이라도 잘못되어 있는 동안에는 거부 목록을 고칠 때까지 `filesystem.allowRead`와 `filesystem.allowWrite`가 모두 보류됩니다 ([`sandbox` 안의 잘못된 값](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)).
@@ -2588,7 +2607,7 @@ export CLAUDE_CODE_GOAL_CHECKIN_MINUTES=30                  # (v2.1.234) /goal�
 export CLAUDE_CODE_MCP_STARTUP_WAIT_MS=5000                 # (v2.1.274) 첫 비대화형 턴이 아직 연결 중인 MCP 서버를 기다리는 시간. 0 = 기다리지 않음. 단 --allowedTools나 mcp_tool 훅이 지정한 서버는 예외(여전히 최대 2초, v2.1.284+).
 export CLAUDE_CODE_WEBFETCH_DEADLINE_MS=300000              # (v2.1.268) WebFetch의 새 300초 기한 재정의. 0이면 기한 비활성화.
 export CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS=32        # (v2.1.269) Workflow 도구의 실행당 동시 에이전트 한도 상향. 1-256 허용.
-export CLAUDE_CODE_AUTO_MODE_SERVER=0                       # (v2.1.278; v2.1.281부터 직접 Anthropic API) 서버 측 자동 모드 분류기 검토 옵트아웃
+export CLAUDE_CODE_AUTO_MODE_SERVER=0                       # (v2.1.278; v2.1.281부터 직접 Anthropic API) 서버 측 자동 모드 분류기 검토 옵트아웃; 2027년 2월 16일부터 v2.1.345+는 클라우드 세션 밖에서 0을 무시함
 
 # 새 변수 (v2.1.299-v2.1.300)
 export CLAUDE_CODE_DISABLE_FILE_MENTIONS=1                  # (v2.1.299) @ 파일/디렉터리 멘션을 확장하지 않음; Claude는 경로를 받아 파일 도구로 읽음. 프로젝트/로컬 설정에서는 무시됨.
@@ -2684,9 +2703,11 @@ User: /config
 > **변경 로그 기반 (v2.1.222, v2.1.232)**: 이러한 강화 내용은 변경 로그에서 가져온 것이며,
 > 설정 참조 문서에는 아직 자세히 나와 있지 않습니다.
 
-최근 릴리스에서 반복되는 주제는 보안 관련 설정을 복제한 저장소가 더 이상 넓힐 수 없다는 것입니다. 알아 두어야 할 변경 사항은 여섯 가지입니다.
+최근 릴리스에서 반복되는 주제는 보안 관련 설정을 복제한 저장소가 더 이상 넓힐 수 없다는 것입니다. 알아 두어야 할 변경 사항은 여덟 가지입니다.
 
 **중첩된 저장소는 자체 신뢰 확인이 필요합니다 (v2.1.232).** 신뢰된 상위 디렉터리 안에 있는 Git 저장소는 더 이상 그 신뢰를 상속하지 않습니다. `~/work/monorepo`를 신뢰하고 그 안에 벤더링된 서브모듈이 있다면, Claude Code가 처음 그 서브모듈 안에서 작업할 때 서브모듈을 별도로 신뢰할지 묻습니다.
+
+**신뢰된 하위 폴더에서는 Git 읽기 명령이 확인을 요청합니다 (v2.1.349).** 저장소 안의 폴더 하나만 신뢰했다면 이제 Claude의 `git status`, `git diff`, `git log`는 자동 모드를 제외하고 먼저 확인을 요청합니다. 대신 저장소의 최상위 폴더를 신뢰하거나, 저장소가 홈 폴더라면 `--add-dir ~`를 사용하십시오. v2.1.352부터는 프롬프트에 저장소를 신뢰하는 명령이 표시됩니다(변경 로그).
 
 **`sandbox.ripgrep`은 사용자 범위 전용입니다 (v2.1.232).** 샌드박스가 사용하는 ripgrep 바이너리를 지정하는 이 설정은 사용자 설정, 관리형 설정 또는 `--settings`에서만 적용됩니다. 프로젝트 설정으로는 더 이상 샌드박스가 다른 바이너리를 가리키게 할 수 없습니다.
 
@@ -2697,6 +2718,8 @@ User: /config
 **자동 모드의 서버 측 검사는 꺼진 상태로 유지됩니다 (v2.1.319).** 프로젝트 외부에서 자동 모드의 서버 측 검사를 끈 뒤에는 프로젝트의 설정 파일이나 플러그인이 이를 다시 켤 수 없습니다.
 
 **관리형 네트워크에서 `CLAUDE_CODE_PROXY_RESOLVES_HOSTS`는 환경 변수 전용입니다 (v2.1.319).** 호스트가 네트워크를 관리하는 환경에서는 설정 파일로 `CLAUDE_CODE_PROXY_RESOLVES_HOSTS`를 더 이상 설정할 수 없으므로, 프로세스 환경에서 설정하십시오.
+
+**세 가지 안전 스위치는 사용자 설정이 우선합니다 (v2.1.353).** [훅 문서](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks)는 프로젝트의 `.claude/settings.json`에 있는 `"disableAllHooks": false`가 사용자 설정의 `true`를 덮어쓴다고 설명합니다. 변경 로그 v2.1.353은 사용자 설정의 `disableAllHooks`, `disableSkillShellExecution`, `"skipWebFetchPreflight": false`가 이제 프로젝트의 `.claude/settings.json`보다 우선하지만 `.claude/settings.local.json`보다는 우선하지 않는다고 기재합니다.
 
 기억해야 할 패턴: 어떤 설정이 커밋된 파일로 Claude Code가 사용자 머신에서 할 수 있는 일을 확장하게 한다면, 이제 그 설정은 사용자 범위 전용이라고 가정하십시오.
 
@@ -2819,8 +2842,8 @@ Claude Code 및 관련 기능에 대한 자세한 정보는 다음을 참조하�
 
 ---
 
-**최종 업데이트**: 2026년 12월 12일
-**Claude Code 버전**: 2.1.346
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/permission-modes#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode
 - https://github.com/anthropics/claude-code/releases/tag/v2.1.314
@@ -2901,13 +2924,13 @@ Claude Code 및 관련 기능에 대한 자세한 정보는 다음을 참조하�
 - https://code.claude.com/docs/en/monitoring-usage#standard-attributes
 - https://code.claude.com/docs/en/monitoring-usage#tool-decision-event
 - https://code.claude.com/docs/en/changelog#2-1-304
-- https://code.claude.com/docs/en/sessions#the-resume-this-conversation-dialog
+- https://code.claude.com/docs/en/sessions#resume-usage-limit-dialog
 - https://code.claude.com/docs/en/worktrees#clean-up-worktrees
-- https://code.claude.com/docs/en/sandboxing#run-commands-outside-the-sandbox-with-excludedcommands
+- https://code.claude.com/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands
 - https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces
 - https://code.claude.com/docs/en/env-vars#variables
-- https://code.claude.com/docs/en/model-config#values-and-warnings-for-claude_code_auto_compact_window
-- https://code.claude.com/docs/en/auto-mode-config#generate-environment-entries-with-auto-mode-setup
+- https://code.claude.com/docs/en/model-config#claude_code_auto_compact_window-values
+- https://code.claude.com/docs/en/auto-mode-config#generate-environment-entries
 - https://code.claude.com/docs/en/remote-control#requirements
 - https://code.claude.com/docs/en/cli-reference#cli-flags
 - https://code.claude.com/docs/en/scheduled-tasks#recurring-task-expiry
@@ -2926,10 +2949,10 @@ Claude Code 및 관련 기능에 대한 자세한 정보는 다음을 참조하�
 - https://code.claude.com/docs/en/tools-reference#addresses-and-hosts-denied-to-websocket-watches
 - https://code.claude.com/docs/en/changelog#2-1-323
 - https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed
-- https://code.claude.com/docs/en/sandbox-setup#choose-a-sandbox-mode
+- https://code.claude.com/docs/en/sandbox-setup#sandbox-modes
 - https://code.claude.com/docs/en/changelog#2-1-325
 - https://code.claude.com/docs/en/interactive-mode#prompt-suggestions
-- https://code.claude.com/docs/en/vs-code#use-or-turn-off-suggested-prompts
+- https://code.claude.com/docs/en/vs-code-settings#use-or-turn-off-suggested-prompts
 - https://code.claude.com/docs/en/settings-reference#promptsuggestionenabled
 - https://code.claude.com/docs/en/remote-control#what-connected-devices-see
 - https://code.claude.com/docs/en/settings-reference#sandbox-failifunavailable
@@ -2952,7 +2975,8 @@ Claude Code 및 관련 기능에 대한 자세한 정보는 다음을 참조하�
 - https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default
 - https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset
 - https://code.claude.com/docs/en/sandbox-setup
-- https://code.claude.com/docs/en/sandbox-troubleshooting#commands-run-unsandboxed-with-bash-sandboxing-on
+- https://code.claude.com/docs/en/sandbox-troubleshooting#commands-run-unsandboxed
+- https://code.claude.com/docs/en/env-vars
 - https://code.claude.com/docs/en/sandbox-reference#hidden-credentials-in-claude-desktop
 - https://code.claude.com/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about
 - https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing
@@ -2964,4 +2988,25 @@ Claude Code 및 관련 기능에 대한 자세한 정보는 다음을 참조하�
 - https://code.claude.com/docs/en/fast-mode#use-fast-mode-in-cloud-sessions
 - https://code.claude.com/docs/en/changelog#2-1-345
 - https://code.claude.com/docs/en/changelog#2-1-346
+- https://code.claude.com/docs/en/permission-modes#enable-auto-mode-on-bedrock-agent-platform-or-foundry
+- https://code.claude.com/docs/en/auto-mode-classifier-billing#when-the-fallback-ends
+- https://claude.com/changelog/auto-mode-changes-february-16
+- https://code.claude.com/docs/en/workflows#resume-after-a-pause
+- https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-is-enabled-but-failed-to-initialize
+- https://code.claude.com/docs/en/sub-agents#concurrent-subagent-limit
+- https://code.claude.com/docs/en/remote-control#start-a-remote-control-session
+- https://code.claude.com/docs/en/sandbox-reference#hosts-outside-your-allowed-domains
+- https://code.claude.com/docs/en/settings-reference#wheelscrollaccelerationenabled
+- https://code.claude.com/docs/en/hooks#disable-or-remove-hooks
+- https://code.claude.com/docs/en/auto-mode-config#review-denials
+- https://code.claude.com/docs/en/keybindings
+- https://code.claude.com/docs/en/permission-modes#permission-prompts-in-plan-mode
+- https://code.claude.com/docs/en/settings-reference#inferenceidpoidc
+- https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills
+- https://code.claude.com/docs/en/keybindings#scroll-actions
+- https://code.claude.com/docs/en/changelog#2-1-347
+- https://code.claude.com/docs/en/changelog#2-1-348
+- https://code.claude.com/docs/en/changelog#2-1-349
+- https://code.claude.com/docs/en/changelog#2-1-352
+- https://code.claude.com/docs/en/changelog#2-1-353
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

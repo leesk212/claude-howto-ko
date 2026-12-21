@@ -1,6 +1,6 @@
 <!-- i18n-source: resources/DESIGN-SYSTEM.md -->
-<!-- i18n-source-sha: 26dfa56 -->
-<!-- i18n-date: 2026-12-08 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 # Claude How To - 디자인 시스템
 

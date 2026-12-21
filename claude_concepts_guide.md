@@ -1,6 +1,6 @@
 <!-- i18n-source: claude_concepts_guide.md -->
-<!-- i18n-source-sha: c537d31 -->
-<!-- i18n-date: 2026-12-13 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/logos/claude-howto-logo-dark.svg">
@@ -1411,7 +1411,7 @@ claude -r "Feature"    # 이름/ID로 세션 재개
 }
 ```
 
-백그라운드 작업을 위한 `settings.json` 블록은 없습니다. 이 기능은 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` 환경 변수로 제어하며, 동시 실행 수는 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`(기본값 `20`)로 제어합니다.
+백그라운드 작업을 위한 `settings.json` 블록은 없습니다. 이 기능은 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` 환경 변수로 제어하며, 동시 실행 수는 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`(v2.1.349부터 기본값 `64`, 메모리 4GB 이하에서는 `32`. 이전에는 `20`)로 제어합니다.
 
 **참고**: 종합 가이드는 [09-advanced-features/](09-advanced-features/)를 참고하세요
 
@@ -1450,8 +1450,8 @@ Claude Code는 적응형 추론 노력(reasoning effort)을 지원하는 다음 
 - [Anthropic Cookbook](https://github.com/anthropics/anthropic-cookbook)
 
 ---
-**최종 업데이트**: 2026년 11월 12일
-**Claude Code 버전**: 2.1.322
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/plugins/manifest-reference
 - https://code.claude.com/docs/en/plugins/create
@@ -1481,4 +1481,6 @@ Claude Code는 적응형 추론 노력(reasoning effort)을 지원하는 다음 
 - https://code.claude.com/docs/en/model-config#adjust-effort-level
 - https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning
 - https://code.claude.com/docs/en/changelog#2-1-319
+- https://code.claude.com/docs/en/sub-agents#concurrent-subagent-limit
+- https://code.claude.com/docs/en/changelog#2-1-349
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
