@@ -1,6 +1,6 @@
 <!-- i18n-source: 05-mcp/README.md -->
-<!-- i18n-source-sha: b968f42 -->
-<!-- i18n-date: 2026-10-31 -->
+<!-- i18n-source-sha: 5d0e221 -->
+<!-- i18n-date: 2026-12-22 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../resources/logos/claude-howto-logo-dark.svg">
@@ -186,6 +186,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 | Feature | Description |
 |---------|-------------|
 | **Interactive OAuth** | `/mcp`를 사용하여 브라우저 기반 OAuth 흐름을 트리거합니다. |
+| **Sign-in prompts** | 도구 호출 중에 서버나 claude.ai 커넥터가 인증을 요청하면 Claude Code가 로그인 프롬프트를 표시합니다(v2.1.349). Claude가 제공한 링크로 로그인을 마치면 Claude Code가 No가 선택된 상태로 확인을 요청하며, 확인을 요청할 수 없는 세션에서는 `/mcp`로 안내합니다(v2.1.353, changelog) |
 | **Pre-configured OAuth clients** | Notion, Stripe 등 일반 서비스용 내장 OAuth 클라이언트 (v2.1.30 이상) |
 | **Pre-configured credentials** | 자동 설정을 위한 `--client-id`, `--client-secret`, `--callback-port` 플래그. `--callback-port`를 지정하지 않으면 Claude Code는 OAuth 콜백에 사용 가능한 임의의 포트를 고릅니다. 서버가 미리 등록된 `http://localhost:PORT/callback` 리디렉션 URI를 요구하면 이 플래그를 설정하세요. v2.1.341에서 MCP 로그인이 로컬 포트를 고르는 방식이 바뀌었으므로, 사용하는 제공자가 포트 하나만 허용하는 경우에도 설정하세요(changelog) |
 | **Token storage** | 토큰은 시스템 키체인에 안전하게 저장됩니다. |
@@ -217,6 +218,7 @@ URL은 `https://`를 사용해야 합니다. 이 옵션은 Claude Code v2.1.64 �
 
 - **시작 인증 알림 (v2.1.193 이상)**: 시작 시 Claude Code는 아직 인증이 필요한 MCP 서버 목록을 알림으로 표시하여, 로그인이 필요한 서버가 조용히 작동하지 않는 상태로 방치되지 않도록 합니다.
 - **`headersHelper` 자동 새로 고침 (v2.1.193 이상)**: `headersHelper`를 통해 사용자 지정 인증을 제공하는 경우, 서버가 HTTP 401 또는 403을 반환하면 도우미가 자동으로 다시 호출됩니다. 수동 재연결 없이 자격 증명이 즉시 새로 고쳐집니다. [사용자 지정 인증을 위해 동적 헤더 사용](https://code.claude.com/docs/en/mcp)을 참조하세요.
+- **인증 프록시 뒤에서 OAuth 사용 (v2.1.299 이상)**: 프록시 자체 헤더는 `--header`, `headers` 또는 `headersHelper`로 전달하고, 이 헤더에 `Authorization`은 넣지 말고, `claude mcp login <name>`으로 로그인하세요. 구성된 `Authorization` 헤더는 자격 증명으로 사용되며 OAuth로 대체되지 않습니다.
 
 > **경고** (v2.1.238): 프로젝트 `.mcp.json`의 `headersHelper`와, 프로젝트 또는 `--add-dir` 에이전트 파일의 인라인 MCP 서버는 이제 `claude -p`에서도 해당 폴더의 신뢰 대화상자가 수락되어 있어야 합니다. 이런 도우미는 또한 **상속된 자격 증명 환경 변수 없이** 실행되며, 사용자·관리형·claude.ai 범위의 도우미는 대신 Claude 구성 디렉터리에서 실행됩니다. 상속된 자격 증명이나 신뢰되지 않은 상태의 실행에 의존하던 프로젝트 구성은 신뢰 대화상자를 수락하고 다른 방식으로 자격 증명을 제공할 때까지 동작하지 않습니다.
 
@@ -269,6 +271,7 @@ sequenceDiagram
 - **v2.1.121부터**, MCP는 일시적인 오류 발생 시 초기 연결을 최대 3번 재시도합니다.
 - **v2.1.128부터**, `/mcp`는 연결된 각 서버의 **도구 개수**를 표시하고 **0개 도구**를 보고하는 서버를 시각적으로 표시하여 잘못 구성된 서버를 한눈에 알아볼 수 있도록 합니다.
 - `/mcp reconnect`, `/mcp enable`, `/mcp disable`은 서버 이름이나 `all`을 받아 패널을 열지 않고 연결 상태를 바꿉니다. **v2.1.335부터**, 서버 이름 없이 `/mcp enable` 또는 `/mcp disable`을 실행하면 터미널에 MCP 화면이 열리며, 거기서 `all`을 입력하면 모든 서버를 바꿉니다(변경 로그 기준이며 명령어 레퍼런스에는 이름 없는 형식이 아직 설명되어 있지 않음).
+- **v2.1.352부터** `/mcp`는 승인 대기 중이거나 거부된 프로젝트 `.mcp.json` 서버도 각각 무엇을 해야 하는지와 함께 나열합니다(변경 로그 기준).
 
 ## MCP 도구 검색
 
@@ -319,6 +322,8 @@ MCP 앱은 최초의 공식 MCP 확장으로, MCP 도구 호출이 채팅 인터
 ## MCP 정보 요청(Elicitation)
 
 MCP 서버는 대화형 대화상자를 통해 사용자에게 구조화된 입력을 요청할 수 있습니다(v2.1.49 이상). 이를 통해 MCP 서버는 워크플로 중간에 추가 정보를 요청할 수 있습니다. 예를 들어, 확인을 요청하거나, 옵션 목록에서 선택하거나, 필수 필드를 채워 MCP 서버 상호 작용에 대화형 기능을 추가할 수 있습니다.
+
+Java MCP SDK 0.17.0 이하로 만든 서버가 "rejected Claude Code's elicitation capability"와 함께 연결을 거부하면, Java MCP SDK 0.17.1+로 업그레이드하거나 해당 항목에 `"bareElicitationCapability": true`를 추가하세요(stdio, `sse`, `http`, `ws`; v2.1.281+). 이 설정은 서버를 폼 모드 elicitation으로 제한합니다.
 
 ## 도구 설명 및 지침 상한
 
@@ -443,9 +448,9 @@ cat server.json | claude mcp add-json events-server -
 
 > **참고**: JSON 구성(`.mcp.json`, `~/.claude.json`, `claude mcp add-json`)에서 `type` 필드는 `http`의 별칭으로 `streamable-http`를 받습니다. MCP 사양은 이 전송을 `streamable-http`라고 부르므로, 서버 자체 문서에서 복사한 구성을 수정 없이 사용할 수 있습니다.
 
-v2.1.238부터 `claude mcp list`와 `claude mcp get`은 비활성화된 서버를 상태 확인을 위해 연결하지 않고 `⊘ Disabled`로 표시합니다. v2.1.346부터 `claude mcp get`은 `Authorization` 토큰 같은 비밀 헤더 값과 환경 변수 값을 숨기므로, 이 값을 읽는 스크립트는 `[REDACTED]`를 받습니다 (변경 로그 기준).
+v2.1.238부터 `claude mcp list`와 `claude mcp get`은 비활성화된 서버를 상태 확인을 위해 연결하지 않고 `⊘ Disabled`로 표시합니다. 조직 정책이 거부한 서버는 두 명령어 모두에서 `✘ Blocked by enterprise managed policy`로 표시되며, 허용 목록, 거부 목록 또는 기타 관리형 MCP 제한으로 필터링된 서버는 목록에 표시되지 않고 숨겨집니다. v2.1.346부터 `claude mcp get`은 `Authorization` 토큰 같은 비밀 헤더 값과 환경 변수 값을 숨기므로, 이 값을 읽는 스크립트는 `[REDACTED]`를 받습니다 (변경 로그 기준).
 
-`claude mcp login <name>` / `claude mcp logout <name>`은 `/mcp` 메뉴의 OAuth 흐름과 상호 작용 없이 인증하거나 로그아웃하는 비대화형 방식입니다. `login`에 `--no-browser`를 추가하면 SSH 또는 헤드리스 세션에서 OAuth를 stdin을 통해 완료할 수 있습니다.
+`claude mcp login <name>` / `claude mcp logout <name>`은 `/mcp` 메뉴의 OAuth 흐름과 상호 작용 없이 인증하거나 로그아웃하는 비대화형 방식입니다. `login`에 `--no-browser`를 추가하면 SSH 또는 헤드리스 세션에서 OAuth를 stdin을 통해 완료할 수 있습니다. `claude mcp remove`는 저장된 OAuth 토큰을 삭제하지만 폐기하지는 않습니다. 권한 부여 서버가 지원하는 경우 토큰을 폐기하려면 `claude mcp remove <name>` 전에 `claude mcp logout <name>`을 실행하세요. v2.1.347부터 `/logout`과 `claude auth logout`도 가능한 경우 MCP 서버에 최근 사용한 로그인의 폐기를 요청하며(일부 서버는 이때 다른 컴퓨터에서도 로그아웃시킵니다), 폐기하지 못한 로그인이 있으면 경고합니다(변경 로그 기준).
 
 ## 사용 가능한 MCP 서버 표
 
@@ -555,7 +560,7 @@ MCP 구성은 대체 기본값과 함께 환경 변수 확장을 지원합니다
 
 변수는 런타임에 확장됩니다.
 - `${VAR}` - 환경 변수를 사용합니다. 설정되지 않았고 기본값도 없으면 서버는 문자 그대로의 `${VAR}`로 로드되며, `claude mcp list`와 `/mcp`가 누락된 변수에 대해 경고합니다
-- `${VAR:-default}` - 환경 변수를 사용하며, 설정되지 않은 경우 기본값으로 대체
+- `${VAR:-default}` - 환경 변수를 사용하며, 설정되지 않은 경우 기본값으로 대체. 빈 문자열로 설정된 변수는 설정된 것으로 간주되어 빈 값으로 확장됩니다(예: `url`이 `/mcp`가 됨). 기본값을 사용하려면 변수 설정을 해제하세요
 
 ### 예시 2: 데이터베이스 MCP 설정
 
@@ -1187,6 +1192,8 @@ MCPorter는 위에서 설명한 코드 실행 접근 방식을 보완하여 MCP 
 - 민감한 데이터를 로그에 캐시하지 마세요.
 - 인증 메커니즘을 비활성화하지 마세요.
 
+MCP 도구의 매개변수 값 하나를 차단하거나 확인받으려면, [권한 문서](https://code.claude.com/docs/en/permissions#match-by-input-parameter)는 설정 파일이 괄호가 있는 `mcp__` 규칙을 건너뛰므로 `--disallowedTools`로 deny 규칙을 전달하라고 안내합니다. changelog v2.1.352에 따르면 이제 설정 파일은 `mcp__github__create_pull_request(repo:acme*)`처럼 MCP 도구의 매개변수 하나에 대한 deny 및 ask 규칙을 받아들입니다. allow 규칙은 각 도구 고유의 문법을 그대로 따릅니다.
+
 ### 구성 모범 사례
 
 1.  **버전 관리**: `.mcp.json`은 Git에 보관하되, 비밀 정보에는 환경 변수를 사용하세요.
@@ -1375,8 +1382,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 
 ---
 
-**최종 업데이트**: 2026년 10월 26일
-**Claude Code 버전**: 2.1.310
+**최종 업데이트**: 2026년 12월 21일
+**Claude Code 버전**: 2.1.353
 **출처**:
 - https://code.claude.com/docs/en/mcp
 - https://code.claude.com/docs/en/managed-mcp
@@ -1402,6 +1409,13 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls
 - https://code.claude.com/docs/en/changelog#2-1-307
 - https://code.claude.com/docs/en/mcp#tool-calls-pending-when-a-connection-closes
+- https://code.claude.com/docs/en/mcp#variables-set-to-an-empty-string
+- https://code.claude.com/docs/en/mcp#managing-your-servers
+- https://code.claude.com/docs/en/mcp#server-status
+- https://code.claude.com/docs/en/errors#mcp-server-rejected-the-elicitation-capability
+- https://code.claude.com/docs/en/mcp#elicitation-modes-claude-code-declares
+- https://code.claude.com/docs/en/mcp#use-oauth-with-a-server-behind-an-authenticating-proxy
+- https://code.claude.com/docs/en/changelog#2-1-330
 - https://code.claude.com/docs/en/mcp#requirements-for-mcp-tasks
 - https://code.claude.com/docs/en/mcp#mcp-tasks-in-vs-code-and-desktop
 - https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal
@@ -1419,4 +1433,5 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/mcp#mcp-events
 - https://code.claude.com/docs/en/changelog#2-1-349
 - https://code.claude.com/docs/en/changelog#2-1-352
+- https://code.claude.com/docs/en/permissions#match-by-input-parameter
 **호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
