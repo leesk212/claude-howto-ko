@@ -1,6 +1,6 @@
 <!-- i18n-source: resources.md -->
-<!-- i18n-source-sha: b968f42 -->
-<!-- i18n-date: 2026-10-31 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">

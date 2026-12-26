@@ -1,6 +1,6 @@
 <!-- i18n-source: 07-plugins/README.md -->
-<!-- i18n-source-sha: b968f42 -->
-<!-- i18n-date: 2026-10-31 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../resources/logos/claude-howto-logo-dark.svg">
@@ -381,7 +381,7 @@ $ my-tool --help
 
 모드를 만들려면 Claude Code 세션에서 원하는 내용을 설명하십시오. Claude가 내장 `plugin-authoring` 스킬을 바탕으로(또는 직접 `/plugin-authoring` 실행) 모드를 작성하고 턴이 끝날 때 로드합니다. `auto` 및 `bypassPermissions` 모드에서는 묻지 않고 로드하며(v2.1.321+, 관리 설정의 `allowUnsandboxedCommands: false` 또는 `allowManagedDomainsOnly` 아래에서도), 그 밖의 경우에는 세션의 핫 리로드를 승인한 뒤에 로드합니다. 이후 모드를 변경한 각 턴이 끝날 때마다 다시 로드합니다. 아무도 승인할 수 없는 곳, 즉 `dontAsk` 모드나 `auto` 및 `bypassPermissions` 이외 모드의 `claude -p` 실행에서는 로드되지 않습니다. `claude plugin validate`는 모드를 실행하지 않고 검사합니다. 관리자는 관리 설정을 통해 모드의 실행 여부와 실행할 모드를 결정합니다. 예를 들어 `allowManagedModsOnly`는 조직의 모드와 Claude Code에 내장된 모드만 훅을 실행하도록 합니다. 관리 설정이 있거나 Team 또는 Enterprise `/login`이 세션의 자격 증명인 경우, 내장 보호 장치가 `deny` 또는 `ask` 규칙이나 `PreToolUse` 훅이 막을 호출을 사용자의 모드가 승인하지 못하도록 막습니다. 둘 다 없으면 모드가 그러한 호출을 승인할 수 있습니다.
 
-> **참고**: v2.1.299–2.1.300에서는 `Text` 속성 `size`, `weight`, `mono`, `tabular`, `dir`(RTL)이 추가되었고(`bold`는 지원 중단(deprecated)되어 `weight`로 대체), `Box` 간격 단계 `xs`–`xl`, 프롬프트 `virtualText`, `$.ui.view({ agentId })`, `prompt.change` 훅이 추가되었습니다. v2.1.301에서는 여러 줄 입력을 위한 `Input` `rows`가 추가되었습니다(Enter로 제출, Shift+Enter로 줄 추가). v2.1.304에서는 `tool.check`의 `e.isReadOnly`(및 `isReadOnly: true` 매처), Claude Code 자체의 설정 읽기에서 각 설정 계층(`e.layers`)을 볼 수 있는 `settings.read` 훅(관리 모드가 조직 설정의 상한을 정할 수 있음), `$.settings.read()`의 `key` 인수가 추가되었습니다. v2.1.305에서는 고정된 패널이 터미널 너비의 45% 이내로 유지되고 iTerm2 3.5+에서 `Image`를 그립니다(전체 화면 렌더링). v2.1.310에서는 `allow-passthrough`와 `focus-events`가 켜진 tmux 3.3+ 안에서 `Image`를 그립니다. v2.1.335부터 모드는 `session.start` 훅 안에서 `on()`을 호출해 fetch나 MCP 호출 결과에 따라 훅을 등록할 수 있으며, `session.stop` 이벤트에 Stop을 보낸 주체와 전달 경로를 알려 주는 `source`와 `via`가 추가되었습니다(변경 로그 기준).
+> **참고**: v2.1.299–2.1.300에서는 `Text` 속성 `size`, `weight`, `mono`, `tabular`, `dir`(RTL)이 추가되었고(`bold`는 지원 중단(deprecated)되어 `weight`로 대체), `Box` 간격 단계 `xs`–`xl`, 프롬프트 `virtualText`, `$.ui.view({ agentId })`, `prompt.change` 훅이 추가되었습니다. v2.1.301에서는 여러 줄 입력을 위한 `Input` `rows`가 추가되었습니다(Enter로 제출, Shift+Enter로 줄 추가). v2.1.304에서는 `tool.check`의 `e.isReadOnly`(및 `isReadOnly: true` 매처), Claude Code 자체의 설정 읽기에서 각 설정 계층(`e.layers`)을 볼 수 있는 `settings.read` 훅(관리 모드가 조직 설정의 상한을 정할 수 있음), `$.settings.read()`의 `key` 인수가 추가되었습니다. v2.1.305에서는 고정된 패널이 터미널 너비의 45% 이내로 유지되고 iTerm2 3.5+에서 `Image`를 그립니다(전체 화면 렌더링). v2.1.310에서는 `allow-passthrough`와 `focus-events`가 켜진 tmux 3.3+ 안에서 `Image`를 그립니다. v2.1.318에서는 `$.model.fork`에 `effort` 옵션이 추가되어, 세션의 effort와 관계없이 간단한 부수 작업을 `low`로 실행할 수 있습니다(결과에 전송된 effort가 표시됩니다). 또한 모드가 `prompt.submit`에서 첨부한 내용은 이제 시스템 메시지로 전송되지 않고 사용자 턴 안에 남습니다. v2.1.335부터 모드는 `session.start` 훅 안에서 `on()`을 호출해 fetch나 MCP 호출 결과에 따라 훅을 등록할 수 있으며, `session.stop` 이벤트에 Stop을 보낸 주체와 전달 경로를 알려 주는 `source`와 `via`가 추가되었습니다(변경 로그 기준).
 
 > **참고**: 공식 [Mods overview](https://code.claude.com/docs/en/plugins/mods/overview), [Create a mod](https://code.claude.com/docs/en/plugins/mods/create), [Mods reference](https://code.claude.com/docs/en/plugins/mods/reference)를 참고하십시오.
 
@@ -592,6 +592,8 @@ documentation/
 /plugin install <plugin-name>@claude-community
 ```
 
+> **지원 중단(Deprecated)**: `anthropics/claude-code`에 있던 이전 `claude-code-plugins` 마켓플레이스는 지원이 중단되었습니다. Anthropic 플러그인은 `claude plugin install <plugin>@claude-plugins-official`로 설치하고, `/plugin marketplace add anthropics/claude-code`를 실행하는 튜토리얼 단계는 건너뛰세요. 이 마켓플레이스에서 이미 설치한 플러그인은 `claude-plugins-official`에서 계속 업데이트됩니다. 단, `ralph-wiggum`(이제 `ralph-loop`, 명령어 `/ralph-loop:`)과 `claude-opus-4-5-migration`(폐기됨, `claude plugin uninstall claude-opus-4-5-migration@claude-code-plugins` 실행)은 예외입니다.
+
 ```mermaid
 graph TB
     A["Plugin Marketplace"]
@@ -712,7 +714,7 @@ docs-helper       0.9.0     community  +610       Doc-style guide enforcement
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | kebab-case 형식의 마켓플레이스 이름 |
+| `name` | Yes | kebab-case 형식의 마켓플레이스 이름. 사용자는 같은 이름의 마켓플레이스 두 개를 추가할 수 없으므로 다른 작성자가 쓸 가능성이 낮은 이름을 고르세요 |
 | `owner` | Yes | 마켓플레이스를 유지 관리하는 조직 또는 사용자: 필수 `name`(선택 `email`, `url`)을 가진 객체 |
 | `plugins` | Yes | 플러그인 항목 배열 |
 | `plugins[].name` | Yes | 플러그인 이름(kebab-case) |
@@ -924,13 +926,13 @@ claude plugin init <name>                    # 새 플러그인 스캐폴드 생
 | `plugin validate` | `--strict` | 경고를 오류로 처리 |
 | `plugin validate` | `--json` | 기계가 읽을 수 있는 검증 보고서 출력(v2.1.259+) |
 
-`claude plugin validate`는 `.mcp.json` 항목도 검사하며(v2.1.281+), `outputStyles`, `themes`, `monitors`, `lspServers` 경로가 없거나 플러그인 디렉터리 밖을 가리키면 실패합니다(v2.1.283+). v2.1.323부터는 플러그인의 TypeScript 훅 모듈도 타입 검사하여 각 발견 사항을 경고로 보고하므로 `--strict`에서는 실패합니다. 또한 mod의 `engine.create` 훅이 추가, 보류 또는 대체하는 `$` 명사를 나열하고, `engine.create` 훅이 허용되는 단 하나의 형식으로 작성되지 않은 mod는 실패로 처리합니다. 이미 설치된 mod는 계속 로드됩니다. 이 세 가지 추가 사항은 변경 로그 기준이며 CLI 레퍼런스에는 아직 나와 있지 않습니다. v2.1.325부터 플러그인 로딩은 플러그인 폴더 안의 일부 안전하지 않은 경로와 링크를 건너뛰고, `claude plugin validate`는 이를 보고합니다(변경 로그 기준).
+`claude plugin validate`는 `.mcp.json` 항목도 검사하며(v2.1.281+), `outputStyles`, `themes`, `monitors`, `lspServers` 경로가 없거나 플러그인 디렉터리 밖을 가리키면 실패합니다(v2.1.283+). 또한 플러그인 README에 마켓플레이스에서 설치하는 줄이 없으면 붙여 넣을 줄과 함께 `Advice` 블록을 출력합니다. 이 조언은 `--strict`를 사용해도 판정이나 종료 코드를 바꾸지 않습니다(v2.1.295+). v2.1.323부터는 플러그인의 TypeScript 훅 모듈도 타입 검사하여 각 발견 사항을 경고로 보고하므로 `--strict`에서는 실패합니다. 또한 mod의 `engine.create` 훅이 추가, 보류 또는 대체하는 `$` 명사를 나열하고, `engine.create` 훅이 허용되는 단 하나의 형식으로 작성되지 않은 mod는 실패로 처리합니다. 이미 설치된 mod는 계속 로드됩니다. 이 세 가지 추가 사항은 변경 로그 기준이며 CLI 레퍼런스에는 아직 나와 있지 않습니다. v2.1.325부터 플러그인 로딩은 플러그인 폴더 안의 일부 안전하지 않은 경로와 링크를 건너뛰고, `claude plugin validate`는 이를 보고합니다(변경 로그 기준).
 
 예시: `claude plugin tag ./my-plugin`은 버전 문자열이 아니라 플러그인 **경로**를 받습니다. `plugin.json`에서 도출한 `{name}--v{version}` git 태그를 생성하며, `plugin.json`과 이를 감싸는 마켓플레이스 항목이 일치하는지 검증합니다. 배포를 위한 플러그인 릴리스를 만드는 권장 방법입니다.
 
 `claude plugin prune`은 자체 의존성을 함께 설치한 마켓플레이스 플러그인을 설치하거나 제거한 후 유용합니다. 상위 플러그인이 제거되어 더 이상 필요하지 않은 자동 설치 플러그인을 삭제합니다. `plugin uninstall --prune`은 동일한 정리 작업을 한 번에 수행합니다.
 
-> **의존성 적용(v2.1.143)**: `claude plugin disable <name>`은 다른 활성화된 플러그인이 대상 플러그인에 여전히 의존하고 있는 경우(의존성 그래프가 깨지는 경우) **실행이 거부됩니다**. `claude plugin enable <name>`은 각 의존성을 개별적으로 활성화할 필요 없이 한 번의 확인만으로 **전이 의존성을 모두 강제로 활성화합니다**. 이후 종속 플러그인이 제거되어 더 이상 필요하지 않은 의존성을 정리하려면 `claude plugin prune`을 사용하십시오.
+> **의존성 적용(v2.1.143)**: `claude plugin disable <name>`은 다른 활성화된 플러그인이 대상 플러그인에 여전히 의존하고 있는 경우(의존성 그래프가 깨지는 경우) **실행이 거부됩니다**. `claude plugin enable <name>`은 각 의존성을 개별적으로 활성화할 필요 없이 한 번의 확인만으로 **전이 의존성을 모두 강제로 활성화합니다**. 이후 종속 플러그인이 제거되어 더 이상 필요하지 않은 의존성을 정리하려면 `claude plugin prune`을 사용하십시오. v2.1.319부터는 `claude plugin update`, `/plugin`의 **Update now**, 백그라운드 자동 업데이트도 새 플러그인 버전이 추가한 의존성을 함께 설치합니다.
 
 ### `claude plugin details <name>` (v2.1.139+)
 
@@ -980,8 +982,8 @@ claude plugin install my-plugin@my-marketplace --accept-command <sha256>
 세션에서 `/plugin install <plugin> --marketplace <source>`는 마켓플레이스를 인라인으로 지정하고 설치 전에 추가를 제안하므로, 마켓플레이스를 찾고 추가하는 과정이 더 이상 별도 단계가 아닙니다. 셸에서도 `claude plugin install <plugin> --marketplace <source>`가 같은 동작을 합니다(v2.1.292+). 필요하면 `claude plugin marketplace add`와 동일한 정책 검사를 거쳐 마켓플레이스를 추가한 뒤 플러그인을 설치합니다.
 
 ```bash
-/plugin install code-review --marketplace anthropics/claude-code
-claude plugin install code-review --marketplace anthropics/claude-code   # 셸에서 동일하게 실행(v2.1.292+)
+/plugin install deploy-helper --marketplace your-org/plugins
+claude plugin install deploy-helper --marketplace your-org/plugins   # 셸에서 동일하게 실행(v2.1.292+)
 ```
 
 ### git 주소에서 바로 설치 (v2.1.337+)
@@ -1026,6 +1028,8 @@ v2.1.221 이전에는 `/reload-plugins`를 실행하거나 재시작하기 전�
 ```
 
 `/plugin` 인터페이스는 사용하지 않는 플러그인을 표시하여 정리할 수 있도록 지원합니다(v2.1.187+). 또한 플러그인의 `plugin.json`에 있는 `name`이 마켓플레이스 항목 이름과 다른 경우에도 활성화/비활성화가 가능합니다(v2.1.195+).
+
+Claude Code에는 내장 플러그인도 포함되어 있으며, `/plugin`의 **Built-in** 탭에 표시되고 ID가 `@builtin`으로 끝납니다. v2.1.349부터는 개발하는 동안 Claude API 문서를 검색해 주는 **Claude Platform**이 포함됩니다(Pro, Max, Ultra의 대화형 터미널 세션). `/plugin`에서 끌 수 있습니다. v2.1.353부터 `claude plugin disable --all`은 기본적으로 켜져 있는 내장 플러그인을 건드리지 않습니다. 이전 실행에서 꺼졌다면 `claude plugin enable cc-plugin-<name>@builtin`을 실행하세요(변경 로그 기준).
 
 ### 설치된 플러그인 목록 보기(v2.1.163)
 현재 세션에서 어떤 플러그인이 활성화되어 있는지 확인합니다.
@@ -1090,7 +1094,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 # SSH 키가 없는 CI 실행기 — 플러그인 설치 시 HTTPS 강제
 export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
-claude plugin install code-review@claude-code-plugins
+claude plugin install code-review@claude-plugins-official
 ```
 
 > **원격 세션 플러그인 로딩(v2.1.179)**: v2.1.179에서는 원격 세션의 플러그인 로딩 성능이 개선되어 원격 세션에 연결하면 플러그인을 더 빠르게 사용할 수 있습니다.
@@ -1165,11 +1169,12 @@ claude --plugin-url https://example.com/releases/my-plugin-0.3.0.zip
 |---------|-------------|
 | `enabledPlugins` | 기본적으로 활성화할 플러그인 허용 목록 |
 | `enabledPlugins`(`false`로 설정) | 플러그인 차단: 관리 설정의 `"enabledPlugins": { "<plugin>@<marketplace>": false }`는 모든 범위에서 설치를 차단하고 마켓플레이스에서 숨김 |
-| `extraKnownMarketplaces` | 기본값 외에 추가 마켓플레이스 소스를 등록. v2.1.331은 2026년 11월 30일 또는 그 이후에 나올 향후 릴리스부터 관리형 `extraKnownMarketplaces`의 마켓플레이스가 기본적으로 자동 업데이트된다고 예고했습니다. 제외하려면 해당 항목에 `"autoUpdate": false`를 설정하세요(변경 로그 기준). |
+| `extraKnownMarketplaces` | 기본값 외에 추가 마켓플레이스 소스를 등록. 관리 설정(v2.1.321+)에서 선언한 이름은 다른 소스에서 추가할 수 없고, 다른 곳에서 온 항목은 숨겨지며, 선언한 마켓플레이스가 나열하는 플러그인은 해당 마켓플레이스에서 다시 설치됨. 선언되지 않은 소스에서 넘겨받은 뒤에는 저장된 데이터가 `cleanupPeriodDays` 동안, 옵션과 시크릿은 `claude plugin restore-set-aside`를 실행할 때까지 따로 보관됨. v2.1.331은 2026년 11월 30일 또는 그 이후에 나올 향후 릴리스부터 관리형 `extraKnownMarketplaces`의 마켓플레이스가 기본적으로 자동 업데이트된다고 예고했습니다. 제외하려면 해당 항목에 `"autoUpdate": false`를 설정하세요(변경 로그 기준). |
 | `strictKnownMarketplaces` | 사용자가 추가할 수 있는 마켓플레이스를 제한(관리 설정 전용, v2.1.117부터 모든 플러그인 수명 주기 이벤트에서 적용) |
 | `blockedMarketplaces` | 마켓플레이스 차단 목록(v2.1.117부터 모든 플러그인 수명 주기 이벤트에서 적용, v2.1.119부터 `hostPattern` / `pathPattern` 정규식 필드 지원) |
 | `allowedChannelPlugins` | 세션에 메시지를 보낼 수 있는 [채널](https://code.claude.com/docs/en/channels) 플러그인 허용 목록(각 항목은 `marketplace`와 `plugin`을 지정) |
 | `disableCommandPluginSources` | 조직 전체에서 `command` 플러그인 소스 유형 차단(v2.1.229+) |
+| `pluginRedirects` | 사용자를 특정 플러그인에서 조직이 관리하는 마켓플레이스의 검증된 사본으로 옮기며, 활성화 상태와 시크릿이 아닌 옵션은 유지(v2.1.352, 변경 로그 기준이며 설정 레퍼런스에는 아직 나와 있지 않음) |
 
 > **더 친숙한 별칭(v2.1.232)**: `additionalMarketplaces`는 `extraKnownMarketplaces`의 별칭으로,
 > `allowedMarketplaces`는 `strictKnownMarketplaces`의 별칭으로 허용됩니다.
@@ -1183,7 +1188,7 @@ claude --plugin-url https://example.com/releases/my-plugin-0.3.0.zip
 > (`extraKnownMarketplaces`와 `/plugin marketplace add` 포함)에서는 `repo` 값이
 > 단일 저장소를 지정해야 합니다.
 
-> **조직 플러그인과 `pluginDigests`**: 관리 설정이 선언하고, 활성화하고, `prependPlugins` 또는 `appendPlugins`에 나열한 원격 마켓플레이스의 플러그인은 이제 조직의 플러그인으로 간주됩니다. 모드 관리 문서는 이를 v2.1.324부터로 표기하고, 변경 로그는 v2.1.325에 기재합니다. `pluginDigests`는 v2.1.325부터 더 이상 사용되지 않으며(deprecated) 무시됩니다. 이는 변경 로그에 추가된 것으로 문서에는 아직 나와 있지 않습니다.
+> **조직 플러그인과 `pluginDigests`**: 관리 설정이 선언하고, 활성화하고, `prependPlugins` 또는 `appendPlugins`에 나열한 원격 마켓플레이스의 플러그인은 이제 조직의 플러그인으로 간주됩니다. mod 관리(admin) 문서는 이를 v2.1.324부터로 표기하고, 변경 로그는 v2.1.325에 기재합니다. `pluginDigests`는 v2.1.325부터 더 이상 사용되지 않으며(deprecated) 무시됩니다. 이는 변경 로그에 추가된 것으로 문서에는 아직 나와 있지 않습니다.
 
 이 설정은 관리 구성 파일을 통해 조직 수준에서 적용할 수 있으며 사용자 수준 설정보다 우선합니다.
 
@@ -1411,6 +1416,7 @@ claude plugin update plugin-name
 - 파일 권한 확인: `chmod +x scripts/`
 - 구성 요소 파일의 문법 확인
 - 구성 요소 목록 확인: `claude plugin details plugin-name`
+- 프로젝트의 `.claude/settings.json`에서만 활성화된 플러그인: 내 컴퓨터에 설치하기 전까지는 로드되지 않습니다. 예를 들어 `claude plugin install <name>@<marketplace> --scope project`로 설치한 다음 `/reload-plugins`를 실행하세요([플러그인 로딩 문서](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)). v2.1.349부터는 프로젝트의 `extraKnownMarketplaces`가 설정되어 있을 때 대화형 세션도 이렇게 설치되지 않은 플러그인을 더 이상 로드하지 않으며, 프로젝트만 마켓플레이스를 선언하거나 프로젝트가 사용자 지정 환경 변수를 설정하는 경우 시작 시 내 `enabledPlugins`의 플러그인을 더 이상 다운로드하지 않습니다. `claude plugin install`을 실행하세요(변경 로그 기준).
 
 ### MCP 연결 실패
 
@@ -1449,8 +1455,8 @@ git 소스 플러그인에 대해 `claude plugin list`가 `Version: unknown`을 
 
 ---
 
-**최종 업데이트**: 2026년 12월 12일
-**Claude Code 버전**: 2.1.341
+**최종 업데이트**: 2026년 12월 26일
+**Claude Code 버전**: 2.1.358
 **출처**:
 - https://code.claude.com/docs/en/plugins
 - https://code.claude.com/docs/en/plugins-reference
@@ -1510,9 +1516,16 @@ git 소스 플러그인에 대해 `claude plugin list`가 `Version: unknown`을 
 - https://code.claude.com/docs/en/plugins/troubleshooting#a-plugin-installed-from-a-git-repository-shows-version-unknown
 - https://code.claude.com/docs/en/plugins/host-marketplace
 - https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents
+- https://code.claude.com/docs/en/plugins/anthropic-marketplaces#deprecated-claude-code-plugins-marketplace
+- https://code.claude.com/docs/en/github-actions#run-a-skill
+- https://code.claude.com/docs/en/plugins/cli-reference#advice-on-the-readme
+- https://code.claude.com/docs/en/plugins/create-marketplace#host-your-marketplace
 - https://code.claude.com/docs/en/plugins/mods/create#ask-claude-for-a-mod
 - https://code.claude.com/docs/en/plugins/mods/create#sessions-that-cant-load
 - https://code.claude.com/docs/en/changelog#2-1-321
+- https://code.claude.com/docs/en/changelog#2-1-318
+- https://code.claude.com/docs/en/changelog#2-1-319
+- https://code.claude.com/docs/en/plugins/org#require-a-marketplace-and-its-plugins
 - https://code.claude.com/docs/en/changelog#2-1-323
 - https://code.claude.com/docs/en/plugins/troubleshooting#language-server-doesnt-start
 - https://code.claude.com/docs/en/plugins/marketplace-reference#marketplace-sources
@@ -1522,5 +1535,11 @@ git 소스 플러그인에 대해 `claude plugin list`가 `Version: unknown`을 
 - https://code.claude.com/docs/en/plugins/cli-reference#plugin-json-result
 - https://code.claude.com/docs/en/plugins/install#install-from-a-git-address
 - https://code.claude.com/docs/en/plugins/cli-reference#plugin-update
+- https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed
+- https://code.claude.com/docs/en/changelog#2-1-347
+- https://code.claude.com/docs/en/changelog#2-1-349
+- https://code.claude.com/docs/en/changelog#2-1-352
+- https://code.claude.com/docs/en/changelog#2-1-353
+- https://code.claude.com/docs/en/plugins/cli-reference#plugin-disable
 - https://code.claude.com/docs/en/changelog#2-1-354
-**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
+**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
