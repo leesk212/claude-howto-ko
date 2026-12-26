@@ -298,6 +298,10 @@ if ko_roadmap is not None:
     tw = ROOT / "scripts/tests/test_build_website.py"
     tt = tw.read_text(encoding="utf-8")
     for en, ko in [
+        (
+            "Get updates when Claude Code changes → follow @luongnv89 on X",
+            "Claude Code가 바뀔 때 업데이트를 받으려면 → X에서 @luongnv89를 팔로우하세요",
+        ),
         ("Unable to copy to clipboard", "클립보드에 복사하지 못했습니다"),
         ("Copied to clipboard", "클립보드에 복사했습니다"),
         ("Copy failed", "복사 실패"),

@@ -1,6 +1,6 @@
 <!-- i18n-source: 05-mcp/README.md -->
-<!-- i18n-source-sha: 5d0e221 -->
-<!-- i18n-date: 2026-12-22 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -186,7 +186,7 @@ claude mcp add --transport http my-service https://my-service.example.com/mcp \
 | Feature | Description |
 |---------|-------------|
 | **Interactive OAuth** | `/mcp`를 사용하여 브라우저 기반 OAuth 흐름을 트리거합니다. |
-| **Sign-in prompts** | 도구 호출 중에 서버나 claude.ai 커넥터가 인증을 요청하면 Claude Code가 로그인 프롬프트를 표시합니다(v2.1.349). Claude가 제공한 링크로 로그인을 마치면 Claude Code가 No가 선택된 상태로 확인을 요청하며, 확인을 요청할 수 없는 세션에서는 `/mcp`로 안내합니다(v2.1.353, changelog) |
+| **Sign-in prompts** | 도구 호출 중에 서버나 claude.ai 커넥터가 인증을 요구하면 Claude Code가 로그인 프롬프트를 표시합니다(v2.1.349). Claude가 시작한 로그인은 브라우저에서 완료되며, v2.1.354부터는 Claude Code에서 두 번째 질문을 하지 않습니다(changelog) |
 | **Pre-configured OAuth clients** | Notion, Stripe 등 일반 서비스용 내장 OAuth 클라이언트 (v2.1.30 이상) |
 | **Pre-configured credentials** | 자동 설정을 위한 `--client-id`, `--client-secret`, `--callback-port` 플래그. `--callback-port`를 지정하지 않으면 Claude Code는 OAuth 콜백에 사용 가능한 임의의 포트를 고릅니다. 서버가 미리 등록된 `http://localhost:PORT/callback` 리디렉션 URI를 요구하면 이 플래그를 설정하세요. v2.1.341에서 MCP 로그인이 로컬 포트를 고르는 방식이 바뀌었으므로, 사용하는 제공자가 포트 하나만 허용하는 경우에도 설정하세요(changelog) |
 | **Token storage** | 토큰은 시스템 키체인에 안전하게 저장됩니다. |
@@ -233,6 +233,8 @@ Claude.ai MCP 커넥터는 `--print` 모드에서도 사용할 수 있습니다 
 ```bash
 claude mcp add --web notion https://mcp.notion.com/mcp
 ```
+
+파일 전송을 지원하는 커넥터로 컴퓨터의 파일을 보내려면, `Attach ./reports/q3-summary.pdf to the ticket I opened today`처럼 파일 이름을 지정해 Claude에게 요청하세요 (v2.1.333+). [MCP 문서](https://code.claude.com/docs/en/mcp#send-files-to-a-connector)는 이를 터미널 또는 VS Code의 대화형 로컬 세션을 위한 베타 기능으로 설명하며, 변경 로그 v2.1.354는 데스크톱 앱도 언급하지만 `-p`는 언급하지 않습니다. 이 변경 로그에 따르면 Claude는 각 커넥터에 첫 파일을 보내기 전에 확인을 요청하며, 커넥터가 제공하는 파일을 `~/.claude/projects` 아래의 `connector-downloads`에 저장할 수도 있습니다. Team 및 Enterprise 플랜에서는 소유자(owner)가 이 기능을 켜야 합니다. 이 설정을 변경 로그는 **File transfers**라고 부르고, 문서는 **File uploads to connectors**라고 부릅니다.
 
 > **시작 참고 사항 (v2.1.117 이상):** 로컬 및 claude.ai MCP 서버가 모두 구성된 경우 동시 연결이 기본값입니다 (이전에는 순차적). 이는 여러 서버를 사용할 때 시작 대기 시간을 줄여줍니다.
 
@@ -1192,7 +1194,7 @@ MCPorter는 위에서 설명한 코드 실행 접근 방식을 보완하여 MCP 
 - 민감한 데이터를 로그에 캐시하지 마세요.
 - 인증 메커니즘을 비활성화하지 마세요.
 
-MCP 도구의 매개변수 값 하나를 차단하거나 확인받으려면, [권한 문서](https://code.claude.com/docs/en/permissions#match-by-input-parameter)는 설정 파일이 괄호가 있는 `mcp__` 규칙을 건너뛰므로 `--disallowedTools`로 deny 규칙을 전달하라고 안내합니다. changelog v2.1.352에 따르면 이제 설정 파일은 `mcp__github__create_pull_request(repo:acme*)`처럼 MCP 도구의 매개변수 하나에 대한 deny 및 ask 규칙을 받아들입니다. allow 규칙은 각 도구 고유의 문법을 그대로 따릅니다.
+MCP 도구의 매개변수 값 하나를 차단하거나 확인받으려면 `mcp__<server>__<tool>(param:value)` 형식의 deny 또는 ask 규칙을 설정 파일에 추가하세요(v2.1.352+). 예: `mcp__github__create_pull_request(repo:acme*)`. 규칙은 도구 하나와 매개변수를 지정해야 합니다. Claude Code는 서버 전체나 도구 패턴에 대한 매개변수 규칙, 그리고 괄호가 있는 모든 MCP allow 규칙을 건너뜁니다([권한 문서](https://code.claude.com/docs/en/permissions#match-a-parameter-on-an-mcp-tool)).
 
 ### 구성 모범 사례
 
@@ -1382,8 +1384,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 
 ---
 
-**최종 업데이트**: 2026년 12월 21일
-**Claude Code 버전**: 2.1.353
+**최종 업데이트**: 2026년 12월 26일
+**Claude Code 버전**: 2.1.358
 **출처**:
 - https://code.claude.com/docs/en/mcp
 - https://code.claude.com/docs/en/managed-mcp
@@ -1433,5 +1435,7 @@ export GITHUB_PERSONAL_ACCESS_TOKEN="your_token"
 - https://code.claude.com/docs/en/mcp#mcp-events
 - https://code.claude.com/docs/en/changelog#2-1-349
 - https://code.claude.com/docs/en/changelog#2-1-352
-- https://code.claude.com/docs/en/permissions#match-by-input-parameter
-**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
+- https://code.claude.com/docs/en/permissions#match-a-parameter-on-an-mcp-tool
+- https://code.claude.com/docs/en/mcp#send-files-to-a-connector
+- https://code.claude.com/docs/en/changelog#2-1-354
+**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

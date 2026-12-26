@@ -1,6 +1,6 @@
 <!-- i18n-source: 08-checkpoints/README.md -->
-<!-- i18n-source-sha: 5d0e221 -->
-<!-- i18n-date: 2026-12-22 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -261,6 +261,8 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 
 > **v2.1.326 업데이트**: macOS, Linux, WSL에서 샌드박스가 켜져 있으면 `/rewind`는 일부 파일을 건드리지 않고 그대로 두며, 이 파일들을 건너뛴 것으로 보고합니다. 이 내용은 변경 로그에 따른 것이며, 체크포인트 문서에는 아직 나와 있지 않습니다.
 
+> **v2.1.354 업데이트**: 세션 재개나 `/branch` 실행 이전의 프롬프트를 선택하면 `/rewind`는 현재 권한 모드를 유지합니다. 계획 모드 프롬프트를 선택하면 여전히 계획 모드가 켜집니다(변경 로그 기준).
+
 ## 문제 해결(Troubleshooting)
 
 ### 체크포인트가 보이지 않음
@@ -356,8 +358,8 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 
 ---
 
-**최종 업데이트**: 2026년 12월 21일
-**Claude Code 버전**: 2.1.353
+**최종 업데이트**: 2026년 12월 26일
+**Claude Code 버전**: 2.1.358
 **출처**:
 - https://code.claude.com/docs/en/checkpointing
 - https://code.claude.com/docs/en/settings
@@ -378,4 +380,5 @@ Claude Code는 **최근 100개 체크포인트**의 스냅숏만 보관하며, �
 - https://code.claude.com/docs/en/changelog#2-1-348
 - https://code.claude.com/docs/en/changelog#2-1-353
 - https://code.claude.com/docs/en/changelog#2-1-347
-**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
+- https://code.claude.com/docs/en/changelog#2-1-354
+**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5

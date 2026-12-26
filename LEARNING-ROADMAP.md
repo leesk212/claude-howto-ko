@@ -1,6 +1,6 @@
 <!-- i18n-source: LEARNING-ROADMAP.md -->
-<!-- i18n-source-sha: 5d0e221 -->
-<!-- i18n-date: 2026-12-22 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="resources/logos/claude-howto-logo-dark.svg">
@@ -390,7 +390,7 @@ claude --permission-mode acceptEdits "refactor the auth module"
 claude --permission-mode auto "implement the feature"
 
 # Exercise 3: Control extended thinking
-# Run /effort and pick a level; Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models always use extended thinking
+# Run /effort and pick a level; Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 and the Fable models always use extended thinking
 # Alt+T (Option+T on macOS) toggles thinking only on models that allow it, e.g. claude-opus-5
 
 # Exercise 4: Advanced checkpoint workflow

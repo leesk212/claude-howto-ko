@@ -1,6 +1,6 @@
 <!-- i18n-source: 10-cli/README.md -->
-<!-- i18n-source-sha: 5d0e221 -->
-<!-- i18n-date: 2026-12-22 -->
+<!-- i18n-source-sha: 85fcfc6 -->
+<!-- i18n-date: 2026-12-27 -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/logos/claude-howto-logo-dark.svg">
@@ -99,7 +99,7 @@ graph TD
 | `--channels` | MCP 채널 플러그인을 구독합니다. 항목은 `plugin:<name>@<marketplace>` 형식으로 지정해야 하며, 이름만 쓰면 거부됩니다 | `claude --channels plugin:discord@my-marketplace` |
 | `--chrome` / `--no-chrome` | Chrome 브라우저 통합을 활성화/비활성화합니다 | `claude --chrome` |
 | `--effort` | 사고 노력 수준을 설정합니다 | `claude --effort high` |
-| `--desktop` | 현재 디렉터리에서 Claude 데스크톱 앱으로 세션을 엽니다. 세션을 고르려면 `--continue` 또는 `--resume <id>`를 추가합니다 (v2.1.285). [CLI 레퍼런스](https://code.claude.com/docs/en/cli-reference#cli-flags)는 Claude 구독이 필요하다고 하고, [Desktop 문서](https://code.claude.com/docs/en/desktop#coming-from-the-cli)는 API 키 인증으로는 사용할 수 없다고 합니다. 변경 로그 v2.1.347은 이제 API 키나 Console 계정으로 로그인한 사용자도 `/desktop`과 `claude --desktop`을 쓸 수 있고, `/desktop`은 세션을 복사하기 전에 확인을 요청한다고 합니다 | `claude --desktop --continue` |
+| `--desktop` | 현재 디렉터리에서 Claude 데스크톱 앱을 열고 종료합니다 (v2.1.285). Claude 구독이 있으면 `--continue` 또는 `--resume <id>`를 추가해 해당 세션을 앱에서 열 수 있습니다. Claude Console 계정이나 API 키를 사용하면 v2.1.347 이상(기능 플래그 가져오기가 켜져 있으면 v2.1.339 이상)이 필요하며 LLM 게이트웨이를 통해서는 사용할 수 없습니다. 서드파티 제공자나 Claude apps 게이트웨이에서는 사용할 수 없습니다 ([Desktop 문서](https://code.claude.com/docs/en/desktop#coming-from-the-cli)) | `claude --desktop --continue` |
 | `--init` / `--init-only` | `--init`은 세션 전에 초기화(Setup) 훅을 실행하며 인쇄 모드 전용입니다. `--init-only`는 Setup 및 `SessionStart` 훅을 실행한 뒤 종료합니다 | `claude -p --init "query"` |
 | `--maintenance` | 세션 전에 유지보수(Setup) 훅을 실행합니다 (인쇄 모드 전용) | `claude -p --maintenance "query"` |
 | `--disable-slash-commands` | 모든 스킬과 슬래시 명령을 비활성화합니다 | `claude --disable-slash-commands` |
@@ -170,7 +170,7 @@ claude -p "list todos" | grep "URGENT"
 ### 모델 선택 예시
 
 ```bash
-# 복잡한 작업을 위해 Opus 5.5를 사용합니다
+# 복잡한 작업을 위해 Opus를 사용합니다 (v2.1.354부터 대부분의 플랜과 제공자에서 Opus 5.6)
 claude --model opus "design a caching strategy"
 
 # 빠른 작업을 위해 Haiku를 사용합니다 (Anthropic API에서는 v2.1.293부터 Haiku 5.5, Bedrock·Vertex·Foundry·Claude Platform on AWS·Claude Models on Google Cloud에서는 Haiku 4.5)
@@ -838,19 +838,36 @@ Claude Code는 다양한 기능을 가진 여러 모델을 지원합니다:
 
 | Model | ID | Context Window | Notes |
 |-------|-----|----------------|-------|
-| Opus 5.5 | `claude-opus-5-5` | 1M 토큰 | v2.1.280부터 Pro, Max, Ultra, Team, Enterprise, Anthropic API, Claude Platform on AWS, Amazon Bedrock, Google Cloud's Agent Platform에서 기본 모델이자 기본 Opus 모델 (Pro와 Team Standard는 이전에 Sonnet 5가 기본값); Microsoft Foundry에서는 v2.1.332부터 `opus`가 Opus 5.5로, `default`가 Sonnet 5.5로 해석됩니다(이전에는 Opus 4.6과 Sonnet 4.5). 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음. v2.1.280+ 필요 |
-| Sonnet 5.5 | `claude-sonnet-5-5` | 1M 토큰 | v2.1.284부터 Anthropic API의 기본 Sonnet 모델 (그곳에서 `sonnet` 별칭이 이 모델로 해석됨), v2.1.332부터는 Google Cloud's Agent Platform과 Microsoft Foundry에서도 기본 Sonnet 모델이며 Foundry에서는 기본 모델이기도 함; Amazon Bedrock에서는 `sonnet`이 Sonnet 4.5로 유지되고, Mantle에서만 Sonnet 5를 의미함; 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음; 빠른 모드에서 사용 불가. v2.1.284+ 필요 |
+| Opus 5.6 | `claude-opus-5-6` | 1M 토큰 | v2.1.354부터 기본 Opus 모델이자 대부분의 플랜과 제공자에서 기본 모델: Pro, Max, Ultra, Team, Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud, Google Cloud's Agent Platform, 그리고 Amazon Bedrock(단, Mantle을 사용하거나 [리전에서 이전 버전이 유지되는 경우](https://code.claude.com/docs/en/amazon-bedrock#when-a-default-model-would-run-outside-your-region)는 제외). Enterprise 플랜은 당분간 Opus 5.5를 유지하며, 조직이 Opus 5.6을 허용해야 선택할 수 있음. 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음. v2.1.354+ 필요 |
+| Sonnet 5.6 | `claude-sonnet-5-6` | 1M 토큰 | v2.1.354부터 대부분의 플랜과 제공자에서 기본 Sonnet 모델 (그곳에서 `sonnet` 별칭이 이 모델로 해석됨. Enterprise 플랜에서는 관리자가 허용한 뒤부터), 그리고 Microsoft Foundry와 저장된 로그인 없이 `claude setup-token` 토큰을 쓰는 경우의 기본 모델. Amazon Bedrock에서는 리전에 따라 Sonnet 4.5가 유지될 수 있음. 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음; 빠른 모드에서 사용 불가. v2.1.354+ 필요 |
+| Opus 5.5 | `claude-opus-5-5` | 1M 토큰 | v2.1.280부터 v2.1.354 전까지 기본 모델이자 기본 Opus 모델 (현재는 대부분의 플랜과 제공자에서 Opus 5.6); Enterprise 플랜에서는 당분간 여전히 기본값이며, Claude apps 게이트웨이 세션은 관리자가 5.6 모델을 목록에 넣을 때까지 이 모델을 유지함(변경 로그 기준). 빠른 모드가 켜져 있으면 Anthropic API의 새 세션은 이 모델로 시작함. 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음. v2.1.280+ 필요 |
+| Sonnet 5.5 | `claude-sonnet-5-5` | 1M 토큰 | Anthropic API에서는 v2.1.284부터, Google Cloud's Agent Platform과 Microsoft Foundry에서는 v2.1.332부터 v2.1.354 전까지 기본 Sonnet 모델 (현재는 대부분의 플랜과 제공자에서 Sonnet 5.6); 여전히 선택 가능; 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음; 빠른 모드에서 사용 불가. v2.1.284+ 필요 |
 | Haiku 5.5 | `claude-haiku-5-5` | 1M 토큰 | v2.1.293부터 Anthropic API의 기본 Haiku 모델 (그곳에서 `haiku` 별칭이 이 모델로 해석됨. Bedrock, Vertex, Foundry, Claude Platform on AWS, Claude Models on Google Cloud는 여전히 `haiku`를 Haiku 4.5로 해석하지만, v2.1.339부터 `/model`은 Bedrock, Vertex, Foundry에서 Haiku 5.5를 나열함(변경 로그 기준)); 적응형 노력 수준 `low → max`, 기본 노력 `medium`; 사고를 끌 수 없음. v2.1.293+ 필요 |
 | Sonnet 5 | `claude-sonnet-5` | 1M 토큰 | v2.1.197부터 v2.1.280까지 Pro / Team Standard 시트의 기본값이었으며, 이후 해당 플랜은 Opus 5.5로 이동; 네이티브 1M 토큰 컨텍스트 창 |
-| Opus 5 | `claude-opus-5` | 1M 토큰 | v2.1.219부터 v2.1.280까지 기본 Opus 모델 (현재는 Opus 5.5); 여전히 선택 가능; 적응형 노력 수준 `low → max`, 기본 노력 `high` |
+| Opus 5 | `claude-opus-5` | 1M 토큰 | v2.1.219부터 v2.1.280까지 기본 Opus 모델 (이후 Opus 5.5); 여전히 선택 가능; 적응형 노력 수준 `low → max`, 기본 노력 `high` |
 | Opus 4.8 | `claude-opus-4-8` | 1M 토큰 | 이전 플래그십 Opus, 여전히 선택 가능; 적응형 노력 수준 `low → max`; 기본 노력 `high` (v2.1.154) |
-| Sonnet 4.6 | `claude-sonnet-4-6` | 1M 토큰 | 균형 잡힌 속도와 기능; Pro/Max 구독자의 기본 노력은 v2.1.117에서 `medium`에서 `high`로 상향 조정됨 |
+| Sonnet 4.6 | `claude-sonnet-4-6` | 200K 토큰(`[1m]` 사용 시 1M) | 균형 잡힌 속도와 기능; Pro/Max 구독자의 기본 노력은 v2.1.117에서 `medium`에서 `high`로 상향 조정됨; 2026년 12월 17일에 Pro, Max, Ultra 플랜의 `/model` 목록에서 빠졌으므로, 그곳에서는 `claude --model claude-sonnet-4-6`으로 시작하십시오 |
 | Haiku 4.5 | `claude-haiku-4-5` | 200K 토큰 | 이전 Haiku, Bedrock, Vertex, Foundry, Claude Platform on AWS, Claude Models on Google Cloud에서는 여전히 `haiku` 별칭; 노력 수준 없음 |
 | Fable 5.2 | `claude-fable-5-2` | 1M 토큰 | v2.1.321부터 현재 Fable 모델; Claude apps 게이트웨이 세션(그곳에서는 Fable 5)을 제외하면 `fable` 별칭이 이 모델로 해석됨; 기본 effort `medium`; 빠른 모드 지원. v2.1.321+ 필요 |
 | Fable 5.1 | `claude-fable-5-1` | — | 이전 Fable 모델(v2.1.257부터 v2.1.321 이전까지 `fable` 별칭이 이 모델을 가리킴); `/model claude-fable-5-1`로 선택. v2.1.257+ 필요 |
 | Fable 5 | `claude-fable-5` | — | Mythos 등급 모델, 일반적인 사용에 안전하게 만들어짐 (v2.1.170) |
 
-> **참고**: Sonnet 4.5는 Claude API, Claude Platform on AWS, Claude Models on Google Cloud(Anthropic 관리), Microsoft Foundry에서 2026년 11월 30일에 서비스 종료됩니다. Amazon Bedrock과 Google Cloud's Agent Platform은 자체 일정을 정합니다. v2.1.332 이전에는 Google Cloud's Agent Platform과 Microsoft Foundry의 `sonnet`, 그리고 Foundry의 `default`가 Sonnet 4.5로 해석되었으므로, 이전 버전에서는 그곳에서 더 새로운 모델을 명시적으로 설정하십시오. Amazon Bedrock에서는 `sonnet`이 여전히 Sonnet 4.5로 해석됩니다.
+> **참고**: Sonnet 4.5는 Claude API, Claude Platform on AWS, Claude Models on Google Cloud(Anthropic 관리), Microsoft Foundry에서 2026년 11월 30일에 서비스 종료되었습니다. Amazon Bedrock과 Google Cloud's Agent Platform은 자체 일정을 정합니다. v2.1.332 이전에는 Google Cloud's Agent Platform과 Microsoft Foundry의 `sonnet`, 그리고 Foundry의 `default`가 Sonnet 4.5로 해석되었고, v2.1.354 이전에는 Amazon Bedrock Invoke API의 `sonnet`도 마찬가지였으므로, 이전 버전에서는 그곳에서 더 새로운 모델을 명시적으로 설정하십시오.
+
+### Opus 5.6과 Sonnet 5.6으로 이동하기 (v2.1.354)
+
+v2.1.354부터 대부분의 플랜과 제공자에서 `opus`는 Opus 5.6(Mtok당 $4/$20), `sonnet`은 Sonnet 5.6(Mtok당 $2/$10)을 의미합니다([모델 구성 문서](https://code.claude.com/docs/en/model-config#model-aliases)). 두 모델 모두 v2.1.354 이상에서 사용하십시오. v2.1.354 변경 로그는 두 모델과 함께 바뀌는 점을 다음과 같이 나열합니다:
+
+- **노력 수준과 자동 압축**: 두 모델 모두 노력 수준이 `medium`에서 시작합니다. Opus 5.5나 Sonnet 5.5에 저장한 수준이나 자동 압축 창은 이어지지 않으므로, `/effort` 또는 `/autocompact`로 다시 설정하십시오.
+- **저장된 선택**: 계정에 저장된 Opus 5.5 및 Sonnet 5.5 선택은 5.6으로 이동합니다(Enterprise에서는 관리자가 허용한 뒤). 설정에 있는 모델 ID는 그대로 유지됩니다. 되돌리려면 `/model claude-opus-5-5`를 실행하십시오.
+- **Enterprise 플랜**: 두 모델 모두 처음에는 꺼져 있으며 관리자가 켤 수 있습니다. 켜면 `opus`, `sonnet`, 저장된 5.5 선택이 이 모델들을 사용합니다. 기본값은 당분간 Opus 5.5로 유지됩니다.
+- **데이터 보존**: 이제 기본 Opus에는 데이터 보존이 필요합니다. 단, 조직이 이 모델에 대해 제로 데이터 보존(zero data retention)을 확인받은 경우는 예외입니다. Opus 5.5를 계속 사용하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5`를 설정하십시오.
+- **Claude apps 게이트웨이**: 관리자가 `models` 아래에 5.6 모델을 나열할 때까지 세션은 5.5 모델을 유지합니다.
+- **클라우드 제공자**: Microsoft Foundry의 기본 모델은 Sonnet 5.6이므로, `claude-sonnet-5-6`을 배포하거나 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 이미 배포한 모델로 설정하십시오. Google Cloud's Agent Platform과 대부분의 Amazon Bedrock 리전에서는 5.6 할당량이 없으면 요청이 실패하거나 응답 없이 멈추므로, `ANTHROPIC_DEFAULT_OPUS_MODEL`과 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 설정하십시오. EU, 일본, 호주에 5.6 프로필이 없는 동안 Bedrock은 그곳에서 이전 버전의 Opus와 Sonnet을 유지합니다. `ANTHROPIC_BEDROCK_REGION_PREFIX=global`은 모든 모델을 글로벌 프로필로 옮깁니다.
+- **할 일 목록**: 이제 `sonnet`과 `opusplan`은 대부분의 Bedrock 리전(이전에는 4.5)과 Claude Platform on AWS(이전에는 4.6)에서 Sonnet 5.6을 사용하며, 이 때문에 할 일 목록이 꺼집니다. `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`을 설정하면 유지됩니다.
+- **Bedrock의 자동 모드**: Sonnet 5.6으로 이동한 터미널 및 VS Code 세션은 모드가 설정되어 있지 않으면 자동 모드로 시작합니다. 이를 막으려면 `disableAutoMode`를 `"disable"`로 설정하십시오.
+- **호환성을 깨는 변경: `CLAUDE_CODE_EXTRA_BODY`**: 모델 요청에 JSON을 병합하는 이 변수가 사고(thinking)를 `disabled` 또는 `between_tools`로 설정하면 Sonnet 5.6은 오류를 반환합니다. 해당 설정을 제거하거나, `between_tools`를 허용하는 Sonnet 5.5를 고정하십시오.
+- **모델 허용 목록**: 목록이 이전 기본 모델은 허용하지만 새 기본 모델은 허용하지 않으면, `enforceAvailableModels`는 이전 기본 모델을 유지합니다.
 
 ### 모델 선택
 
@@ -869,13 +886,13 @@ claude --model opusplan "design and implement the API"
 
 > **Fable 5.2와 `fable` 별칭 (v2.1.321)**: Fable 5.2(`claude-fable-5-2`)는 **v2.1.321**에 포함되었으며, 이제 `fable`은 이 모델로 해석됩니다. 단, Claude apps 게이트웨이 세션에서는 `fable`이 여전히 **Fable 5**로 해석됩니다(게이트웨이가 Fable 5.2를 제공한다면 그곳에서 `/model claude-fable-5-2`를 실행하십시오). Fable 5.2는 1M 컨텍스트 창을 가지며 Mtok당 $8/$40, 캐시 읽기는 Mtok당 $0.20입니다. `best` 별칭은 이제 `opus`와 같은 모델로 해석되며, v2.1.321 이전에는 Fable을 사용할 수 있는 곳에서 `fable`이 해석되는 모델을 사용했습니다. Fable 5.1(`claude-fable-5-1`, v2.1.257+)과 Fable 5는 모델 ID로 계속 선택할 수 있습니다. Pro, Max, Ultra 요금제에서는 사용자 설정에 저장된 `claude-fable-5-1` 모델이 v2.1.321 이상을 처음 실행할 때 `fable`로 이동하며, Team 및 Enterprise 요금제에서는 조직 설정이 허용할 때까지 이동이 보류됩니다. Console 계정, 서드파티 제공자, 그리고 프로젝트, 로컬 또는 관리형 설정은 `claude-fable-5-1`을 유지합니다. 다시 전환하려면 `/model claude-fable-5-1`을 실행하십시오. 조직에서 최신 Fable 모델을 사용할 수 없으면 `fable`은 이전 Fable 모델로 한 번 재시도합니다 (v2.1.301).
 
-> **빠른 모드는 Fable 5.2, Opus 5.5, Opus 5, Opus 4.8에서 실행됩니다 (v2.1.321)**: v2.1.219부터 `/fast`는 **Opus 5와 Opus 4.8**에 적용되며, Opus 4.7은 빠른 모드에서 제외되었습니다. Opus 5의 빠른 모드는 Mtok당 $10/$50로 청구됩니다. 빠른 모드는 v2.1.154에서 처음 Opus 4.8로 이동했으며(표준 요금의 약 2배로 출력 속도 약 2.5배), 그 전에는 v2.1.142에서 Opus 4.6에서 Opus 4.7로 전환되었습니다. `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` 환경 변수는 **v2.1.154에서 지원 중단되었고 2026-06-01에 제거되었습니다**. Opus 4.6에서는 더 이상 빠른 모드를 사용할 수 없으므로 Opus 5 또는 Opus 4.8을 선택하십시오. **v2.1.280부터 빠른 모드의 기본값은 Opus 5.5입니다**(Mtok당 $8/$40). Opus 5와 Opus 4.8은 $10/$50로 연구 미리보기(research preview)로 계속 지원됩니다(Opus 5.5의 빠른 모드는 정식 출시(GA) 상태입니다). **v2.1.321부터 빠른 모드는 Fable 5.2에서도 실행됩니다**(Mtok당 $16/$80). Fable 5.2에서는 Fable 5.2를 사용하는 동안 `/fast`로 켠 경우에만 세션 간에 켜진 상태가 유지되며, `"fastMode": true` 설정만으로는 그곳에서 효과가 없습니다. **Opus 4.8의 빠른 모드는 2026년 10월 30일부터 지원 중단되었으며 2026년 11월 30일에 제거됩니다** (v2.1.316). 그 이후에는 Opus 4.8의 빠른 모드 요청이 표준 속도로 폴백하지 않고 오류를 반환하므로, 속도 향상을 유지하려면 Opus 5.5로 옮기세요. 빠른 모드와 표준 속도는 별도의 프롬프트 캐시를 사용합니다. 처음 빠른 모드로 전환하면 대화를 캐시 없이 빠른 모드 요금으로 다시 읽고, 이후 전환할 때마다(속도 제한 후 자동 폴백 포함) 해당 속도에서 캐시되지 않은 부분을 다시 읽으므로 세션 시작 시에 켜십시오.
+> **Anthropic API의 빠른 모드는 Fable 5.2, Opus 5.5, Opus 5에서 실행됩니다**: 요금은 Mtok당 Fable 5.2에서 $16/$80(v2.1.321부터), Opus 5.5에서 $8/$40(v2.1.280부터), Opus 5에서 $10/$50이며, Opus 5의 빠른 모드는 연구 미리보기입니다. **그곳에서 Opus 5.6의 빠른 모드는 정식 출시(GA)되지 않았습니다**([빠른 모드 문서](https://code.claude.com/docs/en/fast-mode#opus-5-6-and-fast-mode)). 빠른 모드가 켜져 있으면 새 터미널, VS Code, Agent SDK 세션은 Opus 5.6을 선택하기 전까지 Opus 5.5로 시작합니다. Opus 5.6은 `/fast`에 **ON**으로 표시되더라도 표준 속도로 실행되므로, 빠른 모드로 돌아가려면 `/model claude-opus-5-5`를 실행하십시오. Fable 5.2에서는 Fable 5.2를 사용하는 동안 `/fast`로 켠 경우에만 세션 간에 켜진 상태가 유지되며, `"fastMode": true` 설정만으로는 그곳에서 효과가 없습니다. **Opus 4.8의 빠른 모드는 2026년 11월 30일에 제거되었습니다**. 빠른 모드가 켜진 상태에서 모델이 여전히 Opus 4.8이면 API가 요청을 거부하므로, Opus 5.5로 전환하거나 `/fast off`를 실행해 표준 속도로 Opus 4.8을 계속 사용하십시오. Opus 4.7과 Opus 4.6에도 빠른 모드가 없습니다. Opus 4.7은 v2.1.219에서 빠른 모드를 잃었고, `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` 환경 변수는 2026-06-01에 제거되었습니다. 빠른 모드와 표준 속도는 별도의 프롬프트 캐시를 사용합니다. 처음 빠른 모드로 전환하면 대화를 캐시 없이 빠른 모드 요금으로 다시 읽고, 이후 전환할 때마다(속도 제한 후 자동 폴백 포함) 해당 속도에서 캐시되지 않은 부분을 다시 읽으므로 세션 시작 시에 켜십시오.
 
-> **Google Cloud의 Agent Platform(Vertex AI)에서의 빠른 모드 (v2.1.322)**: 이곳에서 빠른 모드는 `global`, `us`, `eu` 리전의 Fable 5.2에서만 작동합니다(예: `export VERTEX_REGION_CLAUDE_FABLE_5_2=global`). `/fast`는 빠른 모드를 기본값으로 저장하지 않고 세션을 Fable 5.2로 전환하며, 설정의 `"fastMode": true`는 효과가 없습니다. `-p` 실행에서는 `--model claude-fable-5-2 --settings '{"fastMode": true}'`를 전달하십시오. Agent Platform이 빠른 모드를 거부하면 Claude Code는 표준 속도로 폴백합니다.
+> **Google Cloud의 빠른 모드**: Google Cloud's Agent Platform(Vertex AI)에서는 `global`, `us`, `eu` 리전에서 Opus 5.6(v2.1.354+)과 Fable 5.2(v2.1.322+)의 빠른 모드를 사용할 수 있습니다(예: `export VERTEX_REGION_CLAUDE_5_6_OPUS=global`). 터미널에서는 `/model`에서 두 모델 중 하나를 선택한 다음 세션마다 `/fast`를 실행하십시오. 그곳에서 빠른 모드가 없는 모델을 사용 중이면 `/fast`가 빠르게 실행할 수 있는 Opus 5.6으로 전환합니다(변경 로그 기준). 설정 파일의 `"fastMode": true`는 효과가 없습니다. `-p` 실행에서는 `--model claude-opus-5-6 --settings '{"fastMode": true}'`를 전달하십시오. 이렇게 하면 별도의 알림 없이 두 배 요금으로 Opus 5.6이 빠르게 실행됩니다(변경 로그 v2.1.354). Agent Platform이 빠른 모드를 거부하면 Claude Code는 표준 속도로 돌아갑니다. Claude Models on Google Cloud(Anthropic 관리)에서는 Opus 5.5 이상과 Fable 5.2에서 빠른 모드를 사용할 수 있으며(v2.1.352+, Opus 5.6은 v2.1.354+ 필요), Opus 5.6의 요금은 Mtok당 $8/$40입니다([빠른 모드 문서](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform)).
 
 ### 노력 수준 (Opus 5 / Sonnet 5 / Opus 4.8 / Opus 4.7)
 
-Fable 모델, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7은 가장 가벼운 것부터 가장 무거운 것까지 `low` (○), `medium` (◐), `high` (●), `xhigh`, `max` 순서로 노력 수준을 가진 적응형 추론을 지원합니다. Opus 5.5, Sonnet 5.5, Haiku 5.5도 다섯 가지 수준을 모두 지원합니다. **기본값**은 Fable 5.2, Opus 5.5(v2.1.280부터 기본 모델), Sonnet 5.5, Haiku 5.5에서는 `medium`, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8(v2.1.154부터), Opus 4.6, Sonnet 4.6에서는 `high`, Opus 4.7에서는 `xhigh`입니다. `xhigh`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7에서 사용할 수 있습니다. `max`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7/4.6 및 Sonnet 4.6 (세션 전용)에서 작동합니다. Haiku 4.5에는 노력 수준이 없습니다. Opus 4.6 / Sonnet 4.6의 경우 Pro/Max 구독자의 기본 노력은 v2.1.117에서 `medium`에서 `high`로 상향 조정되었습니다.
+Fable 모델, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7은 가장 가벼운 것부터 가장 무거운 것까지 `low` (○), `medium` (◐), `high` (●), `xhigh`, `max` 순서로 노력 수준을 가진 적응형 추론을 지원합니다. Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5도 다섯 가지 수준을 모두 지원합니다. **기본값**은 Fable 5.2, Opus 5.5 이상(v2.1.354부터 대부분의 플랜과 제공자에서 Opus 5.6이 기본 모델), Sonnet 5.5 이상, Haiku 5.5에서는 `medium`, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8(v2.1.154부터), Opus 4.6, Sonnet 4.6에서는 `high`, Opus 4.7에서는 `xhigh`입니다. `xhigh`는 Fable 모델, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, Opus 4.7에서 사용할 수 있습니다. `max`는 Fable 모델, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7/4.6 및 Sonnet 4.6 (세션 전용)에서 작동합니다. Haiku 4.5에는 노력 수준이 없습니다. Opus 4.6 / Sonnet 4.6의 경우 Pro/Max 구독자의 기본 노력은 v2.1.117에서 `medium`에서 `high`로 상향 조정되었습니다.
 
 ```bash
 # CLI 플래그를 통해 노력 수준 설정
@@ -885,10 +902,12 @@ claude --effort high "complex review"
 /effort high
 
 # 환경 변수를 통해 노력 수준 설정
-export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7), 또는 max — 기본값은 Opus 5에서 high
+export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7), 또는 max — 기본값은 Opus 5.5 이상에서 medium, Opus 5에서 high
 ```
 
-프롬프트의 "ultrathink" 키워드는 깊은 추론을 활성화합니다. v2.1.311부터 대화형 터미널에서 입력하면 Anthropic API를 통한 Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2(v2.1.321+), Fable 5.1에서 해당 턴을 `xhigh`로 실행하며(가능하면 무지개색으로 표시, VS Code는 v2.1.316부터), `CLAUDE_CODE_DISABLE_ULTRATHINK=1` (v2.1.316)로 끌 수 있습니다. `/effort` 슬라이더에는 **Ultracode** 토글(Tab 또는 `/effort ultracode [on|off]`)도 있는데, 이는 모델 노력 수준이 **아니며** 세션이 실행 중인 노력 수준에서 Claude가 동적 워크플로를 오케스트레이션하도록 합니다. v2.1.284부터 더 이상 `xhigh`를 강제하지 않으며 수준을 바꿔도 켜진 상태로 유지됩니다. `--effort ultracode`와 Agent SDK의 `effortLevel: "ultracode"`는 여전히 `xhigh`를 설정합니다.
+프롬프트 입력창에서 노력 수준을 한 단계 올리거나 내리려면 `Shift+Up` 또는 `Shift+Down`을 누르거나, `Ctrl+X`를 누른 다음 `=` 또는 `-`를 누르십시오(두 번째 키를 누르기 전에 Ctrl에서 손을 떼십시오. Apple Terminal에서는 `Ctrl+X` 조합을 사용하십시오). 변경은 현재 세션에만 적용됩니다. Claude 구독이나 API 키를 사용하는 경우 세션에 [기능 플래그 가져오기](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching)가 필요합니다. 클라우드 제공자에서 이 단축키를 사용하려면 v2.1.354 이상과 함께 Fable 5.1 이상 또는 Opus, Sonnet, Haiku의 5.5 이상 버전이 필요합니다. Claude apps 게이트웨이 세션에는 이 단축키가 없습니다([노력 수준 단축키](https://code.claude.com/docs/en/model-config#change-the-effort-level-with-keyboard-shortcuts)).
+
+프롬프트의 "ultrathink" 키워드는 깊은 추론을 활성화합니다. 또한 터미널(v2.1.311+), VS Code 또는 데스크톱 앱 Code 탭의 로컬 세션(둘 다 v2.1.316+)에서 입력하면, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Fable 5.1 이상에서는 해당 턴을 `xhigh`로 실행합니다(그럴 수 있을 때는 무지개색으로 표시됨). Amazon Bedrock, Google Cloud's Agent Platform, Claude apps 게이트웨이에서 턴의 노력 수준을 높이려면 v2.1.347 이상이 필요합니다([모델 구성 문서](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning)). `CLAUDE_CODE_DISABLE_ULTRATHINK=1`(v2.1.316)은 이 키워드를 끕니다. `/effort` 슬라이더에는 **Ultracode** 토글(Tab 또는 `/effort ultracode [on|off]`)도 있는데, 이는 모델 노력 수준이 **아니며** 세션이 실행 중인 노력 수준에서 Claude가 동적 워크플로를 오케스트레이션하도록 합니다. v2.1.284부터 더 이상 `xhigh`를 강제하지 않으며 수준을 바꿔도 켜진 상태로 유지됩니다. `--effort ultracode`와 Agent SDK의 `effortLevel: "ultracode"`는 여전히 `xhigh`를 설정합니다.
 
 ---
 
@@ -904,7 +923,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` | 기본 Sonnet 모델 ID 재정의 |
 | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | 기본 Haiku 모델 ID 재정의 |
 | `MAX_THINKING_TOKENS` | 확장 사고 토큰 예산 설정 |
-| `CLAUDE_CODE_EFFORT_LEVEL` | 노력 수준 설정 (`low`/`medium`/`high`/`xhigh`/`max`) — 기본값은 Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5에서 `medium`, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8에서 `high` (Opus 4.7에서 `xhigh`); `xhigh`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5 또는 Opus 4.8/4.7 필요; `max`는 Fable 모델, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7/4.6 및 Sonnet 4.6에서 작동. `auto` 또는 `unset`으로 설정하면 노력 수준을 보내지 않아 API의 기본값이 적용됩니다. `--effort`와 `/effort`보다 우선합니다 |
+| `CLAUDE_CODE_EFFORT_LEVEL` | 노력 수준 설정 (`low`/`medium`/`high`/`xhigh`/`max`) — 기본값은 Fable 5.2, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5에서 `medium`, Fable 5.1, Fable 5, Opus 5, Sonnet 5, Opus 4.8에서 `high` (Opus 4.7에서 `xhigh`); `xhigh`는 Fable 모델, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Opus 5, Sonnet 5 또는 Opus 4.8/4.7 필요; `max`는 Fable 모델, Opus 5.5 이상, Sonnet 5.5 이상, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8/4.7/4.6 및 Sonnet 4.6에서 작동. `auto` 또는 `unset`으로 설정하면 노력 수준을 보내지 않아 API의 기본값이 적용됩니다. `--effort`와 `/effort`보다 우선합니다 |
 | `CLAUDE_CODE_SIMPLE` | `--bare` 플래그로 설정되는 최소 모드 |
 | `CLAUDE_CODE_SAFE_MODE` | 모든 사용자 정의를 비활성화한 상태로 시작하려면 `1`로 설정합니다 (CLAUDE.md, 플러그인, 스킬, 훅, MCP) — 구성 문제 격리를 위한 `--safe-mode`의 환경 변수 형식 (v2.1.169) |
 | `CLAUDE_CODE_DISABLE_BUNDLED_SKILLS` | 모델에서 번들된 스킬, 워크플로, 명령을 숨기려면 `1`로 설정합니다 (v2.1.169) |
@@ -925,10 +944,10 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `CLAUDE_CODE_NEW_INIT` | 새로운 초기화 흐름을 사용합니다 |
 | `CLAUDE_CODE_SUBAGENT_MODEL` | 서브에이전트 실행을 위한 모델 |
 | `CLAUDE_CODE_PLUGIN_SEED_DIR` | 플러그인 시드 파일 디렉터리 |
-| `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` | 서브프로세스에서 제거할 환경 변수 |
+| `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` | `1`로 설정하면 Claude Code가 시작하는 서브프로세스(Bash 명령어, 훅, stdio MCP 서버 등)의 환경에서 자격 증명을 제거합니다. 자격 증명은 변수 이름 또는 값으로 식별하며, GitHub 토큰과 프록시 설정은 그대로 둡니다 |
 | `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` | 자동 압축 백분율을 재정의합니다 |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | 자동 압축 창, `100000`부터 `1000000` 토큰까지. v2.1.304부터 `200k`처럼 `k`/`M` 접미사를 받으며(이전 버전은 `200k`를 200으로 읽고 100K로 고정), 범위를 벗어난 값에 경고합니다 |
-| `CLAUDE_STREAM_IDLE_TIMEOUT_MS` | 스트림 유휴 시간 초과 (밀리초). 설정한 값은 최소 `300000`(5분)으로 올려집니다. v2.1.347부터 사용자 지정 기본 URL, 게이트웨이, Bedrock, Vertex, Foundry에서 첫 응답을 기다리는 시간은 5분에 끝납니다 (이전에는 5~6분). 더 오래 기다리려면 이 변수를 올리세요 |
+| `CLAUDE_STREAM_IDLE_TIMEOUT_MS` | 스트림 유휴 시간 초과 (밀리초). 설정한 값은 최소 `300000`(5분)으로 올려집니다. v2.1.347부터 사용자 지정 base URL, 게이트웨이, Bedrock, Vertex, Foundry에서 첫 응답을 기다리는 시간은 5분에 끝나며(이전에는 5~6분), 더 오래 기다리려면 이 변수의 값을 높이십시오. v2.1.354부터 베타가 꺼져 있거나 스트림이 실패한 뒤에 보내는 Bedrock 요청은 `CLAUDE_CODE_RETRY_WATCHDOG`가 설정되어 있지 않으면 최대 15분까지 기다리고 재시도 횟수를 줄입니다. 이 변수를 `300000`으로 설정하면 이 변경을 되돌립니다 (변경 로그 기준) |
 | `API_TIMEOUT_MS` | 각 API 요청 시도가 응답 헤더를 받을 때까지의 시간 (기본값 600000). v2.1.305부터 `0`은 제한을 없애지만, 비스트리밍 시도는 여전히 로컬에서 300초 후 중지됩니다 |
 | `CLAUDE_CODE_WARN_DISK_FREE_GIB` / `CLAUDE_CODE_WARN_MEMORY_FREE_GIB` | 작업 디렉터리 파일 시스템의 여유 디스크 공간 / 사용 가능한 메모리(메모리: Linux 및 WSL)가 이 값(정수 GiB) 아래로 떨어지면 Claude에게 경고합니다. 실행 환경에서만 적용됩니다 (v2.1.304) |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 슬래시 명령어 도구의 문자 예산 |
@@ -947,7 +966,8 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `OTEL_RESOURCE_INCLUDE_HOST` | 머신의 이름과 ID를 OpenTelemetry 리소스 속성 `host.name`과 `host.id`로 추가하려면 `1`로 설정합니다(기본값은 꺼짐). 셸, 사용자 설정 또는 관리형 설정에서 설정하며, 프로젝트 및 로컬 설정에서는 무시됩니다 (v2.1.326+) |
 | `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | 세션의 첫 Bash 명령이 승인되기 전에 셸 시작 파일이 실행되지 않도록 하려면 `1`로 설정합니다. v2.1.327부터는 속도를 높이기 위해, 명령이 나중에 거부되더라도 시작 파일이 미리 실행될 수 있습니다. Windows에서는 PowerShell을 미리 시작하는 동작도 끄며, v2.1.346은 이 동작을 Bedrock, Vertex, Foundry와 원격 측정이 꺼진 세션까지 확대했습니다 (변경 로그 기준). v2.1.327 이상 필요 (env-vars) |
 | `CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN` | 전체 화면 대체 화면 렌더러를 사용하지 않으려면 `1`로 설정합니다. 세션은 일반 터미널 스크롤백에 유지됩니다. 대본을 로그로 파이프하거나 `script(1)`와 페어링할 때 유용합니다 (v2.1.132+). |
-| `CLAUDE_CODE_IMAGE_THUMBNAILS` | Ghostty와 kitty의 전체 화면 대본에서 이미지 썸네일을 숨기려면 `0`, 표시하려면 `1`로 설정합니다. 썸네일을 클릭하면 크게 볼 수 있습니다. [환경 변수 문서](https://code.claude.com/docs/en/env-vars#variables)는 v2.1.346 이상이 필요하다고 하며, 변경 로그 v2.1.353은 서드파티 제공자를 제외하고 썸네일을 발표했습니다 |
+| `CLAUDE_CODE_IMAGE_THUMBNAILS` | Ghostty와 kitty의 전체 화면 대본에서 이미지 썸네일을 숨기려면 `0`, 표시하려면 `1`로 설정합니다. 썸네일을 클릭하면 크게 볼 수 있습니다. [환경 변수 문서](https://code.claude.com/docs/en/env-vars#variables)는 v2.1.346 이상이 필요하다고 하며, 변경 로그 v2.1.353은 서드파티 제공자를 제외하고 썸네일을 발표했습니다. 변경 로그 v2.1.354는 tmux와 서드파티 제공자를 제외하고 iTerm2 3.7.9 이상에서도 썸네일을 추가했습니다 |
+| `CLAUDE_CODE_HORIZONTAL_SCROLL` | 전체 화면에서 넓은 표와 코드 블록을 마우스로 가로 스크롤하는 대신 줄바꿈하려면 `0`으로 설정합니다. 가로 스크롤은 v2.1.354부터 서드파티 제공자를 제외하고 기본값입니다 (변경 로그 기준이며 env-vars 문서 페이지에는 아직 나와 있지 않음) |
 | `CLAUDE_CODE_DIM_BEHIND_DIALOGS` | 전체 화면에서 `/model` 같은 대화 상자 뒤의 대본을 원래 밝기로 유지하려면 `0`으로 설정합니다. [환경 변수 문서](https://code.claude.com/docs/en/env-vars#variables)는 v2.1.346 이상이 필요하다고 하며, 변경 로그 v2.1.353은 서드파티 제공자를 제외하고 어둡게 표시하는 기능을 발표했습니다 |
 | `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS` | 보이지 않는 문자를 `U+` 코드로 표시하려면 `1`(복사한 텍스트에도 포함됨), 보이지 않게 두려면 `0`으로 설정합니다. [환경 변수 문서](https://code.claude.com/docs/en/env-vars#variables)는 v2.1.326 이상이 필요하다고 하며, 변경 로그 v2.1.353은 서드파티 제공자를 제외하고 표시를 기본값으로 바꿨습니다 |
 | `CLAUDE_CODE_SESSION_ID` | Claude Code가 시작한 모든 Bash 도구 서브프로세스에 설정됩니다. 훅 입력 JSON의 `session_id`와 같습니다. Bash 로그를 훅 원격 측정과 연관시키는 데 사용합니다 (v2.1.132+). |
@@ -982,7 +1002,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` | `529` 과부하 오류로 거부된 요청의 자동 재시도 사이 지수 백오프의 시작 지연(밀리초, 기본값 500 대신). 500부터 32000까지 숫자만 쓴 정수 밀리초; `CLAUDE_CODE_RETRY_WATCHDOG=1`이거나 빠른 모드에서는 효과 없음 (v2.1.292) |
 | `CLAUDE_ENABLE_STREAM_WATCHDOG` | 스트리밍 유휴 워치독(스트림 이벤트가 5분간 없으면 중단/재시도)은 모든 제공자에서 기본적으로 켜져 있습니다. 비활성화하려면 `0`으로 설정합니다 (v2.1.196). |
 | `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` | 응답 없이 지연되는 원격 MCP 도구 호출의 5분 유휴 중단 시간을 재정의합니다 (v2.1.187+). |
-| `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` | **제거됨 (v2.1.160부터 작동 안 함).** 이전에는 빠른 모드 (`/fast`)를 Opus 4.6에 고정했습니다. `/fast`는 **Fable 5.2(v2.1.321+), Opus 5.5(v2.1.280부터 기본값), Opus 5, Opus 4.8**에만 적용되며(Opus 4.8 빠른 모드는 지원 중단되었고 2026년 11월 30일에 제거됨, v2.1.316), Opus 4.6과 Opus 4.7은 더 이상 빠른 모드 대상이 아닙니다. |
+| `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` | **제거됨 (v2.1.160부터 작동 안 함).** 이전에는 빠른 모드 (`/fast`)를 Opus 4.6에 고정했습니다. Anthropic API에서 `/fast`는 **Fable 5.2(v2.1.321+), Opus 5.5(v2.1.280부터), Opus 5**에만 적용됩니다. Opus 4.8의 빠른 모드는 2026년 11월 30일에 제거되었고, Opus 5.6의 빠른 모드는 그곳에서 아직 정식 제공되지 않습니다(Google Cloud에서는 빠르게 실행됨, v2.1.354+). Opus 4.6과 Opus 4.7은 더 이상 빠른 모드 대상이 아닙니다. |
 | `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` | 첫 비대화형 턴이 아직 연결 중인 MCP 서버를 기다리는 시간의 상한. 기다리지 않으려면 `0`으로 설정합니다 (v2.1.274). 단, v2.1.284부터 첫 턴은 `--allowedTools` 또는 `mcp_tool` 훅에 지정된 서버를 최대 2초까지 계속 기다립니다 |
 | `MCP_PROTOCOL_NEGOTIATION` | v2 MCP 클라이언트 런타임에서만, Claude Code가 서버에 MCP 프로토콜 리비전 2026-07-28을 탐색할지 여부: `auto`는 HTTP, claude.ai 커넥터, stdio 서버를 탐색하고, `legacy`는 아무것도 탐색하지 않습니다. 다른 값은 디버그 로그에 경고를 남기고 무시됩니다 (v2.1.221). 설정하지 않으면 예를 들어 서버가 요청을 받고 종료된 뒤 Claude Code가 7일 동안 stdio 서버에 묻지 않을 수 있습니다 (v2.1.318). 업그레이드된 서버에 더 빨리 묻게 하려면 `auto`로 설정하십시오. |
 | `CLAUDE_CODE_DISABLE_WEB_FETCH` | WebFetch 도구를 끕니다 (v2.1.285) |
@@ -990,7 +1010,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `CLAUDE_CODE_WEBFETCH_DEADLINE_MS` | v2.1.268에 도입된 WebFetch의 300초 마감 시간을 재정의합니다. 마감 시간을 없애려면 `0`으로 설정합니다 (v2.1.268) |
 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` | Workflow 도구의 실행당 동시 에이전트 한도를 높입니다. 1–256 허용 (v2.1.269) |
 | `CLAUDE_CODE_AUTO_MODE_SERVER` | 서버 측 검토 대신 Claude Code 자체의 자동 모드 분류기 요청을 사용하려면 `0`으로 설정합니다 — Bedrock, Vertex, Foundry, 게이트웨이에서는 v2.1.278부터, 직접 Anthropic API 연결에서는 v2.1.281부터 (후자에서는 로컬 분류기가 사용량에 포함되며 `1`로 옵트인) |
-| `CLAUDE_CODE_AUTO_MODE_MODEL` | 클라이언트 측 자동 모드 분류기에 사용할 전체 모델 ID(예: `claude-sonnet-4-6`). 지정하지 않으면 Sonnet 5를 사용하며, 서버 측 자동 모드의 모델은 바꾸지 않습니다. Opus 5, Sonnet 5.5, Opus 5.5 또는 조직 정책에서 제외한 모델이면 무시됩니다 (v2.1.302). v2.1.323부터는 서드파티 제공자의 Claude Desktop 세션용 관리형 설정에서도 작동하며, Claude Desktop에 해당 버전이 포함되면 적용됩니다 |
+| `CLAUDE_CODE_AUTO_MODE_MODEL` | 클라이언트 측 자동 모드 분류기에 사용할 전체 모델 ID(예: `claude-sonnet-4-6`). 지정하지 않으면 Sonnet 5를 사용하며, 서버 측 자동 모드의 모델은 바꾸지 않습니다. Opus 5 이상, Sonnet 5.5 이상 또는 조직 정책에서 제외한 모델이면 무시됩니다 (v2.1.302). v2.1.323부터는 서드파티 제공자의 Claude Desktop 세션용 관리형 설정에서도 작동하며, Claude Desktop에 해당 버전이 포함되면 적용됩니다 |
 | `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR` | v2.1.337부터 자동 모드가 작업을 검사하지 못한 뒤 끝난 `claude -p` 또는 Agent SDK 실행은 `is_error: true`와 종료 코드 1로 끝납니다 (변경 로그 기준). `success` 결과의 `is_error`를 false로 유지하려면 `1`로 설정합니다. 텍스트 또는 JSON 출력에서는 세션에 대해 자동 모드의 안전 검사가 실행되지 않으면 `claude -p`가 여전히 코드 1로 종료될 수 있습니다. 실행 환경에서만 읽습니다 (v2.1.337+) |
 | `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT` | 실행 환경에서 `1`로 설정하면 중요 경로 `rm` 프롬프트가 바뀝니다. `--dangerously-skip-permissions` (bypassPermissions) 모드에서는 터미널 프롬프트에 시간 제한이 없어지고 VS Code 채팅 패널은 사용자에게 묻습니다. 자동 모드에서는 터미널, VS Code 패널, `-p` 실행, Agent SDK 세션 모두에서 분류기가 대신 결정합니다. 설정하지 않으면 무인 세션이 계속 진행되도록 터미널 프롬프트가 2분 후 다시 작성 힌트와 함께 명령을 거부합니다 (v2.1.281) |
 | `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT` | `/Volumes/USB`나 WSL의 `/mnt/c` 같은 마운트된 드라이브 경로에 대한 재귀 `rm` 프롬프트를 끄려면 실행 환경에서 `1`로 설정합니다(설정 `env` 블록에서는 무시됨) (v2.1.304) |
@@ -1005,12 +1025,12 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh (Fable models,
 | `CLAUDE_CODE_DISABLE_ULTRATHINK` | `1`로 설정하면 `ultrathink` 키워드를 끕니다 (v2.1.316) |
 | `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR` | 셸, 사용자 설정 또는 관리 설정에서 `1`로 설정하면 지원 중단된 advisor 도구가 2027년 1월 5일 UTC(AWS Marketplace를 통해 청구되는 Enterprise 조직, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed)는 2027년 1월 20일 UTC)에 꺼진 뒤에도 계속 사용할 수 있습니다. 설정 후 Claude Code를 다시 시작하세요. 프로젝트 및 로컬 설정에서는 무시됩니다 (v2.1.353+) |
 | `CLAUDE_CODE_SUBAGENT_EFFORT` | 다른 곳에서 지정하지 않았을 때 서브에이전트가 세션의 노력 수준을 상속하는 대신 사용할 노력 수준 (v2.1.316). v2.1.317부터 메인 대화와 다른 모델을 쓰는 서브에이전트는 세션의 노력 수준 대신 해당 모델의 저장된 노력 수준 또는 기본값을 사용합니다 |
-| `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` | `1`로 설정하면 서브에이전트 진행 상황 요약과 이를 작성하는 요청을 끕니다. v2.1.318부터 사용할 수 있으며 v2.1.323 변경 로그에서 발표되었습니다. env-vars 문서 페이지에는 아직 나와 있지 않습니다 |
-| `CLAUDE_CODE_RESUME_HINT_COMMAND` | Claude Code를 시작하는 프로그램이 이 변수를 설정하면 종료 시 힌트에 해당 프로그램 자체의 재개(resume) 명령이 표시됩니다 (v2.1.323; 변경 로그 기반이며 env-vars 문서 페이지에는 아직 나와 있지 않음) |
-| `CLAUDE_CODE_ENABLE_TODO_TOOLS` | 할 일/작업 추적 도구(`TaskCreate`/`Get`/`Update`/`List`, `TodoWrite`)를 복원하려면 `1`로 설정합니다. 이 도구는 기본적으로 Claude 3.x 모델, Opus 4~4.7, Sonnet 4~4.6, Haiku 4.5에서만 사용할 수 있습니다 (v2.1.268) |
+| `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` | `1`로 설정하면 서브에이전트의 진행 상황 요약을 작성하는 요청을 중지합니다. 서브에이전트는 요약 없이 계속 작업합니다 (v2.1.318+) |
+| `CLAUDE_CODE_RESUME_HINT_COMMAND` | Claude Code를 시작하는 래퍼 스크립트에서, 래퍼를 실행할 때 입력하는 이름(예: `mytool`)으로 설정하면 로컬 세션이 종료 시 `mytool --resume <session-id>`를 출력합니다. 설정 파일의 `env` 블록으로는 설정할 수 없습니다 (v2.1.323+) |
+| `CLAUDE_CODE_ENABLE_TODO_TOOLS` | 할 일/작업 추적 도구(`TaskCreate`/`Get`/`Update`/`List`, `TodoWrite`)를 복원하려면 `1`로 설정합니다. 이 도구는 기본적으로 Claude 3.x 모델, Opus 4~4.7, Sonnet 4~4.6, Haiku 4.5에서만 사용할 수 있습니다 (v2.1.268). v2.1.354부터 `sonnet`과 `opusplan`은 대부분의 Amazon Bedrock 리전과 Claude Platform on AWS에서 Sonnet 5.6을 사용하므로, 이 변수를 설정하지 않으면 그곳에서 할 일 목록이 꺼집니다 (변경 로그 기준) |
 | `CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS` | WebFetch가 가져온 URL을 캐시하는 기간. 기본값 15분 (v2.1.233) |
 | `CLAUDE_CODE_TOOL_MEMORY_LIMIT` | Linux 전용: Bash 명령에 메모리 cgroup을 적용하도록 옵트인합니다 (v2.1.233) |
-| `ANTHROPIC_BEDROCK_REGION_PREFIX` | 특정 Bedrock 교차 리전 추론 프로필을 우선 사용합니다 (v2.1.224) |
+| `ANTHROPIC_BEDROCK_REGION_PREFIX` | 특정 Bedrock 교차 리전 추론 프로필을 우선 사용합니다 (v2.1.224). `global`은 모든 모델을 글로벌 프로필로 옮깁니다. 예를 들어 리전에 5.6 프로필이 없어 이전 버전의 Opus와 Sonnet이 유지되는 경우에 사용합니다 (v2.1.354, 변경 로그 기준) |
 | `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT` | 인식되지 않는 모델 ID에서 v2.1.223 이전의 자동 압축 동작을 복원하려면 `1`로 설정합니다 (v2.1.223) |
 | `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | Claude Code가 활성 모델에 대해 가정하는 컨텍스트 윈도우 크기(토큰 단위)를 재정의합니다(예: 게이트웨이 또는 사용자 지정 모델 ID에 `400000`). v2.1.323부터 Claude Code는 인식하지 못하는 모델 ID에 대해 1M 윈도우를 가정하며(이전에는 200K), 시작 시 표시되는 경고에 가정한 윈도우가 나옵니다. 인식하지 못하고 `[1m]`이 없는 ID에서는 이 값이 단독으로 적용됩니다. 여기에는 게이트웨이의 `claude-sonnet-latest`처럼 `claude-`로 시작하는 ID도 포함되며, 모델 구성 문서에 따르면 v2.1.324부터입니다(변경 로그에는 v2.1.325에 나와 있습니다). `[1m]`이 있는 인식되지 않는 ID에서 1M 미만의 값을 쓰려면 `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`도 필요합니다. 인식하는 ID에서는 모든 압축을 끄는 `DISABLE_COMPACT`가 있을 때만 이 값이 적용됩니다 |
 | `CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS` | 동적 워크플로 팬아웃에서 접두사 스태거링을 비활성화하려면 `0`으로 설정합니다 (v2.1.229) |
@@ -1175,8 +1195,8 @@ claude -p --output-format json "query"
 
 ---
 
-**최종 업데이트**: 2026년 12월 21일
-**Claude Code 버전**: 2.1.353
+**최종 업데이트**: 2026년 12월 26일
+**Claude Code 버전**: 2.1.358
 **출처**:
 - https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-messages
 - https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes
@@ -1306,4 +1326,8 @@ claude -p --output-format json "query"
 - https://code.claude.com/docs/en/changelog#2-1-349
 - https://code.claude.com/docs/en/changelog#2-1-352
 - https://code.claude.com/docs/en/changelog#2-1-353
-**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
+- https://code.claude.com/docs/en/changelog#2-1-354
+- https://code.claude.com/docs/en/fast-mode#opus-5-6-and-fast-mode
+- https://code.claude.com/docs/en/model-config#change-the-effort-level-with-keyboard-shortcuts
+- https://code.claude.com/docs/en/amazon-bedrock#when-a-default-model-would-run-outside-your-region
+**호환 모델**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
